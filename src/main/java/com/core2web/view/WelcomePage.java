@@ -28,8 +28,7 @@ public class WelcomePage {
 
                 Label brandName = new Label("A U C T I Z");
 
-                brandName.setStyle(
-                                "-fx-text-fill: white;-fx-font-size: 48px;-fx-font-weight: bold;-fx-letter-spacing: 12px;");
+                brandName.setStyle( "-fx-text-fill: white;-fx-font-size: 48px;-fx-font-weight: bold;-fx-letter-spacing: 12px;");
 
                 Label tagline = new Label("Bid Smart. ");
                 Label winMore = new Label("Win More.");
@@ -50,8 +49,7 @@ public class WelcomePage {
                 panel.setPrefHeight(600);
                 panel.setMaxWidth(650);
                 panel.setMaxHeight(600);
-                panel.setStyle(
-                                "-fx-background-color: rgba(8, 5, 20, 0.88);-fx-background-radius: 25;-fx-border-color: #7c22c9;-fx-border-radius: 25;-fx-border-width: 1;");
+                panel.setStyle("-fx-background-color: rgba(8, 5, 20, 0.88);-fx-background-radius: 25;-fx-border-color: #7c22c9;-fx-border-radius: 25;-fx-border-width: 1;");
 
                 Label welcome = new Label("Welcome to Auctiz!");
                 welcome.setStyle("-fx-text-fill: white;-fx-font-size: 34px;-fx-font-weight: bold;");
@@ -64,14 +62,14 @@ public class WelcomePage {
 
                 VBox buyerCard = createRoleCard("👤", "Buyer", "Explore, bid &\nwin amazing deals");
                 VBox dealerCard = createRoleCard("🏪", "Dealer", "List vehicles, manage\nauctions & grow sales");
+               VBox adminCard =createRoleCard("🛡","Admin","Manage platform,\nusers & insights");
 
-                roleCards.getChildren().addAll(buyerCard, dealerCard);
+                roleCards.getChildren().addAll(buyerCard, dealerCard,adminCard);
 
                 Button continueButton = new Button("Continue");
                 continueButton.setPrefWidth(560);
                 continueButton.setPrefHeight(55);
-                continueButton.setStyle(
-                                "-fx-background-color: linear-gradient(to right, #6d16d9, #9c2cff);-fx-text-fill: white;-fx-font-size: 20px;-fx-font-weight: bold;-fx-background-radius: 12;-fx-cursor: hand");
+                continueButton.setStyle("-fx-background-color: linear-gradient(to right, #6d16d9, #9c2cff);-fx-text-fill: white;-fx-font-size: 20px;-fx-font-weight: bold;-fx-background-radius: 12;-fx-cursor: hand");
 
                 panel.getChildren().addAll(welcome, chooseRole, roleCards, continueButton);
 
@@ -98,20 +96,14 @@ public class WelcomePage {
                 titleLabel.setStyle("-fx-text-fill: white;-fx-font-size: 20px;-fx-font-weight: bold;");
 
                 Label descriptionLabel = new Label(description);
-                descriptionLabel.setStyle(
-                                "-fx-text-fill: #bbbbbb;-fx-font-size: 14px;-fx-text-alignment: center;-fx-alignment: cente");
+                descriptionLabel.setStyle("-fx-text-fill: #bbbbbb;-fx-font-size: 14px;-fx-text-alignment: center;-fx-alignment: cente");
 
                 StackPane arrowCircle = new StackPane();
                 arrowCircle.setPrefSize(52, 52);
-                arrowCircle.setStyle(
-                                "-fx-background-color: transparent;-fx-border-color: #a855f7;-fx-border-width: 1.5;-fx-border-radius: 50;-fx-background-radius: 50;");
+                arrowCircle.setStyle("-fx-background-color: transparent;-fx-border-color: #a855f7;-fx-border-width: 1.5;-fx-border-radius: 50;-fx-background-radius: 50;");
 
                 Label arrow = new Label("→");
-                arrow.setStyle("""
-                                -fx-text-fill: #b85cff;
-                                -fx-font-size: 22px;
-                                -fx-font-weight: bold;
-                                """);
+                arrow.setStyle("-fx-text-fill: #b85cff;-fx-font-size: 22px;-fx-font-weight: bold;");
 
                 arrowCircle.getChildren().add(arrow);
 
@@ -120,8 +112,7 @@ public class WelcomePage {
                 card.setPrefWidth(200);
                 card.setPrefHeight(280);
                 card.setPadding(new Insets(20));
-                card.setStyle(
-                                "-fx-background-color: rgba(10, 8, 25, 0.9);-fx-background-radius: 18;-fx-border-color: #3c3150;-fx-border-radius: 18;-fx-border-width: 1;-fx-cursor: hand;");
+                card.setStyle( "-fx-background-color: rgba(10, 8, 25, 0.9);-fx-background-radius: 18;-fx-border-color: #3c3150;-fx-border-radius: 18;-fx-border-width: 1;-fx-cursor: hand;");
 
                 return card;
         }

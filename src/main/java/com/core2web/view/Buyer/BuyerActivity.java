@@ -1,4 +1,4 @@
-package com.c2w.User;
+package com.core2web.view.Buyer;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;

@@ -1,4 +1,4 @@
-package com.project1.View;
+package com.core2web.view.Buyer;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;

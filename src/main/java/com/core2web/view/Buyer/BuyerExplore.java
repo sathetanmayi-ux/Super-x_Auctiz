@@ -1,4 +1,4 @@
-package com.peoject2.View;
+package com.core2web.view.Buyer;
 
 import javafx.beans.binding.Bindings;
 import javafx.application.Application;
