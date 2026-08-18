@@ -1,4 +1,4 @@
-package com;
+package com.core2web.view;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -13,18 +13,18 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
-public class Login extends Application {
-
-    @Override
-    public void start(Stage stage) {
-
+public class Login {
+    private String role;
+    private Scene loginScene;
+    public Scene getLoginScene(String role) {
+       this.role=role;
         
         StackPane root = new StackPane();
 
        
         Image bgImage = new Image(
                 getClass()
-                        .getResource("/assets/images/background.png")
+                        .getResource("/assets/images/backgroundImage.png")
                         .toExternalForm()
         );
 
@@ -44,7 +44,7 @@ public class Login extends Application {
         HBox mainBox = new HBox();
 
         mainBox.setAlignment(Pos.CENTER);
-        mainBox.setSpacing(100);
+        mainBox.setSpacing(200);
 
         mainBox.setPadding(
                 new Insets(30, 50, 30, 50)
@@ -60,68 +60,37 @@ public class Login extends Application {
 
         // === LOGO ===
 
-        Image logoImage = new Image(
-                getClass()
-                        .getResource("/assets/images/logo3.png")
-                        .toExternalForm()
-        );
+         ImageView logo = new ImageView("\\assets\\images\\logoImage.png");
 
-        ImageView logo = new ImageView(logoImage);
-
-        logo.setFitWidth(150);
-        logo.setFitHeight(150);
-        logo.setPreserveRatio(true);
-        logo.setSmooth(true);
+                logo.setFitWidth(250);
+                logo.setFitHeight(250);
+                logo.setPreserveRatio(true);
+                logo.setSmooth(true);
 
         //  AUCTIZ
 
-        Label brandName = new Label("AUCTIZ");
+        Label brandName = new Label("A U C T I Z");
 
-        brandName.setTextFill(Color.WHITE);
-
-        brandName.setFont(
-                Font.font(
-                        "Arial",
-                        FontWeight.BOLD,
-                        58
-                )
-        );
+       brandName.setStyle( "-fx-text-fill: white;-fx-font-size: 48px;-fx-font-weight: bold;-fx-letter-spacing: 12px;");
 
         // TAGLINE 
+                 Label tagline = new Label("Bid Smart. ");
+                Label winMore = new Label("Win More.");
 
-        HBox tagline = new HBox();
+                tagline.setStyle("-fx-text-fill: white;-fx-font-size: 20px;");
+                winMore.setStyle("-fx-text-fill: #b44cff;-fx-font-size: 20px;");
 
-        tagline.setAlignment(Pos.CENTER);
+                HBox taglineBox = new HBox(tagline, winMore);
+                taglineBox.setAlignment(Pos.CENTER);
 
-        Label bidSmart =
-                new Label("Bid Smart. ");
+        
 
-        bidSmart.setTextFill(Color.WHITE);
-
-        bidSmart.setFont(
-                Font.font("Arial", 22)
-        );
-
-        Label winMore =
-                new Label("Win more.");
-
-        winMore.setTextFill(
-                Color.web("#A855F7")
-        );
-
-        winMore.setFont(
-                Font.font("Arial", 22)
-        );
-
-        tagline.getChildren().addAll(
-                bidSmart,
-                winMore
-        );
+        
 
         leftSide.getChildren().addAll(
                 logo,
                 brandName,
-                tagline
+                taglineBox
         );
 
         
@@ -398,10 +367,26 @@ public class Login extends Application {
                 "-fx-cursor: hand;"
         );
 
+        register.setOnMouseClicked(e->{
+                
+                Register registerPage = new Register();
+                Runnable callBackAction = new Runnable(){
+
+                        public void run(){
+                                getbacktoLoginScreen();
+                        }
+                };
+                
+                SplashScreen.splashStage.setScene(registerPage.getRegisterScene(callBackAction,role));
+        });
+
         registerBox.getChildren().addAll(
                 account,
                 register
         );
+
+       
+
 
         
         // LOGIN ACTION
@@ -492,20 +477,8 @@ public class Login extends Application {
                         1366,
                         768
                 );
-
-        stage.setTitle(
-                "Auctiz - Login"
-        );
-
-        stage.setScene(scene);
-
-        stage.setMinWidth(1100);
-        stage.setMinHeight(650);
-
-        // Full screen-size window
-        stage.setMaximized(true);
-
-        stage.show();
+        loginScene=scene;
+        return loginScene;
     }
 
     
@@ -559,5 +532,10 @@ public class Login extends Application {
                 "-fx-background-radius: 8;" +
                 "-fx-padding: 0 15 0 15;"
         );
+    }
+
+    public void getbacktoLoginScreen(){
+
+        SplashScreen.splashStage.setScene(loginScene);
     }
 }

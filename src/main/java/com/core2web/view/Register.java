@@ -1,4 +1,6 @@
-package com.project.view;
+package com.core2web.view;
+
+import com.core2web.controller.UserController;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -20,13 +22,17 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
-public class Register extends Application {
-
-        @Override
-        public void start(Stage stage) {
-
+public class Register {
+        Runnable callBackAction;
+        String role;
+        String status;
+        private Scene registerScene;
+        public Scene getRegisterScene(Runnable callBackAction,String role) {
+                this.callBackAction=callBackAction;
+                this.role = role;
                 // =====================================================
                 // ROOT
                 // =====================================================
@@ -43,7 +49,7 @@ public class Register extends Application {
                 Image bgImage = new Image(
                                 getClass()
                                                 .getResource(
-                                                                "/assets/images/background.png")
+                                                                "/assets/images/backgroundImage.png")
                                                 .toExternalForm());
 
                 ImageView background = new ImageView(bgImage);
@@ -102,7 +108,7 @@ public class Register extends Application {
                 // SPACING
                 // =====================================================
 
-                mainLayout.setSpacing(30);
+                mainLayout.setSpacing(200);
 
                 mainLayout.getChildren().addAll(
                                 branding,
@@ -124,18 +130,11 @@ public class Register extends Application {
                                 1366,
                                 768);
 
-                // =====================================================
-                // STAGE
-                // =====================================================
+                
 
-                stage.setTitle(
-                                "AUCTIZ - Register");
+                registerScene=scene;
 
-                stage.setScene(scene);
-
-                stage.setResizable(false);
-
-                stage.show();
+                return registerScene;
         }
 
         // =========================================================
@@ -158,33 +157,25 @@ public class Register extends Application {
                 Image logoImage = new Image(
                                 getClass()
                                                 .getResource(
-                                                                "/assets/images/logo3.png")
+                                                                "/assets/images/logoImage.png")
                                                 .toExternalForm());
 
-                ImageView logo = new ImageView(
-                                logoImage);
+                 ImageView logo = new ImageView("\\assets\\images\\logoImage.png");
 
-                logo.setFitWidth(180);
-
-                logo.setFitHeight(180);
-
+                logo.setFitWidth(250);
+                logo.setFitHeight(250);
                 logo.setPreserveRatio(true);
+                logo.setSmooth(true);
 
                 // =====================================================
                 // AUCTIZ TEXT
                 // =====================================================
 
                 Label auctiz = new Label(
-                                "AUCTIZ");
+                                "A U C T I Z");
+                auctiz.setStyle( "-fx-text-fill: white;-fx-font-size: 48px;-fx-font-weight: bold;-fx-letter-spacing: 12px;");
 
-                auctiz.setTextFill(
-                                Color.WHITE);
-
-                auctiz.setFont(
-                                Font.font(
-                                                "Arial",
-                                                FontWeight.NORMAL,
-                                                62));
+               
 
                 // =====================================================
                 // TAGLINE
@@ -197,29 +188,15 @@ public class Register extends Application {
 
                 tagline.setSpacing(7);
 
-                Label bidSmart = new Label(
+                Text bidSmart = new Text(
                                 "Bid Smart.");
 
-                bidSmart.setTextFill(
-                                Color.WHITE);
 
-                bidSmart.setFont(
-                                Font.font(
-                                                "Arial",
-                                                24));
-
-                Label winMore = new Label(
+                
+                Text winMore = new Text(
                                 "Win more.");
 
-                winMore.setTextFill(
-                                Color.web(
-                                                "#A855F7"));
-
-                winMore.setFont(
-                                Font.font(
-                                                "Arial",
-                                                24));
-
+                
                 tagline.getChildren().addAll(
                                 bidSmart,
                                 winMore);
@@ -242,9 +219,12 @@ public class Register extends Application {
 
         private VBox createRegisterCard() {
 
+                UserController userController = new UserController();
+
+
                 VBox card = new VBox();
 
-                card.setPrefWidth(500);
+                card.setPrefWidth(470);
 
                 card.setMinWidth(450);
 
@@ -302,86 +282,8 @@ public class Register extends Application {
                                                 FontWeight.BOLD,
                                                 30));
 
-                // =====================================================
-                // SUBTITLE
-                // =====================================================
-
-                Label subtitle = new Label(
-                                "Join Auctiz today");
-
-                subtitle.setTextFill(
-                                Color.web(
-                                                "#AAB6C4"));
-
-                subtitle.setFont(
-                                Font.font(
-                                                "Arial",
-                                                15));
-
-                // =====================================================
-                // ROLE BUTTONS
-                // =====================================================
-
-                ToggleGroup roleGroup = new ToggleGroup();
-
-                ToggleButton buyer = new ToggleButton(
-                                "Buyer");
-
-                ToggleButton dealer = new ToggleButton(
-                                "Dealer / Agent");
-
-                buyer.setToggleGroup(
-                                roleGroup);
-
-                dealer.setToggleGroup(
-                                roleGroup);
-
-                buyer.setSelected(true);
-
-                buyer.setPrefWidth(235);
-
-                buyer.setPrefHeight(52);
-
-                dealer.setPrefWidth(235);
-
-                dealer.setPrefHeight(52);
-
-                buyer.setStyle(
-                                selectedRoleStyle());
-
-                dealer.setStyle(
-                                normalRoleStyle());
-
-                buyer.setOnAction(
-                                e -> {
-
-                                        buyer.setStyle(
-                                                        selectedRoleStyle());
-
-                                        dealer.setStyle(
-                                                        normalRoleStyle());
-                                });
-
-                dealer.setOnAction(
-                                e -> {
-
-                                        dealer.setStyle(
-                                                        selectedRoleStyle());
-
-                                        buyer.setStyle(
-                                                        normalRoleStyle());
-                                });
-
-                HBox roleBox = new HBox();
-
-                roleBox.setAlignment(
-                                Pos.CENTER);
-
-                roleBox.setSpacing(5);
-
-                roleBox.getChildren().addAll(
-                                buyer,
-                                dealer);
+               
+               
 
                 // =====================================================
                 // USER ID
@@ -440,8 +342,7 @@ public class Register extends Application {
                 Label confirmPasswordLabel = createLabel(
                                 "Confirm Password");
 
-                PasswordField confirmPassword = createPasswordField(
-                                "Confirm your password");
+               
 
                 // =====================================================
                 // TERMS
@@ -482,17 +383,18 @@ public class Register extends Application {
                 Button register = new Button(
                                 "Register");
 
-                register.setPrefWidth(450);
-
-                register.setMinWidth(450);
-
-                register.setMaxWidth(450);
+                register.setMaxWidth(Double.MAX_VALUE);
 
                 register.setPrefHeight(55);
 
                 register.setStyle(
                                 registerStyle());
-
+                register.setFont(Font.font(
+                        "Arial",
+                        FontWeight.BOLD,
+                        17
+                ));
+        
                 register.setOnMouseEntered(
                                 e -> {
 
@@ -533,9 +435,9 @@ public class Register extends Application {
                                                 "Arial",
                                                 14));
 
-                Hyperlink login = new Hyperlink(
+                Label login = new Label(
                                 "Login");
-
+                login.setStyle("-fx-cursor: hand;");
                 login.setTextFill(
                                 Color.web(
                                                 "#A855F7"));
@@ -545,7 +447,9 @@ public class Register extends Application {
                                                 "Arial",
                                                 FontWeight.BOLD,
                                                 14));
-
+                login.setOnMouseClicked(e->{
+                        callBackAction.run();
+                });
                 HBox loginBox = new HBox();
 
                 loginBox.setAlignment(
@@ -565,63 +469,17 @@ public class Register extends Application {
                                 e -> {
 
                                         String id = userId.getText();
-
                                         String name = fullName.getText();
-
                                         String mail = email.getText();
-
                                         String phoneNo = phone.getText();
-
                                         String pass = password.getText();
-
-                                        String confirm = confirmPassword.getText();
-
-                                        if (id.isEmpty()
-                                                        ||
-                                                        name.isEmpty()
-                                                        ||
-                                                        mail.isEmpty()
-                                                        ||
-                                                        phoneNo.isEmpty()
-                                                        ||
-                                                        pass.isEmpty()
-                                                        ||
-                                                        confirm.isEmpty()) {
-
-                                                System.out.println(
-                                                                "Please fill all fields.");
-
-                                                return;
+                                        if (id !=null|| name!=null|| mail!=null || phoneNo!=null || pass != null){
+                                                status="Active";
+                                                userController.addUser(id, name, mail, phoneNo, pass,role,status);
                                         }
-                                        if (!pass.equals(confirm)) {
+                                        
 
-                                                System.out.println(
-                                                                "Passwords do not match.");
-
-                                                return;
-                                        }
-
-                                        if (!terms.isSelected()) {
-
-                                                System.out.println(
-                                                                "Please accept Terms & Conditions.");
-
-                                                return;
-                                        }
-
-                                        if (buyer.isSelected()) {
-
-                                                System.out.println(
-                                                                "Role: Buyer");
-
-                                        } else {
-
-                                                System.out.println(
-                                                                "Role: Dealer / Agent");
-                                        }
-
-                                        System.out.println(
-                                                        "Registration Successful!");
+                                      
                                 });
 
                 // =====================================================
@@ -632,9 +490,7 @@ public class Register extends Application {
 
                                 title,
 
-                                subtitle,
-
-                                roleBox,
+                               
 
                                 userIdLabel,
 
@@ -657,8 +513,6 @@ public class Register extends Application {
                                 password,
 
                                 confirmPasswordLabel,
-
-                                confirmPassword,
 
                                 termsBox,
 

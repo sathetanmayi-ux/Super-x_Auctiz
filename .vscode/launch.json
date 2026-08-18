@@ -9,9 +9,15 @@
             "name": "Main",
             "request": "launch",
             "mainClass": "com.core2web.Main",
+            "projectName": "auctiz"
+        },
+        {
+            "type": "java",
+            "name": "Main",
+            "request": "launch",
+            "mainClass": "com.core2web.Main",
             "projectName": "ui_auctiz",
             "vmArgs": "--module-path \"d:\\Super-x 2026 (Java)\\javafx-sdk-21.0.12\\lib\" --add-modules javafx.controls,javafx.fxml"
-
         }
     ]
 }
