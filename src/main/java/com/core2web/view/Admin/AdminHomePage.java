@@ -18,7 +18,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
-public class AdminHomePage extends Application {
+public class AdminHomePage {
 
     private final String PURPLE = "#8B2CFF";
     private final String DARK = "#050711";
@@ -29,16 +29,11 @@ public class AdminHomePage extends Application {
 
     private StackPane contentArea;
     private Scene adminHomePageScene;
+  
+    public Scene getadminScene() {
 
-    public static Stage adminHomePageStage;
-
-    @Override
-    public void start(Stage stage) {
-
-        adminHomePageStage = stage;
-
+       
         BorderPane borderPane = new BorderPane();
-
         borderPane.setStyle("-fx-background-color: " + DARK + ";");
 
         VBox sidebar = new VBox();
@@ -154,11 +149,7 @@ public class AdminHomePage extends Application {
 
         adminHomePageScene = scene;
 
-        stage.setScene(scene);
-
-        stage.setTitle("Auctiz Admin Panel");
-
-        stage.show();
+       return adminHomePageScene;
     }
 
     private HBox createLogoSection() {

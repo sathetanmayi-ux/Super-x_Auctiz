@@ -1,5 +1,6 @@
 package com.core2web.view;
 
+import com.core2web.controller.LoginController;
 import com.core2web.controller.UserController;
 
 import javafx.application.Application;
@@ -220,6 +221,7 @@ public class Register {
         private VBox createRegisterCard() {
 
                 UserController userController = new UserController();
+                LoginController loginController = new LoginController();
 
 
                 VBox card = new VBox();
@@ -476,8 +478,13 @@ public class Register {
                                         if (id !=null|| name!=null|| mail!=null || phoneNo!=null || pass != null){
                                                 status="Active";
                                                 userController.addUser(id, name, mail, phoneNo, pass,role,status);
+                                                loginController.signUp(mail, pass);
                                         }
-                                        
+                                        userId.clear();
+                                        fullName.clear();
+                                        email.clear();
+                                        phone.clear();
+                                        password.clear();
 
                                       
                                 });

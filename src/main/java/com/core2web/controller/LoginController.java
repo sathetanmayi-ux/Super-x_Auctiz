@@ -1,24 +1,20 @@
 package com.core2web.controller;
 
 import com.core2web.dao.LoginDao;
+import com.core2web.model.UserModel;
 
 public class LoginController {
 
         private LoginDao loginDao = new LoginDao();
 
-        public boolean signIn(String user,String pass){
+        public UserModel signIn(String email,String pass){
 
-                
-
-            return false;
+            return loginDao.signIn(email, pass);
         }
 
-        public boolean signUp(){
+        public boolean signUp(String email, String pass){
 
-
-
-
-            return false;
+            return loginDao.signUp(email, pass);
         }
     
 }

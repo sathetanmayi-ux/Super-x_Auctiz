@@ -1,5 +1,9 @@
 package com.core2web.view;
 
+import com.core2web.controller.LoginController;
+import com.core2web.model.UserModel;
+import com.core2web.view.Admin.AdminHomePage;
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -14,67 +18,64 @@ import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
 public class Login {
-    private String role;
-    private Scene loginScene;
-    public Scene getLoginScene(String role) {
-       this.role=role;
-        
-        StackPane root = new StackPane();
+        private String role;
+        private Scene loginScene;
+        LoginController loginController = new LoginController();
+        AdminHomePage adminHomePage = new AdminHomePage();
 
-       
-        Image bgImage = new Image(
-                getClass()
-                        .getResource("/assets/images/backgroundImage.png")
-                        .toExternalForm()
-        );
+        public Scene getLoginScene(String role) {
+                this.role = role;
 
-        ImageView background = new ImageView(bgImage);
+                StackPane root = new StackPane();
 
-        background.setPreserveRatio(false);
+                Image bgImage = new Image(
+                                getClass()
+                                                .getResource("/assets/images/backgroundImage.png")
+                                                .toExternalForm());
 
-        background.fitWidthProperty().bind(
-                root.widthProperty()
-        );
+                ImageView background = new ImageView(bgImage);
 
-        background.fitHeightProperty().bind(
-                root.heightProperty()
-        );
+                background.setPreserveRatio(false);
 
-       
-        HBox mainBox = new HBox();
+                background.fitWidthProperty().bind(
+                                root.widthProperty());
 
-        mainBox.setAlignment(Pos.CENTER);
-        mainBox.setSpacing(200);
+                background.fitHeightProperty().bind(
+                                root.heightProperty());
 
-        mainBox.setPadding(
-                new Insets(30, 50, 30, 50)
-        );
+                HBox mainBox = new HBox();
 
-        
-        VBox leftSide = new VBox();
+                mainBox.setAlignment(Pos.CENTER);
+                mainBox.setSpacing(200);
 
-        leftSide.setAlignment(Pos.CENTER);
-        leftSide.setSpacing(5);
+                mainBox.setPadding(
+                                new Insets(30, 50, 30, 50));
 
-        leftSide.setPrefWidth(650);
+                VBox leftSide = new VBox();
 
-        // === LOGO ===
+                leftSide.setAlignment(Pos.CENTER);
+                leftSide.setSpacing(5);
 
-         ImageView logo = new ImageView("\\assets\\images\\logoImage.png");
+                leftSide.setPrefWidth(650);
+
+                // === LOGO ===
+
+                ImageView logo = new ImageView("\\assets\\images\\logoImage.png");
 
                 logo.setFitWidth(250);
                 logo.setFitHeight(250);
                 logo.setPreserveRatio(true);
                 logo.setSmooth(true);
 
-        //  AUCTIZ
+                // AUCTIZ
 
-        Label brandName = new Label("A U C T I Z");
+                Label brandName = new Label("A U C T I Z");
 
-       brandName.setStyle( "-fx-text-fill: white;-fx-font-size: 48px;-fx-font-weight: bold;-fx-letter-spacing: 12px;");
+                brandName.setStyle(
+                                "-fx-text-fill: white;-fx-font-size: 48px;-fx-font-weight: bold;-fx-letter-spacing: 12px;");
 
-        // TAGLINE 
-                 Label tagline = new Label("Bid Smart. ");
+                // TAGLINE
+                Label tagline = new Label("Bid Smart. ");
                 Label winMore = new Label("Win More.");
 
                 tagline.setStyle("-fx-text-fill: white;-fx-font-size: 20px;");
@@ -83,459 +84,352 @@ public class Login {
                 HBox taglineBox = new HBox(tagline, winMore);
                 taglineBox.setAlignment(Pos.CENTER);
 
-        
+                leftSide.getChildren().addAll(
+                                logo,
+                                brandName,
+                                taglineBox);
 
-        
+                // RIGHT SIDE
 
-        leftSide.getChildren().addAll(
-                logo,
-                brandName,
-                taglineBox
-        );
+                VBox card = new VBox();
 
-        
-        // RIGHT SIDE
-        
+                card.setAlignment(Pos.TOP_LEFT);
 
-        VBox card = new VBox();
+                card.setSpacing(12);
 
-        card.setAlignment(Pos.TOP_LEFT);
+                card.setPadding(
+                                new Insets(35));
 
-        card.setSpacing(12);
+                card.setPrefWidth(470);
+                card.setMaxWidth(470);
 
-        card.setPadding(
-                new Insets(35)
-        );
+                card.setPrefHeight(600);
 
-        card.setPrefWidth(470);
-        card.setMaxWidth(470);
+                card.setStyle(
+                                "-fx-background-color: rgba(5,17,29,0.96);" +
+                                                "-fx-border-color: #304255;" +
+                                                "-fx-border-width: 1;" +
+                                                "-fx-border-radius: 20;" +
+                                                "-fx-background-radius: 20;");
 
-        card.setPrefHeight(600);
+                // TITLE
 
-        card.setStyle(
-                "-fx-background-color: rgba(5,17,29,0.96);" +
-                "-fx-border-color: #304255;" +
-                "-fx-border-width: 1;" +
-                "-fx-border-radius: 20;" +
-                "-fx-background-radius: 20;"
-        );
+                Label title = new Label("Welcome Back!");
 
-        
-        // TITLE
-       
+                title.setTextFill(Color.WHITE);
 
-        Label title =
-                new Label("Welcome Back!");
+                title.setFont(
+                                Font.font(
+                                                "Arial",
+                                                FontWeight.BOLD,
+                                                32));
 
-        title.setTextFill(Color.WHITE);
+                title.setMaxWidth(Double.MAX_VALUE);
+                title.setAlignment(Pos.CENTER);
 
-        title.setFont(
-                Font.font(
-                        "Arial",
-                        FontWeight.BOLD,
-                        32
-                )
-        );
+                // =====================================================
+                // SUBTITLE
+                // =====================================================
 
-        title.setMaxWidth(Double.MAX_VALUE);
-        title.setAlignment(Pos.CENTER);
+                Label subtitle = new Label(
+                                "Login to your Auctiz account");
 
-        // =====================================================
-        // SUBTITLE
-        // =====================================================
+                subtitle.setTextFill(
+                                Color.web("#9AA9B8"));
 
-        Label subtitle =
-                new Label(
-                        "Login to your Auctiz account"
-                );
+                subtitle.setFont(
+                                Font.font("Arial", 14));
 
-        subtitle.setTextFill(
-                Color.web("#9AA9B8")
-        );
+                subtitle.setMaxWidth(Double.MAX_VALUE);
+                subtitle.setAlignment(Pos.CENTER);
+                // EMAIL
 
-        subtitle.setFont(
-                Font.font("Arial", 14)
-        );
+                Label emailLabel = createLabel("Email");
 
-        subtitle.setMaxWidth(Double.MAX_VALUE);
-        subtitle.setAlignment(Pos.CENTER);
-        // EMAIL
-        
+                TextField emailField = new TextField();
 
-        Label emailLabel =
-                createLabel("Email");
+                emailField.setPromptText(
+                                "Enter your email");
 
-        TextField emailField =
-                new TextField();
+                styleField(emailField);
 
-        emailField.setPromptText(
-                "Enter your email"
-        );
+                // PASSWORD
 
-        styleField(emailField);
+                Label passwordLabel = createLabel("Password");
 
-        
-        // PASSWORD
-       
+                PasswordField passwordField = new PasswordField();
 
-        Label passwordLabel =
-                createLabel("Password");
+                passwordField.setPromptText(
+                                "Enter your password");
 
-        PasswordField passwordField =
-                new PasswordField();
+                styleField(passwordField);
 
-        passwordField.setPromptText(
-                "Enter your password"
-        );
+                // OPTIONS
 
-        styleField(passwordField);
+                HBox options = new HBox();
 
+                options.setAlignment(Pos.CENTER_LEFT);
 
-        // OPTIONS
-        
+                CheckBox remember = new CheckBox("Remember me");
 
-        HBox options = new HBox();
+                remember.setTextFill(Color.WHITE);
 
-        options.setAlignment(Pos.CENTER_LEFT);
+                Label forgot = new Label("Forgot Password?");
 
-        CheckBox remember =
-                new CheckBox("Remember me");
+                forgot.setTextFill(
+                                Color.web("#A855F7"));
 
-        remember.setTextFill(Color.WHITE);
+                forgot.setFont(
+                                Font.font(
+                                                "Arial",
+                                                FontWeight.BOLD,
+                                                13));
 
-        Label forgot =
-                new Label("Forgot Password?");
+                Region optionSpace = new Region();
 
-        forgot.setTextFill(
-                Color.web("#A855F7")
-        );
+                HBox.setHgrow(
+                                optionSpace,
+                                Priority.ALWAYS);
 
-        forgot.setFont(
-                Font.font(
-                        "Arial",
-                        FontWeight.BOLD,
-                        13
-                )
-        );
+                options.getChildren().addAll(
+                                remember,
+                                optionSpace,
+                                forgot);
 
-        Region optionSpace =
-                new Region();
+                // =====================================================
+                // LOGIN BUTTON
+                // =====================================================
 
-        HBox.setHgrow(
-                optionSpace,
-                Priority.ALWAYS
-        );
+                Button loginButton = new Button("Login");
 
-        options.getChildren().addAll(
-                remember,
-                optionSpace,
-                forgot
-        );
+                loginButton.setPrefHeight(52);
 
-        // =====================================================
-        // LOGIN BUTTON
-        // =====================================================
+                loginButton.setMaxWidth(
+                                Double.MAX_VALUE);
 
-        Button loginButton =
-                new Button("Login");
+                loginButton.setFont(
+                                Font.font(
+                                                "Arial",
+                                                FontWeight.BOLD,
+                                                17));
 
-        loginButton.setPrefHeight(52);
+                loginButton.setStyle(
+                                "-fx-background-color: #7C2CF2;" +
+                                                "-fx-background-radius: 8;" +
+                                                "-fx-text-fill: white;");
 
-        loginButton.setMaxWidth(
-                Double.MAX_VALUE
-        );
+                // CONTINUE WITH
 
-        loginButton.setFont(
-                Font.font(
-                        "Arial",
-                        FontWeight.BOLD,
-                        17
-                )
-        );
+                Label continueLabel = new Label("or continue with");
 
-        loginButton.setStyle(
-                "-fx-background-color: #7C2CF2;" +
-                "-fx-background-radius: 8;" +
-                "-fx-text-fill: white;"
-        );
+                continueLabel.setTextFill(
+                                Color.web("#9AA9B8"));
 
-       
-        // CONTINUE WITH
-        
+                continueLabel.setMaxWidth(
+                                Double.MAX_VALUE);
 
-        Label continueLabel =
-                new Label("or continue with");
+                continueLabel.setAlignment(
+                                Pos.CENTER);
 
-        continueLabel.setTextFill(
-                Color.web("#9AA9B8")
-        );
+                // SOCIAL BUTTONS
 
-        continueLabel.setMaxWidth(
-                Double.MAX_VALUE
-        );
+                HBox socialBox = new HBox(10);
 
-        continueLabel.setAlignment(
-                Pos.CENTER
-        );
+                socialBox.setAlignment(Pos.CENTER);
 
-        
-        // SOCIAL BUTTONS
+                Button google = new Button("G   Google");
 
+                Button facebook = new Button("f   Facebook");
 
-        HBox socialBox = new HBox(10);
+                google.setPrefHeight(45);
+                facebook.setPrefHeight(45);
 
-        socialBox.setAlignment(Pos.CENTER);
+                google.setMaxWidth(
+                                Double.MAX_VALUE);
 
-        Button google =
-                new Button("G   Google");
+                facebook.setMaxWidth(
+                                Double.MAX_VALUE);
 
-        Button facebook =
-                new Button("f   Facebook");
+                HBox.setHgrow(
+                                google,
+                                Priority.ALWAYS);
 
-        google.setPrefHeight(45);
-        facebook.setPrefHeight(45);
+                HBox.setHgrow(
+                                facebook,
+                                Priority.ALWAYS);
 
-        google.setMaxWidth(
-                Double.MAX_VALUE
-        );
+                String socialStyle = "-fx-background-color: transparent;" +
+                                "-fx-border-color: #26384A;" +
+                                "-fx-border-radius: 8;" +
+                                "-fx-background-radius: 8;" +
+                                "-fx-text-fill: white;";
 
-        facebook.setMaxWidth(
-                Double.MAX_VALUE
-        );
+                google.setStyle(socialStyle);
+                facebook.setStyle(socialStyle);
 
-        HBox.setHgrow(
-                google,
-                Priority.ALWAYS
-        );
+                socialBox.getChildren().addAll(
+                                google,
+                                facebook);
 
-        HBox.setHgrow(
-                facebook,
-                Priority.ALWAYS
-        );
+                // REGISTER
 
-        String socialStyle =
-                "-fx-background-color: transparent;" +
-                "-fx-border-color: #26384A;" +
-                "-fx-border-radius: 8;" +
-                "-fx-background-radius: 8;" +
-                "-fx-text-fill: white;";
+                HBox registerBox = new HBox(5);
 
-        google.setStyle(socialStyle);
-        facebook.setStyle(socialStyle);
+                registerBox.setAlignment(
+                                Pos.CENTER);
 
-        socialBox.getChildren().addAll(
-                google,
-                facebook
-        );
+                Label account = new Label(
+                                "Don't have an account?");
 
-        
-        // REGISTER
-       
+                account.setTextFill(
+                                Color.WHITE);
 
-        HBox registerBox =
-                new HBox(5);
+                Label register = new Label("Register");
 
-        registerBox.setAlignment(
-                Pos.CENTER
-        );
+                register.setTextFill(
+                                Color.web("#A855F7"));
 
-        Label account =
-                new Label(
-                        "Don't have an account?"
-                );
+                register.setFont(
+                                Font.font(
+                                                "Arial",
+                                                FontWeight.BOLD,
+                                                14));
 
-        account.setTextFill(
-                Color.WHITE
-        );
+                register.setStyle(
+                                "-fx-cursor: hand;");
 
-        Label register =
-                new Label("Register");
+                register.setOnMouseClicked(e -> {
 
-        register.setTextFill(
-                Color.web("#A855F7")
-        );
+                        if (role == "Admin") {
 
-        register.setFont(
-                Font.font(
-                        "Arial",
-                        FontWeight.BOLD,
-                        14
-                )
-        );
+                                System.out.print("Please Login as an Admin");
 
-        register.setStyle(
-                "-fx-cursor: hand;"
-        );
+                        } else {
+                                Register registerPage = new Register();
+                                Runnable callBackAction = new Runnable() {
 
-        register.setOnMouseClicked(e->{
-                
-                Register registerPage = new Register();
-                Runnable callBackAction = new Runnable(){
+                                        public void run() {
+                                                getbacktoLoginScreen();
+                                        }
+                                };
 
-                        public void run(){
-                                getbacktoLoginScreen();
+                                SplashScreen.splashStage.setScene(registerPage.getRegisterScene(callBackAction, role));
                         }
-                };
-                
-                SplashScreen.splashStage.setScene(registerPage.getRegisterScene(callBackAction,role));
-        });
+                });
 
-        registerBox.getChildren().addAll(
-                account,
-                register
-        );
+                registerBox.getChildren().addAll(
+                                account,
+                                register);
 
-       
+                // LOGIN ACTION
 
+                loginButton.setOnAction(e -> {
 
-        
-        // LOGIN ACTION
-        
-        loginButton.setOnAction(e -> {
+                        String email = emailField.getText();
 
-            String email =
-                    emailField.getText().trim();
+                        String password = passwordField.getText();
 
-            String password =
-                    passwordField.getText();
+                        if (email != null || password != null) {
 
-            if (email.isEmpty()) {
+                                UserModel userModel = loginController.signIn(email, password);
+                                if (userModel.getRole() == "Admin") {
+                                        SplashScreen.splashStage.setScene(adminHomePage.getadminScene());
+                                }
+                        }
+                        emailField.clear();
+                        passwordField.clear();
 
-                System.out.println(
-                        "Enter email"
-                );
+                });
 
-                return;
-            }
+                // ADD TO CARD
 
-            if (password.isEmpty()) {
+                card.getChildren().addAll(
+                                title,
+                                subtitle,
 
-                System.out.println(
-                        "Enter password"
-                );
+                                emailLabel,
+                                emailField,
 
-                return;
-            }
+                                passwordLabel,
+                                passwordField,
 
-            System.out.println(
-                    "Login successful"
-            );
-        });
+                                options,
 
-       
-        // ADD TO CARD
-        
-        card.getChildren().addAll(
-                title,
-                subtitle,
+                                loginButton,
 
-                emailLabel,
-                emailField,
+                                continueLabel,
 
-                passwordLabel,
-                passwordField,
+                                socialBox,
 
-                options,
+                                registerBox);
 
-                loginButton,
+                HBox.setHgrow(
+                                leftSide,
+                                Priority.ALWAYS);
 
-                continueLabel,
+                HBox.setHgrow(
+                                card,
+                                Priority.NEVER);
 
-                socialBox,
+                mainBox.getChildren().addAll(
+                                leftSide,
+                                card);
 
-                registerBox
-        );
+                root.getChildren().addAll(
+                                background,
+                                mainBox);
 
-        
-        HBox.setHgrow(
-                leftSide,
-                Priority.ALWAYS
-        );
+                Scene scene = new Scene(
+                                root,
+                                1366,
+                                768);
+                loginScene = scene;
+                return loginScene;
+        }
 
-        HBox.setHgrow(
-                card,
-                Priority.NEVER
-        );
+        private Label createLabel(
+                        String text) {
 
-        mainBox.getChildren().addAll(
-                leftSide,
-                card
-        );
+                Label label = new Label(text);
 
-        
+                label.setTextFill(
+                                Color.WHITE);
 
-        root.getChildren().addAll(
-                background,
-                mainBox
-        );
+                label.setFont(
+                                Font.font(
+                                                "Arial",
+                                                FontWeight.BOLD,
+                                                15));
 
+                return label;
+        }
 
+        private void styleField(
+                        TextField field) {
 
-        Scene scene =
-                new Scene(
-                        root,
-                        1366,
-                        768
-                );
-        loginScene=scene;
-        return loginScene;
-    }
+                field.setPrefHeight(52);
 
-    
-    private Label createLabel(
-            String text
-    ) {
+                field.setMaxWidth(
+                                Double.MAX_VALUE);
 
-        Label label =
-                new Label(text);
+                field.setFont(
+                                Font.font(
+                                                "Arial",
+                                                14));
 
-        label.setTextFill(
-                Color.WHITE
-        );
+                field.setStyle(
+                                "-fx-background-color: #07131F;" +
+                                                "-fx-text-fill: white;" +
+                                                "-fx-prompt-text-fill: #718096;" +
+                                                "-fx-border-color: #26384A;" +
+                                                "-fx-border-width: 1;" +
+                                                "-fx-border-radius: 8;" +
+                                                "-fx-background-radius: 8;" +
+                                                "-fx-padding: 0 15 0 15;");
+        }
 
-        label.setFont(
-                Font.font(
-                        "Arial",
-                        FontWeight.BOLD,
-                        15
-                )
-        );
+        public void getbacktoLoginScreen() {
 
-        return label;
-    }
-
-    
-    private void styleField(
-            TextField field
-    ) {
-
-        field.setPrefHeight(52);
-
-        field.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        field.setFont(
-                Font.font(
-                        "Arial",
-                        14
-                )
-        );
-
-        field.setStyle(
-                "-fx-background-color: #07131F;" +
-                "-fx-text-fill: white;" +
-                "-fx-prompt-text-fill: #718096;" +
-                "-fx-border-color: #26384A;" +
-                "-fx-border-width: 1;" +
-                "-fx-border-radius: 8;" +
-                "-fx-background-radius: 8;" +
-                "-fx-padding: 0 15 0 15;"
-        );
-    }
-
-    public void getbacktoLoginScreen(){
-
-        SplashScreen.splashStage.setScene(loginScene);
-    }
+                SplashScreen.splashStage.setScene(loginScene);
+        }
 }
