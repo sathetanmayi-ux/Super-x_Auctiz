@@ -115,7 +115,7 @@ public class WelcomePage {
                 card.setPrefWidth(200);
                 card.setPrefHeight(280);
                 card.setPadding(new Insets(20));
-                card.setStyle( "-fx-background-color: rgba(10, 8, 25, 0.9);-fx-background-radius: 18;-fx-border-color: #3c3150;-fx-border-radius: 18;-fx-border-width: 1;-fx-cursor: hand;");
+                card.setStyle( "-fx-background-color: rgba(10, 8, 25, 0.9);-fx-background-radius: 18;-fx-border-color: #7c22c9;-fx-border-radius: 18;-fx-border-width: 1;-fx-cursor: hand;");
 
                 return card;
         }

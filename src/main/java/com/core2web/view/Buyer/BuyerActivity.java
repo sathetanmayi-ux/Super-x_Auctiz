@@ -31,7 +31,7 @@ public class BuyerActivity extends Application {
     public void start(Stage stage) {
 
         BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color:" + BG + ";-fx-font-family:Arial;");
+        root.setStyle("-fx-background-color:" + BG + ";-fx-font-family:Montserrat;");
 
         root.setLeft(createSidebar());
         root.setCenter(createActivityPage());
@@ -112,7 +112,7 @@ public class BuyerActivity extends Application {
 
         projectName.setStyle(
             "-fx-text-fill:#F8FAFC;" +
-            "-fx-font-family:Arial;" +
+            "-fx-font-family:Montserrat;" +
             "-fx-font-size:19px;" +
             "-fx-font-weight:bold;"
         );
@@ -175,7 +175,7 @@ public class BuyerActivity extends Application {
         i.setStyle(
             "-fx-text-fill:" +
             (active ? "white" : "#A6AEC1") + ";" +
-            "-fx-font-family:Arial;" +
+            "-fx-font-family:Montserrat;" +
             "-fx-font-size:17px;"
         );
 
@@ -184,7 +184,7 @@ public class BuyerActivity extends Application {
         t.setStyle(
             "-fx-text-fill:" +
             (active ? "white" : "#A6AEC1") + ";" +
-            "-fx-font-family:Arial;" +
+            "-fx-font-family:Montserrat;" +
             "-fx-font-size:15px;" +
             "-fx-font-weight:" +
             (active ? "bold" : "bold") + ";"
@@ -264,12 +264,12 @@ public class BuyerActivity extends Application {
 
         Label title = new Label("3.  MY ACTIVITY");
         title.setStyle(
-            "-fx-text-fill:" + TEXT + ";-fx-font-family:Arial;" +
+            "-fx-text-fill:" + TEXT + ";-fx-font-family:Montserrat;" +
             "-fx-font-size:25px;-fx-font-weight:bold;"
         );
 
         Label sub = new Label("Track your bids, purchases, offers and saved auctions");
-        sub.setStyle("-fx-text-fill:" + MUTED + ";-fx-font-family:Arial;-fx-font-size:12px;");
+        sub.setStyle("-fx-text-fill:" + MUTED + ";-fx-font-family:Montserrat;-fx-font-size:12px;");
 
         titles.getChildren().addAll(title, sub);
 
@@ -280,7 +280,7 @@ public class BuyerActivity extends Application {
         live.setStyle(
             "-fx-text-fill:#D8B4FE;-fx-background-color:#160D27;" +
             "-fx-border-color:#452070;-fx-border-radius:15;-fx-background-radius:15;" +
-            "-fx-padding:7 13;-fx-font-family:Arial;-fx-font-size:10px;-fx-font-weight:bold;"
+            "-fx-padding:7 13;-fx-font-family:Montserrat;-fx-font-size:10px;-fx-font-weight:bold;"
         );
 
         heading.getChildren().addAll(titles, space, live);
@@ -365,10 +365,10 @@ public class BuyerActivity extends Application {
         b.setStyle(
             active
             ? "-fx-background-color:" + PURPLE + ";-fx-text-fill:white;" +
-              "-fx-background-radius:14;-fx-font-family:Arial;-fx-font-size:20px;" +
+              "-fx-background-radius:14;-fx-font-family:Montserrat;-fx-font-size:20px;" +
               "-fx-font-weight:bold;-fx-cursor:hand;"
             : "-fx-background-color:transparent;-fx-text-fill:" + TEXT + ";" +
-              "-fx-background-radius:14;-fx-font-family:Arial;-fx-font-size:20px;" +
+              "-fx-background-radius:14;-fx-font-family:Montserrat;-fx-font-size:20px;" +
               "-fx-font-weight:bold;-fx-cursor:hand;"
         );
     }
@@ -410,7 +410,7 @@ public class BuyerActivity extends Application {
 
             viewAll.setStyle(
                 "-fx-text-fill:" + LIGHT_PURPLE + ";" +
-                "-fx-font-family:Arial;" +
+                "-fx-font-family:Montserrat;" +
                 "-fx-font-size:18px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-cursor:hand;"
@@ -418,7 +418,7 @@ public class BuyerActivity extends Application {
 
             viewAll.setOnMouseEntered(e -> viewAll.setStyle(
                 "-fx-text-fill:#C084FC;" +
-                "-fx-font-family:Arial;" +
+                "-fx-font-family:Montserrat;" +
                 "-fx-font-size:18px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-cursor:hand;"
@@ -426,7 +426,7 @@ public class BuyerActivity extends Application {
 
             viewAll.setOnMouseExited(e -> viewAll.setStyle(
                 "-fx-text-fill:" + LIGHT_PURPLE + ";" +
-                "-fx-font-family:Arial;" +
+                "-fx-font-family:Montserrat;" +
                 "-fx-font-size:18px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-cursor:hand;"
@@ -571,7 +571,7 @@ public class BuyerActivity extends Application {
 
             h.setStyle(
                 "-fx-text-fill:" + TEXT + ";" +
-                "-fx-font-family:Arial;" +
+                "-fx-font-family:Montserrat;" +
                 "-fx-font-size:18px;" +
                 "-fx-font-weight:bold;"
             );
@@ -601,7 +601,7 @@ public class BuyerActivity extends Application {
                 "-fx-text-fill:" +
                 (i == 3 ? statusColor : TEXT) +
                 ";" +
-                "-fx-font-family:Arial;" +
+                "-fx-font-family:Montserrat;" +
                 "-fx-font-size:17px;" +
                 "-fx-font-weight:bold;"
             );
@@ -632,7 +632,7 @@ public class BuyerActivity extends Application {
             h.setMaxWidth(Double.MAX_VALUE);
             h.setPadding(new Insets(25, 18, 23, 18));
             h.setStyle(
-                "-fx-text-fill:" + TEXT + ";-fx-font-family:Arial;" +
+                "-fx-text-fill:" + TEXT + ";-fx-font-family:Montserrat;" +
                 "-fx-font-size:18px;-fx-font-weight:bold;"
             );
             table.add(h, i, 0);
@@ -661,7 +661,7 @@ public class BuyerActivity extends Application {
 
             label.setStyle(
                 "-fx-text-fill:" + (i == 3 ? statusColor : TEXT) + ";" +
-                "-fx-font-family:Arial;-fx-font-size:17px;-fx-font-weight:bold;"
+                "-fx-font-family:Montserrat;-fx-font-size:17px;-fx-font-weight:bold;"
             );
 
             table.add(label, i, row);
@@ -683,7 +683,7 @@ public class BuyerActivity extends Application {
 
         root.setStyle(
             "-fx-background-color:" + BG + ";" +
-            "-fx-font-family:Arial;"
+            "-fx-font-family:Montserrat;"
         );
 
         // -------------------------
@@ -699,7 +699,7 @@ public class BuyerActivity extends Application {
         Label title = new Label("ALL BIDS");
         title.setStyle(
             "-fx-text-fill:" + TEXT + ";" +
-            "-fx-font-family:Arial;" +
+            "-fx-font-family:Montserrat;" +
             "-fx-font-size:26px;" +
             "-fx-font-weight:bold;"
         );
@@ -710,7 +710,7 @@ public class BuyerActivity extends Application {
 
         subtitle.setStyle(
             "-fx-text-fill:" + MUTED + ";" +
-            "-fx-font-family:Arial;" +
+            "-fx-font-family:Montserrat;" +
             "-fx-font-size:13px;"
         );
 
@@ -729,7 +729,7 @@ public class BuyerActivity extends Application {
             "-fx-border-radius:15;" +
             "-fx-background-radius:15;" +
             "-fx-padding:8 14;" +
-            "-fx-font-family:Arial;" +
+            "-fx-font-family:Montserrat;" +
             "-fx-font-size:11px;" +
             "-fx-font-weight:bold;"
         );
@@ -776,7 +776,7 @@ public class BuyerActivity extends Application {
 
             h.setStyle(
                 "-fx-text-fill:" + TEXT + ";" +
-                "-fx-font-family:Arial;" +
+                "-fx-font-family:Montserrat;" +
                 "-fx-font-size:16px;" +
                 "-fx-font-weight:bold;"
             );
@@ -893,7 +893,7 @@ public class BuyerActivity extends Application {
             "-fx-border-color:" + BORDER + ";" +
             "-fx-border-radius:10;" +
             "-fx-background-radius:10;" +
-            "-fx-font-family:Arial;" +
+            "-fx-font-family:Montserrat;" +
             "-fx-font-size:14px;" +
             "-fx-font-weight:bold;" +
             "-fx-cursor:hand;"
@@ -905,7 +905,7 @@ public class BuyerActivity extends Application {
             "-fx-border-color:#A855F7;" +
             "-fx-border-radius:10;" +
             "-fx-background-radius:10;" +
-            "-fx-font-family:Arial;" +
+            "-fx-font-family:Montserrat;" +
             "-fx-font-size:14px;" +
             "-fx-font-weight:bold;" +
             "-fx-cursor:hand;"
@@ -917,7 +917,7 @@ public class BuyerActivity extends Application {
             "-fx-border-color:" + BORDER + ";" +
             "-fx-border-radius:10;" +
             "-fx-background-radius:10;" +
-            "-fx-font-family:Arial;" +
+            "-fx-font-family:Montserrat;" +
             "-fx-font-size:14px;" +
             "-fx-font-weight:bold;" +
             "-fx-cursor:hand;"
@@ -974,7 +974,7 @@ public class BuyerActivity extends Application {
                 "-fx-text-fill:" +
                 (i == 3 ? statusColor : TEXT) +
                 ";" +
-                "-fx-font-family:Arial;" +
+                "-fx-font-family:Montserrat;" +
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;"
             );
