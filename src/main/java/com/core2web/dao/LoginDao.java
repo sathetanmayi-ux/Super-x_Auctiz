@@ -8,9 +8,10 @@ import java.net.http.HttpResponse;
 import org.json.JSONObject;
 
 import com.core2web.controller.UserController;
+import com.core2web.interfaces.LoginOperations;
 import com.core2web.model.UserModel;
 
-public class LoginDao {
+public class LoginDao implements LoginOperations{
     private String API_KEY="AIzaSyCzGNCDemKVNRk9XwM__PSRVzOsX8lUmQs";
     UserController userController = new UserController();
 

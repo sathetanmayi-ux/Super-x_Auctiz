@@ -1,9 +1,10 @@
 package com.core2web.controller;
 
 import com.core2web.dao.LoginDao;
+import com.core2web.interfaces.LoginOperations;
 import com.core2web.model.UserModel;
 
-public class LoginController {
+public class LoginController implements LoginOperations{
 
         private LoginDao loginDao = new LoginDao();
 

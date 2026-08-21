@@ -7,29 +7,24 @@ public class UserModel {
     private String phone;
     private String role;
     private String status;
-    private String password;
+    
 
     public UserModel(){
 
     }
-    public UserModel(String uid, String fullName, String email , String phone,String password,String role,String status  ){
+    public UserModel(String uid, String fullName, String email , String phone,String role,String status  ){
         this.uid = uid;
         this.fullName = fullName;
         this.email=email;
         this.phone=phone;
         this.role=role;
         this.status=status;
-        this.password=password;
+        
     }
     public String getUid() {
         return uid;
     }
-    public String getPassword() {
-        return password;
-    }
-    public void setPassword(String password) {
-        this.password = password;
-    }
+    
     public void setUid(String uid) {
         this.uid = uid;
     }

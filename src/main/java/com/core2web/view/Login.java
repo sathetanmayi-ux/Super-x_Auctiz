@@ -4,7 +4,6 @@ import com.core2web.controller.LoginController;
 import com.core2web.model.UserModel;
 import com.core2web.view.Admin.AdminHomePage;
 
-import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -15,7 +14,6 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
-import javafx.stage.Stage;
 
 public class Login {
         private String role;
@@ -300,21 +298,16 @@ public class Login {
 
                 register.setOnMouseClicked(e -> {
 
-                        if (role == "Admin") {
+                        Register registerPage = new Register();
+                        Runnable callBackAction = new Runnable() {
 
-                                System.out.print("Please Login as an Admin");
+                                public void run() {
+                                        getbacktoLoginScreen();
+                                }
+                        };
 
-                        } else {
-                                Register registerPage = new Register();
-                                Runnable callBackAction = new Runnable() {
+                        SplashScreen.splashStage.setScene(registerPage.getRegisterScene(callBackAction, role));
 
-                                        public void run() {
-                                                getbacktoLoginScreen();
-                                        }
-                                };
-
-                                SplashScreen.splashStage.setScene(registerPage.getRegisterScene(callBackAction, role));
-                        }
                 });
 
                 registerBox.getChildren().addAll(
@@ -329,13 +322,21 @@ public class Login {
 
                         String password = passwordField.getText();
 
-                        if (email != null || password != null) {
+                        if (!email.isEmpty() && !password.isEmpty()) {
 
-                                UserModel userModel = loginController.signIn(email, password);
-                                if (userModel.getRole() == "Admin") {
-                                        SplashScreen.splashStage.setScene(adminHomePage.getadminScene());
+                                if (email.equals(adminHomePage.getadminEmail()) && password.equals(adminHomePage.getadminPassword())) {
+                                       goToAdminPage();
+                                } else {
+                                        UserModel userModel = loginController.signIn(email, password);
+                                        if (!userModel.equals(null)){
+                                                 if (userModel.getRole().equals("Buyer")) {
+                                                                 goToBuyerPage();
+                                                } else if ( userModel.getRole().equals("Dealer")) {
+                                                                goToDealerPage();
+                                                }
+                                        }
                                 }
-                        }
+                        }else{}
                         emailField.clear();
                         passwordField.clear();
 
@@ -343,93 +344,46 @@ public class Login {
 
                 // ADD TO CARD
 
-                card.getChildren().addAll(
-                                title,
-                                subtitle,
+                card.getChildren().addAll(title,subtitle,emailLabel,emailField,passwordLabel,passwordField,options,loginButton,continueLabel,socialBox,registerBox);
 
-                                emailLabel,
-                                emailField,
+                HBox.setHgrow(leftSide, Priority.ALWAYS);
+                HBox.setHgrow(card,Priority.NEVER);
 
-                                passwordLabel,
-                                passwordField,
-
-                                options,
-
-                                loginButton,
-
-                                continueLabel,
-
-                                socialBox,
-
-                                registerBox);
-
-                HBox.setHgrow(
-                                leftSide,
-                                Priority.ALWAYS);
-
-                HBox.setHgrow(
-                                card,
-                                Priority.NEVER);
-
-                mainBox.getChildren().addAll(
-                                leftSide,
-                                card);
-
-                root.getChildren().addAll(
-                                background,
-                                mainBox);
-
-                Scene scene = new Scene(
-                                root,
-                                1366,
-                                768);
+                mainBox.getChildren().addAll( leftSide,card);
+                root.getChildren().addAll(background,mainBox);
+                Scene scene = new Scene( root,1366,768);
                 loginScene = scene;
                 return loginScene;
         }
 
-        private Label createLabel(
-                        String text) {
+        private Label createLabel(String text) {
 
                 Label label = new Label(text);
-
-                label.setTextFill(
-                                Color.WHITE);
-
-                label.setFont(
-                                Font.font(
-                                                "Arial",
-                                                FontWeight.BOLD,
-                                                15));
+                label.setTextFill(  Color.WHITE);
+                label.setFont(Font.font("Arial",FontWeight.BOLD,15));
 
                 return label;
         }
 
-        private void styleField(
-                        TextField field) {
-
+        private void styleField(TextField field) {
                 field.setPrefHeight(52);
-
-                field.setMaxWidth(
-                                Double.MAX_VALUE);
-
-                field.setFont(
-                                Font.font(
-                                                "Arial",
-                                                14));
-
-                field.setStyle(
-                                "-fx-background-color: #07131F;" +
-                                                "-fx-text-fill: white;" +
-                                                "-fx-prompt-text-fill: #718096;" +
-                                                "-fx-border-color: #26384A;" +
-                                                "-fx-border-width: 1;" +
-                                                "-fx-border-radius: 8;" +
-                                                "-fx-background-radius: 8;" +
-                                                "-fx-padding: 0 15 0 15;");
+                field.setMaxWidth(  Double.MAX_VALUE);
+                field.setFont(Font.font("Arial",14));
+                field.setStyle("-fx-background-color: #07131F;-fx-text-fill: white;-fx-prompt-text-fill: #718096;-fx-border-color: #26384A;-fx-border-width: 1;-fx-border-radius: 8;-fx-background-radius: 8;-fx-padding: 0 15 0 15;");
         }
 
         public void getbacktoLoginScreen() {
 
                 SplashScreen.splashStage.setScene(loginScene);
+        }
+
+        private void goToAdminPage(){
+                 SplashScreen.splashStage.setScene(adminHomePage.getadminScene());
+        }
+        private void goToBuyerPage(){
+
+        }
+        private void goToDealerPage(){
+
         }
 }

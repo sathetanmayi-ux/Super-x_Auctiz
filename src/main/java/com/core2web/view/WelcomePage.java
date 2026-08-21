@@ -3,7 +3,6 @@ package com.core2web.view;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -61,13 +60,11 @@ public class WelcomePage {
                 roleCards.setAlignment(Pos.CENTER);
                 ImageView buyerImage = new ImageView("\\assets\\icons\\userImage.png");
                 ImageView dealerImage = new ImageView("\\assets\\icons\\dealerImage.png");
-                ImageView adminImage = new ImageView("\\assets\\icons\\adminImage.png");
 
                 VBox buyerCard = createRoleCard(buyerImage, "Buyer", "Explore, bid &\nwin amazing deals");
                 VBox dealerCard = createRoleCard(dealerImage, "Dealer", "List vehicles, manage\nauctions & grow sales");
-               VBox adminCard =createRoleCard(adminImage,"Admin","Manage platform,\nusers & insights");
 
-                roleCards.getChildren().addAll(buyerCard, dealerCard,adminCard);
+                roleCards.getChildren().addAll(buyerCard, dealerCard);
 
 
 

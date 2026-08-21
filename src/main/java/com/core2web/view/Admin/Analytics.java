@@ -26,7 +26,7 @@ import javafx.scene.text.Font;
 public class Analytics {
 
 
-    private final String DARK = "#050711";
+    private final String DARK = "#18051F";
     private final String CARD = "#0A0D18";
     private final String BORDER = "#292338";
     private final String PURPLE = "#8B2CFF";
@@ -45,13 +45,13 @@ public class Analytics {
         mainContent.setStyle("-fx-background-color: " + DARK + ";");
 
 
-        HBox topBar = createTopBar();
+       
         GridPane stats = createStatistics();
         HBox graphRow1 = createGraphRow1();
         HBox graphRow2 = createGraphRow2();
         HBox infoBar = createInfoBar();
 
-        mainContent.getChildren().addAll(topBar, stats, graphRow1, graphRow2,infoBar);
+        mainContent.getChildren().addAll( stats, graphRow1, graphRow2,infoBar);
 
         ScrollPane scrollPane =new ScrollPane(mainContent);
         scrollPane.setFitToWidth(true);
@@ -63,73 +63,7 @@ public class Analytics {
     }
 
     
-    private HBox createTopBar() {
-        VBox heading = createHeading();
-        Label dateRange =new Label("▣   May 12, 2025 - May 18, 2025   ▾");
-        dateRange.setPrefHeight(44);
-        dateRange.setPadding(new Insets(0, 15, 0, 15));
-        dateRange.setAlignment(Pos.CENTER);
-        dateRange.setStyle("-fx-background-color: #080B14;-fx-text-fill: white;-fx-border-color: #30283D;-fx-border-radius: 8;-fx-background-radius: 8;-fx-font-size: 11px;");
-
-        Label export =new Label("↓   Export Report");
-        export.setPrefHeight(44);
-        export.setPadding(new Insets(0, 16, 0, 16));
-        export.setAlignment(Pos.CENTER);
-        export.setStyle("-fx-background-color: #080B14;-fx-text-fill: white;-fx-border-color: #30283D;-fx-border-radius: 8;-fx-background-radius: 8;-fx-font-size: 11px;-fx-cursor: hand;");
-        Region spacer = new Region();
-
-        HBox.setHgrow(spacer,Priority.ALWAYS);
-
-        Label notification =new Label("♧");
-        notification.setStyle("-fx-text-fill: white;-fx-font-size: 24px;");
-        
-        Label count =new Label("4");
-        count.setStyle("-fx-background-color: #8B2CFF;-fx-text-fill: white;-fx-background-radius: 20;-fx-padding: 3 6;-fx-font-size: 9px;");
-
-        HBox notificationBox = new HBox(notification,count);
-        notificationBox.setAlignment(Pos.TOP_RIGHT);
-
-        Label avatar =new Label("A");
-        avatar.setPrefSize(44,44);
-        avatar.setAlignment(Pos.CENTER);
-        avatar.setStyle("-fx-background-color: #39245A;-fx-text-fill: white;-fx-background-radius: 50;-fx-font-size: 18px;");
-
-        Label admin =new Label("Admin");
-        admin.setStyle("-fx-text-fill: white;-fx-font-size: 14px;-fx-font-weight: bold;");
-
-        Label role =new Label("Super Administrator");
-        role.setStyle(" -fx-text-fill: #AAA6B8;-fx-font-size: 10px;");
-
-        VBox adminInfo =new VBox(2,admin,role);
-
-        HBox adminBox =new HBox(10,avatar,adminInfo);
-        adminBox.setAlignment(Pos.CENTER_LEFT);
-
-        Label arrow =new Label("⌄");
-
-        arrow.setStyle("-fx-text-fill: #AAA6B8; -fx-font-size: 18px;");
-
-        HBox right =new HBox(20,notificationBox,  adminBox,arrow);
-
-        right.setAlignment(Pos.CENTER_RIGHT);
-
-        return new HBox( heading,  dateRange, export,spacer,right);
-    }
-
     
-    private VBox createHeading() {
-        
-        Label title =new Label("Analytics");
-
-        title.setStyle("-fx-text-fill: white;-fx-font-size: 28px;-fx-font-weight: bold;");
-
-        Label subtitle =new Label("Track platform performance and key insights");
-
-        subtitle.setStyle("-fx-text-fill: #AAA6B8;-fx-font-size: 13px;");
-
-        return new VBox(3,title,subtitle);
-    }
-
     
     private GridPane createStatistics() {
 

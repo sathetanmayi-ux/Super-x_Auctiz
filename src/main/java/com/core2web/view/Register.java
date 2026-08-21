@@ -1,5 +1,7 @@
 package com.core2web.view;
 
+import java.util.List;
+
 import com.core2web.controller.LoginController;
 import com.core2web.controller.UserController;
 
@@ -24,7 +26,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
-import javafx.stage.Stage;
+
 
 public class Register {
         Runnable callBackAction;
@@ -98,9 +100,9 @@ public class Register {
                 // =====================================================
 
                 VBox registerCard = createRegisterCard();
-
+                registerCard.setAlignment(Pos.TOP_LEFT);
                 registerCard.setPrefWidth(500);
-
+                registerCard.setSpacing(10);
                 registerCard.setMinWidth(450);
 
                 registerCard.setMaxWidth(500);
@@ -182,25 +184,14 @@ public class Register {
                 // TAGLINE
                 // =====================================================
 
-                HBox tagline = new HBox();
+                 Label tagline = new Label("Bid Smart. ");
+                Label winMore = new Label("Win More.");
 
-                tagline.setAlignment(
-                                Pos.CENTER);
+                tagline.setStyle("-fx-text-fill: white;-fx-font-size: 20px;");
+                winMore.setStyle("-fx-text-fill: #b44cff;-fx-font-size: 20px;");
 
-                tagline.setSpacing(7);
-
-                Text bidSmart = new Text(
-                                "Bid Smart.");
-
-
-                
-                Text winMore = new Text(
-                                "Win more.");
-
-                
-                tagline.getChildren().addAll(
-                                bidSmart,
-                                winMore);
+                HBox taglineBox = new HBox(tagline, winMore);
+                taglineBox.setAlignment(Pos.CENTER);
 
                 // =====================================================
                 // ADD
@@ -209,7 +200,7 @@ public class Register {
                 branding.getChildren().addAll(
                                 logo,
                                 auctiz,
-                                tagline);
+                                taglineBox);
 
                 return branding;
         }
@@ -475,10 +466,20 @@ public class Register {
                                         String mail = email.getText();
                                         String phoneNo = phone.getText();
                                         String pass = password.getText();
-                                        if (id !=null|| name!=null|| mail!=null || phoneNo!=null || pass != null){
-                                                status="Active";
-                                                userController.addUser(id, name, mail, phoneNo, pass,role,status);
-                                                loginController.signUp(mail, pass);
+                                        boolean flag= true;
+                                        if (id !=null&& name!=null&& mail!=null && phoneNo!=null && pass != null){
+                                                List<String> uids = userController.getUids();
+                                                for(String uid: uids){
+                                                        if(id.equals(uid)){
+                                                                flag = false;
+                                                                break;
+                                                        }
+                                                }
+                                                if(flag) {
+                                                     status="Active";
+                                                     userController.addUser(id, name, mail, phoneNo,role,status);
+                                                    loginController.signUp(mail, pass);
+                                                }
                                         }
                                         userId.clear();
                                         fullName.clear();
