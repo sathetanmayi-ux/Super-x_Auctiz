@@ -117,7 +117,7 @@ public class SplashScreen extends Application {
         Timeline splashTimer = new Timeline(new KeyFrame(Duration.seconds(4), e -> {
 
             animation.stop();
-
+           
             WelcomePage welcomePage = new WelcomePage();
             splashStage.setScene(welcomePage.getWelcomeScreen());
         }));

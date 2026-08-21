@@ -1,5 +1,10 @@
 package com.core2web.view.Admin;
 
+import java.util.List;
+
+import com.core2web.controller.UserController;
+import com.core2web.model.UserModel;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 
@@ -14,19 +19,20 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-public class UsersDealers {
+public class Dealers {
 
    
 
-    private final String DARK = "#050711";
+    private final String DARK = "#18051F";
     private final String CARD = "#0A0D18";
     private final String BORDER = "#292338";
     private final String PURPLE = "#8B2CFF";
     private final String LIGHT_PURPLE = "#B85CFF";
     private final String WHITE = "#FFFFFF";
     private final String GREY = "#AAA6B8";
+    UserController userController = new UserController();
 
-    public BorderPane getUserDealerScene() {
+    public BorderPane getDealerScene() {
 
         BorderPane root = new BorderPane();
 
@@ -44,372 +50,80 @@ public class UsersDealers {
                 "-fx-background-color: " + DARK + ";"
         );
 
-        
-
-        HBox topBar = createTopBar();
-
-        
-
-        
-
         HBox tabs = createTabs();
-
-
         GridPane statistics = createStatistics();
-
-
         HBox mainSection = createMainSection();
 
-        mainContent.getChildren().addAll(
-                topBar,
-                
-                tabs,
-                statistics,
-                mainSection
-        );
-
-        ScrollPane scrollPane =
-                new ScrollPane(mainContent);
-
+        mainContent.getChildren().addAll( tabs, statistics, mainSection);
+        ScrollPane scrollPane =new ScrollPane(mainContent);
         scrollPane.setFitToWidth(true);
-
-        scrollPane.setHbarPolicy(
-                ScrollPane.ScrollBarPolicy.NEVER
-        );
-
-        scrollPane.setStyle("""
-                -fx-background-color: #050711;
-                -fx-background: #050711;
-                -fx-border-color: transparent;
-                """);
-
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setStyle("-fx-background-color: #050711;-fx-background: #050711; -fx-border-color: transparent;");
         root.setCenter(scrollPane);
-
-        
 
         return root;
     }
 
     
 
-    private HBox createTopBar() {
-        
-        VBox pageHeading = createPageHeading();
-        TextField search = new TextField();
-
-        search.setPromptText(
-                "Search anything..."
-        );
-
-        search.setPrefWidth(340);
-        search.setPrefHeight(44);
-
-        search.setStyle("""
-                -fx-background-color: #080B14;
-                -fx-text-fill: white;
-                -fx-prompt-text-fill: #777384;
-                -fx-border-color: #30283D;
-                -fx-border-radius: 9;
-                -fx-background-radius: 9;
-                -fx-padding: 0 15;
-                -fx-font-size: 13px;
-                """);
-
-        Region spacer = new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        Label notification =
-                new Label("♧");
-
-        notification.setStyle("""
-                -fx-text-fill: white;
-                -fx-font-size: 25px;
-                """);
-
-        Label count =
-                new Label("4");
-
-        count.setStyle("""
-                -fx-background-color: #8B2CFF;
-                -fx-text-fill: white;
-                -fx-font-size: 10px;
-                -fx-font-weight: bold;
-                -fx-background-radius: 20;
-                -fx-padding: 3 6;
-                """);
-
-        StackPane notificationBox =
-                new StackPane(
-                        notification,
-                        count
-                );
-
-        StackPane.setAlignment(
-                count,
-                Pos.TOP_RIGHT
-        );
-
-        Label avatar =
-                new Label("A");
-
-        avatar.setAlignment(
-                Pos.CENTER
-        );
-
-        avatar.setPrefSize(
-                44,
-                44
-        );
-
-        avatar.setStyle("""
-                -fx-background-color: #39245A;
-                -fx-text-fill: white;
-                -fx-background-radius: 50;
-                -fx-font-size: 18px;
-                """);
-
-        Label admin =
-                new Label("Admin");
-
-        admin.setStyle("""
-                -fx-text-fill: white;
-                -fx-font-size: 14px;
-                -fx-font-weight: bold;
-                """);
-
-        Label role =
-                new Label("Super Administrator");
-
-        role.setStyle("""
-                -fx-text-fill: #AAA6B8;
-                -fx-font-size: 11px;
-                """);
-
-        VBox adminInfo =
-                new VBox(
-                        2,
-                        admin,
-                        role
-                );
-
-        HBox adminBox =
-                new HBox(
-                        10,
-                        avatar,
-                        adminInfo
-                );
-
-        adminBox.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Label arrow =
-                new Label("⌄");
-
-        arrow.setStyle("""
-                -fx-text-fill: #AAA6B8;
-                -fx-font-size: 18px;
-                """);
-
-        HBox right =
-                new HBox(
-                        22,
-                        search,
-                        notificationBox,
-                        adminBox,
-                        arrow
-                );
-
-        right.setAlignment(
-                Pos.CENTER_RIGHT
-        );
-
-        HBox top =
-                new HBox(
-                        pageHeading,
-                        spacer,
-                        right
-                );
-
-        top.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        return top;
-    }
-
-    // =========================================================
-    // PAGE HEADING
-    // =========================================================
-
-    private VBox createPageHeading() {
-
-        Label title =
-                new Label("Users & Dealers");
-
-        title.setStyle("""
-                -fx-text-fill: white;
-                -fx-font-size: 30px;
-                -fx-font-weight: bold;
-                """);
-
-        Label subtitle =
-                new Label(
-                        "Manage platform users and dealers"
-                );
-
-        subtitle.setStyle("""
-                -fx-text-fill: #AAA6B8;
-                -fx-font-size: 15px;
-                """);
-
-        return new VBox(
-                4,
-                title,
-                subtitle
-        );
-    }
-
-    // =========================================================
-    // TABS
-    // =========================================================
-
     private HBox createTabs() {
 
-        HBox tabs =
-                new HBox();
-
+        HBox tabs =new HBox();
         tabs.setPrefHeight(48);
-
-        tabs.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        tabs.setStyle("""
-                -fx-border-color: #292338;
-                -fx-border-width: 0 0 1 0;
-                """);
-
-        Label buyers =
-                createTab("Buyers");
-
-        Label dealers =
-                createTab("Dealers");
-
-        Label pending =
-                createTab("Pending Verification");
+        tabs.setAlignment( Pos.CENTER_LEFT);
+        tabs.setStyle("-fx-border-color: #292338;-fx-border-width: 0 0 1 0;");
+        Label buyers =createTab("Buyers");
+        Label dealers =  createTab("Dealers");
+        Label pending =createTab("Pending Verification");
 
         // Default selected tab
 
-        pending.setStyle("""
-                -fx-text-fill: #C05CFF;
-                -fx-font-size: 14px;
-                -fx-padding: 0 22;
-                -fx-border-color: #B52CFF;
-                -fx-border-width: 0 0 2 0;
-                """);
+        pending.setStyle("-fx-text-fill: #C05CFF; -fx-font-size: 14px;    -fx-padding: 0 22; -fx-border-color: #B52CFF;-fx-border-width: 0 0 2 0;");
 
         buyers.setOnMouseClicked(e -> {
 
-            buyers.setStyle("""
-                    -fx-text-fill: white;
-                    -fx-font-size: 14px;
-                    -fx-padding: 0 22;
-                    -fx-border-color: #B52CFF;
-                    -fx-border-width: 0 0 2 0;
-                    """);
-
-            dealers.setStyle(
-                    getNormalTabStyle()
-            );
-
-            pending.setStyle(
-                    getNormalTabStyle()
-            );
+            buyers.setStyle("-fx-text-fill: white; -fx-font-size: 14px;   -fx-padding: 0 22;  -fx-border-color: #B52CFF;-fx-border-width: 0 0 2 0;");
+            dealers.setStyle( getNormalTabStyle());
+            pending.setStyle(getNormalTabStyle());
         });
 
         dealers.setOnMouseClicked(e -> {
-
-            dealers.setStyle("""
-                    -fx-text-fill: white;
-                    -fx-font-size: 14px;
-                    -fx-padding: 0 22;
-                    -fx-border-color: #B52CFF;
-                    -fx-border-width: 0 0 2 0;
-                    """);
-
-            buyers.setStyle(
-                    getNormalTabStyle()
-            );
-
-            pending.setStyle(
-                    getNormalTabStyle()
-            );
+            dealers.setStyle("-fx-text-fill: white;-fx-font-size: 14px;  -fx-padding: 0 22;-fx-border-color: #B52CFF; -fx-border-width: 0 0 2 0;");
+            buyers.setStyle(getNormalTabStyle());
+            pending.setStyle( getNormalTabStyle());
         });
 
         pending.setOnMouseClicked(e -> {
 
-            pending.setStyle("""
-                    -fx-text-fill: #C05CFF;
-                    -fx-font-size: 14px;
-                    -fx-padding: 0 22;
-                    -fx-border-color: #B52CFF;
-                    -fx-border-width: 0 0 2 0;
-                    """);
+            pending.setStyle("-fx-text-fill: #C05CFF; -fx-font-size: 14px;-fx-padding: 0 22;-fx-border-color: #B52CFF;-fx-border-width: 0 0 2 0;");
 
-            buyers.setStyle(
-                    getNormalTabStyle()
-            );
+            buyers.setStyle(getNormalTabStyle());
 
-            dealers.setStyle(
-                    getNormalTabStyle()
-            );
+            dealers.setStyle(getNormalTabStyle());
         });
 
-        tabs.getChildren().addAll(
-                buyers,
-                dealers,
-                pending
-        );
+        tabs.getChildren().addAll(   buyers,dealers, pending);
 
         return tabs;
     }
 
     private Label createTab(String text) {
 
-        Label label =
-                new Label(text);
+        Label label = new Label(text);
 
-        label.setAlignment(
-                Pos.CENTER
-        );
+        label.setAlignment(Pos.CENTER);
 
         label.setPrefHeight(48);
 
-        label.setStyle(
-                getNormalTabStyle()
-        );
+        label.setStyle(getNormalTabStyle());
 
         return label;
     }
 
     private String getNormalTabStyle() {
 
-        return """
-                -fx-text-fill: white;
-                -fx-font-size: 14px;
-                -fx-padding: 0 22;
-                -fx-border-color: transparent;
-                """;
+        return " -fx-text-fill: white;  -fx-font-size: 14px;-fx-padding: 0 22;-fx-border-color: transparent;";
     }
-
-    // =========================================================
-    // STATISTICS
-    // =========================================================
 
     private GridPane createStatistics() {
 
@@ -419,16 +133,6 @@ public class UsersDealers {
         grid.setHgap(15);
 
         grid.setVgap(15);
-
-        grid.add(
-                createStatCard(
-                        "Total Buyers",
-                        "1,248",
-                        "Active buyers"
-                ),
-                0,
-                0
-        );
 
         grid.add(
                 createStatCard(
@@ -678,78 +382,12 @@ public class UsersDealers {
 
         // Dealer rows
 
-        table.getChildren().add(
-                createDealerRow(
-                        "ABC",
-                        "Dealer ABC",
-                        "ABC Motors",
-                        "abc@motors.com",
-                        "9876543210",
-                        "18 May 2025",
-                        true
-                )
-        );
+        List<UserModel> dealers = userController.getDealers();
 
-        table.getChildren().add(
-                createDealerRow(
-                        "XYZ",
-                        "Dealer XYZ",
-                        "XYZ Autos",
-                        "xyz@autos.com",
-                        "9123456780",
-                        "18 May 2025",
-                        false
-                )
-        );
+        for(UserModel dealer: dealers){
+                table.getChildren().addAll(createDealerRow(dealer.getUid(),dealer.getFullName(),dealer.getEmail(),dealer.getPhone(),dealer.getRole(),dealer.getStatus()));
 
-        table.getChildren().add(
-                createDealerRow(
-                        "SPEED",
-                        "Speed Wheels",
-                        "Speed Wheels Pvt. Ltd.",
-                        "info@speedwheels.com",
-                        "9988776655",
-                        "17 May 2025",
-                        false
-                )
-        );
-
-        table.getChildren().add(
-                createDealerRow(
-                        "AUTO",
-                        "Auto Deals",
-                        "Auto Deals",
-                        "deals@auto.com",
-                        "9090909090",
-                        "17 May 2025",
-                        false
-                )
-        );
-
-        table.getChildren().add(
-                createDealerRow(
-                        "BEST",
-                        "Best Cars India",
-                        "Best Cars India",
-                        "info@bestcars.com",
-                        "8888888888",
-                        "16 May 2025",
-                        false
-                )
-        );
-
-        table.getChildren().add(
-                createDealerRow(
-                        "LUXURY",
-                        "Luxury Ride",
-                        "Luxury Ride Pvt. Ltd.",
-                        "luxury@ride.com",
-                        "7777777777",
-                        "16 May 2025",
-                        false
-                )
-        );
-
+        }
         // Pagination
 
         HBox pagination =
@@ -850,57 +488,17 @@ public class UsersDealers {
     // =========================================================
 
     private HBox createDealerRow(
-            String logoText,
+           String userId,
             String dealerName,
-            String business,
-            String email,
+                String email,
             String phone,
-            String submitted,
-            boolean selected) {
+            String role,
+            String status
+            ) {
 
-        Label logo =
-                new Label(logoText);
+     
 
-        logo.setPrefSize(
-                48,
-                48
-        );
-
-        logo.setAlignment(
-                Pos.CENTER
-        );
-
-        logo.setStyle("""
-                -fx-background-color: #100E1D;
-                -fx-text-fill: white;
-                -fx-border-color: #42205D;
-                -fx-border-radius: 50;
-                -fx-background-radius: 50;
-                -fx-font-size: 10px;
-                -fx-font-weight: bold;
-                """);
-
-        Label name =
-                new Label(dealerName + "\n" + business);
-
-        name.setStyle("""
-                -fx-text-fill: white;
-                -fx-font-size: 12px;
-                """);
-
-        HBox nameBox =
-                new HBox(
-                        10,
-                        logo,
-                        name
-                );
-
-        nameBox.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Label dealerType =
-                new Label("Dealer");
+       Label dealerType = new Label(role);
 
         dealerType.setStyle("""
                 -fx-background-color: #24103E;
@@ -927,7 +525,7 @@ public class UsersDealers {
 
         VBox dateBox =
                 new VBox(
-                        new Label(submitted),
+                      
                         new Label("10:30 AM")
                 );
 
@@ -939,17 +537,16 @@ public class UsersDealers {
                     """);
         }
 
-        Label status =
-                new Label("Pending");
+       Label status1 = new Label(status);
 
-        status.setStyle("""
+        status1.setStyle("""
                 -fx-background-color: #2B2108;
                 -fx-text-fill: #F6B817;
                 -fx-background-radius: 5;
                 -fx-padding: 6 10;
                 -fx-font-size: 10px;
                 """);
-
+        Label username = new Label(userId);
         Label eye =
                 new Label("◉");
 
@@ -973,11 +570,11 @@ public class UsersDealers {
 
         HBox row =
                 new HBox(
-                        nameBox,
+                        username,
                         dealerType,
                         contact,
                         dateBox,
-                        status,
+                        status1,
                         eye
                 );
 
@@ -989,29 +586,9 @@ public class UsersDealers {
                 new Insets(8, 10, 8, 10)
         );
 
-        if (selected) {
+       
 
-            row.setStyle("""
-                    -fx-background-color: #100D1C;
-                    -fx-border-color: #8B2CFF;
-                    -fx-border-radius: 8;
-                    -fx-background-radius: 8;
-                    """);
-
-        } else {
-
-            row.setStyle("""
-                    -fx-background-color: #080B14;
-                    -fx-border-color: #242033;
-                    -fx-border-radius: 8;
-                    -fx-background-radius: 8;
-                    """);
-        }
-
-        HBox.setHgrow(
-                nameBox,
-                Priority.ALWAYS
-        );
+       
 
         HBox.setHgrow(
                 contact,
@@ -1023,11 +600,11 @@ public class UsersDealers {
                 Priority.ALWAYS
         );
 
-        nameBox.setPrefWidth(180);
+       
         dealerType.setPrefWidth(90);
         contact.setPrefWidth(180);
         dateBox.setPrefWidth(120);
-        status.setPrefWidth(90);
+        status1.setPrefWidth(90);
         eye.setPrefWidth(60);
 
         return row;

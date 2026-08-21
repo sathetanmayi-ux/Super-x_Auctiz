@@ -25,7 +25,7 @@ import javafx.scene.paint.Color;
 public class Dashboard {
 
 
-    private final String DARK = "#050711";
+    private final String DARK = "#18051F";
     private final String CARD = "#0A0D18";
     private final String BORDER = "#292338";
     private final String PURPLE = "#8B2CFF";
@@ -43,12 +43,12 @@ public class Dashboard {
         mainContent.setStyle("-fx-background-color: " + DARK + ";");
 
         
-        HBox topBar = createTopBar();
+       
        
         GridPane statistics = createStatistics();
         HBox middleSection = createMiddleSection();
         VBox recentActivity = createRecentActivity();
-        mainContent.getChildren().addAll(topBar,statistics,middleSection,recentActivity);
+        mainContent.getChildren().addAll(statistics,middleSection,recentActivity);
 
         ScrollPane scrollPane =new ScrollPane(mainContent);
         scrollPane.setFitToWidth(true);
@@ -62,16 +62,7 @@ public class Dashboard {
 
     
 
-    private VBox createPageHeading() {
-
-        Label title =new Label("Dashboard");
-        title.setStyle("-fx-text-fill: white;-fx-font-size: 30px;-fx-font-weight: bold;");
-
-        Label subtitle =new Label("Overview of the platform");
-        subtitle.setStyle("-fx-text-fill: #AAA6B8;-fx-font-size: 15px;");
-
-        return new VBox(4,title,subtitle);
-    }
+   
 
     private GridPane createStatistics() {
 
@@ -251,152 +242,5 @@ public class Dashboard {
 
         return row;
     }
-    private HBox createTopBar() {
-         VBox pageHeading = createPageHeading();
-        TextField search = new TextField();
-
-        search.setPromptText(
-                "Search anything..."
-        );
-
-        search.setPrefWidth(340);
-        search.setPrefHeight(44);
-
-        search.setStyle("""
-                -fx-background-color: #080B14;
-                -fx-text-fill: white;
-                -fx-prompt-text-fill: #777384;
-                -fx-border-color: #30283D;
-                -fx-border-radius: 9;
-                -fx-background-radius: 9;
-                -fx-padding: 0 15;
-                -fx-font-size: 13px;
-                """);
-
-        Region spacer = new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        Label notification =
-                new Label("♧");
-
-        notification.setStyle("""
-                -fx-text-fill: white;
-                -fx-font-size: 25px;
-                """);
-
-        Label count =
-                new Label("4");
-
-        count.setStyle("""
-                -fx-background-color: #8B2CFF;
-                -fx-text-fill: white;
-                -fx-font-size: 10px;
-                -fx-font-weight: bold;
-                -fx-background-radius: 20;
-                -fx-padding: 3 6;
-                """);
-
-        StackPane notificationBox =
-                new StackPane(
-                        notification,
-                        count
-                );
-
-        StackPane.setAlignment(
-                count,
-                Pos.TOP_RIGHT
-        );
-
-        Label avatar =
-                new Label("A");
-
-        avatar.setAlignment(
-                Pos.CENTER
-        );
-
-        avatar.setPrefSize(
-                44,
-                44
-        );
-
-        avatar.setStyle("""
-                -fx-background-color: #39245A;
-                -fx-text-fill: white;
-                -fx-background-radius: 50;
-                -fx-font-size: 18px;
-                """);
-
-        Label admin =
-                new Label("Admin");
-
-        admin.setStyle("""
-                -fx-text-fill: white;
-                -fx-font-size: 14px;
-                -fx-font-weight: bold;
-                """);
-
-        Label role =
-                new Label("Super Administrator");
-
-        role.setStyle("""
-                -fx-text-fill: #AAA6B8;
-                -fx-font-size: 11px;
-                """);
-
-        VBox adminInfo =
-                new VBox(
-                        2,
-                        admin,
-                        role
-                );
-
-        HBox adminBox =
-                new HBox(
-                        10,
-                        avatar,
-                        adminInfo
-                );
-
-        adminBox.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Label arrow =
-                new Label("⌄");
-
-        arrow.setStyle("""
-                -fx-text-fill: #AAA6B8;
-                -fx-font-size: 18px;
-                """);
-
-        HBox right =
-                new HBox(
-                        22,
-                        search,
-                        notificationBox,
-                        adminBox,
-                        arrow
-                );
-
-        right.setAlignment(
-                Pos.CENTER_RIGHT
-        );
-
-        HBox top =
-                new HBox(
-                        pageHeading,
-                        spacer,
-                        right
-                );
-
-        top.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        return top;
-    }
+   
 }

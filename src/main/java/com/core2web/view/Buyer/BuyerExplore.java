@@ -58,7 +58,7 @@ public class BuyerExplore extends Application {
 
         root.setStyle(
                 "-fx-background-color:" + BG + ";" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;"
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;"
         );
 
         root.setLeft(createSidebar());
@@ -70,11 +70,11 @@ public class BuyerExplore extends Application {
         stage.setTitle("Auctiz - Buyer Explore");
         stage.setScene(scene);
 
-        // Global typography: Arial + Bold.
+        // Global typography: Montserrat + Bold.
         String fontCss =
                 ".root, .label, .button, .text-field, .combo-box, " +
                 ".list-cell, .check-box, .radio-button, .tooltip {" +
-                "    -fx-font-family: Arial;" +
+                "    -fx-font-family: Montserrat;" +
                 "    -fx-font-weight: bold;" +
                 "}";
 
@@ -218,7 +218,7 @@ public class BuyerExplore extends Application {
         iconLabel.setStyle(
                 "-fx-text-fill:" +
                 (active ? "white" : "#8B93A7") + ";" +
-                "-fx-font-family:Arial;" +
+                "-fx-font-family:Montserrat;" +
                 "-fx-font-size:18px;" +
                 "-fx-font-weight:bold;"
         );
@@ -228,7 +228,7 @@ public class BuyerExplore extends Application {
         text.setStyle(
                 "-fx-text-fill:" +
                 (active ? "white" : "#A5ACBC") + ";" +
-                "-fx-font-family:Arial;" +
+                "-fx-font-family:Montserrat;" +
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;"
         );
@@ -345,7 +345,7 @@ private BorderPane createMain() {
                 "-fx-border-width:1;" +
                 "-fx-border-radius:8;" +
                 "-fx-background-radius:8;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:12px;" +
                 "-fx-padding:0 14;"
         );
@@ -387,7 +387,7 @@ private BorderPane createMain() {
         locationButton.setStyle(
                 "-fx-background-color:transparent;" +
                 "-fx-text-fill:#E7E7EF;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:14px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-background-radius:7;" +
@@ -398,7 +398,7 @@ private BorderPane createMain() {
                 e -> locationButton.setStyle(
                         "-fx-background-color:#111622;" +
                         "-fx-text-fill:white;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:12px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-background-radius:7;" +
@@ -410,7 +410,7 @@ private BorderPane createMain() {
                 e -> locationButton.setStyle(
                         "-fx-background-color:transparent;" +
                         "-fx-text-fill:#E7E7EF;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:12px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-background-radius:7;" +
@@ -442,7 +442,7 @@ private BorderPane createMain() {
                 "-fx-border-width:1;" +
                 "-fx-border-radius:7;" +
                 "-fx-background-radius:7;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:12px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-cursor:hand;"
@@ -465,7 +465,7 @@ private BorderPane createMain() {
 
         letter.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-weight:bold;" +
                 "-fx-font-size:13px;"
         );
@@ -525,7 +525,7 @@ private BorderPane createMain() {
                         setStyle(
                                 "-fx-background-color:transparent;" +
                                 "-fx-text-fill:#E7E7EF;" +
-                                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                                 "-fx-font-size:11px;" +
                                 "-fx-padding:0 12;" +
                                 "-fx-cursor:hand;"
@@ -553,7 +553,7 @@ private BorderPane createMain() {
                             setStyle(
                                     "-fx-background-color:transparent;" +
                                     "-fx-text-fill:#E7E7EF;" +
-                                    "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                                    "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                                     "-fx-font-size:11px;" +
                                     "-fx-padding:0 12;" +
                                     "-fx-cursor:hand;"
@@ -797,7 +797,7 @@ private BorderPane createMain() {
 
         badgeNumber.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:8px;" +
                 "-fx-font-weight:bold;"
         );
@@ -874,7 +874,7 @@ private BorderPane createMain() {
 
         title.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;"
         );
@@ -892,7 +892,7 @@ private BorderPane createMain() {
 
         unread.setStyle(
                 "-fx-text-fill:#C084FC;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:10px;" +
                 "-fx-font-weight:bold;"
         );
@@ -942,7 +942,7 @@ private BorderPane createMain() {
 
         viewAll.setStyle(
                 "-fx-text-fill:#A855F7;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:11px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-cursor:hand;"
@@ -951,7 +951,7 @@ private BorderPane createMain() {
         viewAll.setOnMouseEntered(
                 e -> viewAll.setStyle(
                         "-fx-text-fill:#C084FC;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:11px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-cursor:hand;"
@@ -961,7 +961,7 @@ private BorderPane createMain() {
         viewAll.setOnMouseExited(
                 e -> viewAll.setStyle(
                         "-fx-text-fill:#A855F7;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:11px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-cursor:hand;"
@@ -1097,7 +1097,7 @@ private BorderPane createMain() {
 
         titleLabel.setStyle(
                 "-fx-text-fill:#E7E7EF;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:10px;" +
                 "-fx-font-weight:bold;"
         );
@@ -1107,7 +1107,7 @@ private BorderPane createMain() {
 
         messageLabel.setStyle(
                 "-fx-text-fill:#858A9A;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:9px;"
         );
 
@@ -1116,7 +1116,7 @@ private BorderPane createMain() {
 
         timeLabel.setStyle(
                 "-fx-text-fill:#6F7484;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:8px;"
         );
 
@@ -1193,7 +1193,7 @@ private BorderPane createMain() {
 
         label.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:14px;" +
                 "-fx-font-weight:bold;"
         );
@@ -1219,7 +1219,7 @@ private BorderPane createMain() {
         button.setStyle(
                 "-fx-background-color:transparent;" +
                 "-fx-text-fill:#E7E7EF;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:10px;" +
                 "-fx-background-radius:6;" +
                 "-fx-padding:9 10;" +
@@ -1230,7 +1230,7 @@ private BorderPane createMain() {
                 e -> button.setStyle(
                         "-fx-background-color:#121827;" +
                         "-fx-text-fill:white;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:10px;" +
                         "-fx-background-radius:6;" +
                         "-fx-padding:9 10;" +
@@ -1242,7 +1242,7 @@ private BorderPane createMain() {
                 e -> button.setStyle(
                         "-fx-background-color:transparent;" +
                         "-fx-text-fill:#E7E7EF;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:10px;" +
                         "-fx-background-radius:6;" +
                         "-fx-padding:9 10;" +
@@ -1293,7 +1293,7 @@ private BorderPane createMain() {
 
         title.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;"
         );
@@ -1332,7 +1332,7 @@ private BorderPane createMain() {
             option.setStyle(
                     "-fx-background-color:transparent;" +
                     "-fx-text-fill:#B8BDCA;" +
-                    "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                    "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                     "-fx-font-size:13px;" +
                     "-fx-background-radius:6;" +
                     "-fx-cursor:hand;"
@@ -1342,7 +1342,7 @@ private BorderPane createMain() {
                     e -> option.setStyle(
                             "-fx-background-color:#151A27;" +
                             "-fx-text-fill:white;" +
-                            "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                            "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                             "-fx-font-size:13px;" +
                             "-fx-background-radius:6;" +
                             "-fx-cursor:hand;"
@@ -1353,7 +1353,7 @@ private BorderPane createMain() {
                     e -> option.setStyle(
                             "-fx-background-color:transparent;" +
                             "-fx-text-fill:#B8BDCA;" +
-                            "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                            "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                             "-fx-font-size:13px;" +
                             "-fx-background-radius:6;" +
                             "-fx-cursor:hand;"
@@ -1452,7 +1452,7 @@ private BorderPane createMain() {
 
         balance.setStyle(
                 "-fx-text-fill:#C084FC;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:23px;" +
                 "-fx-font-weight:bold;"
         );
@@ -1462,7 +1462,7 @@ private BorderPane createMain() {
 
         available.setStyle(
                 "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:9px;"
         );
 
@@ -1521,7 +1521,7 @@ private BorderPane createMain() {
 
         initial.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:13px;" +
                 "-fx-font-weight:bold;"
         );
@@ -1540,7 +1540,7 @@ private BorderPane createMain() {
 
         name.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:12px;" +
                 "-fx-font-weight:bold;"
         );
@@ -1550,7 +1550,7 @@ private BorderPane createMain() {
 
         role.setStyle(
                 "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:9px;"
         );
 
@@ -1620,7 +1620,7 @@ private BorderPane createMain() {
 
         title.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:22px;" +
                 "-fx-font-weight:bold;"
         );
@@ -1631,7 +1631,7 @@ private BorderPane createMain() {
 
         subtitle.setStyle(
                 "-fx-text-fill:#858A9A;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:11px;"
         );
 
@@ -1650,7 +1650,7 @@ private BorderPane createMain() {
                 "-fx-border-radius:14;" +
                 "-fx-background-radius:14;" +
                 "-fx-padding:6 12;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:10px;" +
                 "-fx-font-weight:bold;"
         );
@@ -1677,7 +1677,7 @@ private BorderPane createMain() {
 
         result.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:12px;" +
                 "-fx-font-weight:bold;"
         );
@@ -1692,7 +1692,7 @@ private BorderPane createMain() {
                 "-fx-border-radius:12;" +
                 "-fx-background-radius:12;" +
                 "-fx-padding:5 11;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:9px;"
         );
 
@@ -1703,7 +1703,7 @@ private BorderPane createMain() {
 
         sortLabel.setStyle(
                 "-fx-text-fill:#858A9A;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:10px;"
         );
 
@@ -1984,7 +1984,7 @@ private BorderPane createMain() {
                 "-fx-background-color:" + PURPLE + ";" +
                 "-fx-text-fill:white;" +
                 "-fx-background-radius:7;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:10px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-cursor:hand;"
@@ -1996,7 +1996,7 @@ private BorderPane createMain() {
                         LIGHT_PURPLE + ";" +
                         "-fx-text-fill:white;" +
                         "-fx-background-radius:7;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:10px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-cursor:hand;"
@@ -2009,7 +2009,7 @@ private BorderPane createMain() {
                         PURPLE + ";" +
                         "-fx-text-fill:white;" +
                         "-fx-background-radius:7;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:10px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-cursor:hand;"
@@ -2056,7 +2056,7 @@ private BorderPane createMain() {
 
         label.setStyle(
                 "-fx-text-fill:#9CA3B5;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:10px;" +
                 "-fx-font-weight:bold;"
         );
@@ -2075,7 +2075,7 @@ private BorderPane createMain() {
                 "-fx-border-width:1;" +
                 "-fx-border-radius:8;" +
                 "-fx-background-radius:8;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:11px;" +
                 "-fx-cursor:hand;"
         );
@@ -2088,7 +2088,7 @@ private BorderPane createMain() {
                         setStyle(
                                 "-fx-background-color:transparent;" +
                                 "-fx-text-fill:#E7E7EF;" +
-                                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                                 "-fx-font-size:11px;" +
                                 "-fx-padding:0 8;"
                         );
@@ -2110,7 +2110,7 @@ private BorderPane createMain() {
                         setStyle(
                                 "-fx-background-color:transparent;" +
                                 "-fx-text-fill:#E7E7EF;" +
-                                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                                 "-fx-font-size:11px;" +
                                 "-fx-padding:0 8;"
                         );
@@ -2148,7 +2148,7 @@ private BorderPane createMain() {
                             setStyle(
                                     "-fx-background-color:#0B0F18;" +
                                     "-fx-text-fill:#D8DCE7;" +
-                                    "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                                    "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                                     "-fx-font-size:11px;" +
                                     "-fx-padding:0 12;" +
                                     "-fx-cursor:hand;"
@@ -2158,7 +2158,7 @@ private BorderPane createMain() {
                                     e -> setStyle(
                                             "-fx-background-color:#1B1230;" +
                                             "-fx-text-fill:white;" +
-                                            "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                                            "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                                             "-fx-font-size:11px;" +
                                             "-fx-font-weight:bold;" +
                                             "-fx-padding:0 12;" +
@@ -2170,7 +2170,7 @@ private BorderPane createMain() {
                                     e -> setStyle(
                                             "-fx-background-color:#0B0F18;" +
                                             "-fx-text-fill:#D8DCE7;" +
-                                            "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                                            "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                                             "-fx-font-size:11px;" +
                                             "-fx-padding:0 12;" +
                                             "-fx-cursor:hand;"
@@ -2205,7 +2205,7 @@ private BorderPane createMain() {
                 ".combo-box-popup .list-cell {" +
                 "    -fx-background-color: #0B0F18;" +
                 "    -fx-text-fill: #D8DCE7;" +
-                "    -fx-font-family: Arial;" +
+                "    -fx-font-family: Montserrat;" +
                 "    -fx-font-size: 11px;" +
                 "    -fx-padding: 9 12;" +
                 "}" +
@@ -2590,7 +2590,7 @@ private BorderPane createMain() {
                 "-fx-border-color:" + BORDER + ";" +
                 "-fx-border-radius:9;" +
                 "-fx-background-radius:9;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;"
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;"
         );
 
         StackPane image =
@@ -2611,7 +2611,7 @@ private BorderPane createMain() {
 
         imageText.setStyle(
                 "-fx-text-fill:#626A7B;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:13px;" +
                 "-fx-font-weight:bold;"
         );
@@ -2624,7 +2624,7 @@ private BorderPane createMain() {
                 "-fx-text-fill:#D8B4FE;" +
                 "-fx-background-radius:3;" +
                 "-fx-padding:3 5;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:7px;" +
                 "-fx-font-weight:bold;"
         );
@@ -2674,7 +2674,7 @@ private BorderPane createMain() {
 
         name.setStyle(
                 "-fx-text-fill:" + TEXT + ";" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:13px;" +
                 "-fx-font-weight:bold;"
         );
@@ -2684,7 +2684,7 @@ private BorderPane createMain() {
 
         detail.setStyle(
                 "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:11px;"
         );
 
@@ -2695,7 +2695,7 @@ private BorderPane createMain() {
 
         bid.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:13px;" +
                 "-fx-font-weight:bold;"
         );
@@ -2705,7 +2705,7 @@ private BorderPane createMain() {
 
         time.setStyle(
                 "-fx-text-fill:#FF3D61;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:10px;" +
                 "-fx-font-weight:bold;"
         );
@@ -2715,7 +2715,7 @@ private BorderPane createMain() {
 
         place.setStyle(
                 "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:10px;"
         );
 
@@ -2729,7 +2729,7 @@ private BorderPane createMain() {
                 "-fx-background-color:" + PURPLE + ";" +
                 "-fx-text-fill:white;" +
                 "-fx-background-radius:4;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:8px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-cursor:hand;"
@@ -2741,7 +2741,7 @@ private BorderPane createMain() {
                         LIGHT_PURPLE + ";" +
                         "-fx-text-fill:white;" +
                         "-fx-background-radius:4;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:8px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-cursor:hand;"
@@ -2754,7 +2754,7 @@ private BorderPane createMain() {
                         PURPLE + ";" +
                         "-fx-text-fill:white;" +
                         "-fx-background-radius:4;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:8px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-cursor:hand;"
@@ -2808,7 +2808,7 @@ private BorderPane createMain() {
                         "-fx-border-color:" + LIGHT_PURPLE + ";" +
                         "-fx-border-radius:5;" +
                         "-fx-background-radius:5;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;"
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;"
                 )
         );
 
@@ -2818,7 +2818,7 @@ private BorderPane createMain() {
                         "-fx-border-color:" + BORDER + ";" +
                         "-fx-border-radius:5;" +
                         "-fx-background-radius:5;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;"
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;"
                 )
         );
 
@@ -2848,7 +2848,7 @@ private BorderPane createMain() {
         root.setPrefSize(WIDTH, HEIGHT);
         root.setStyle(
                 "-fx-background-color:" + BG + ";" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;"
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;"
         );
 
         // =========================================================
@@ -2876,7 +2876,7 @@ private BorderPane createMain() {
 
         imageLabel.setStyle(
                 "-fx-text-fill:#7B8498;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:30px;" +
                 "-fx-font-weight:bold;"
         );
@@ -2910,7 +2910,7 @@ private BorderPane createMain() {
 
         title.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:30px;" +
                 "-fx-font-weight:bold;"
         );
@@ -2928,7 +2928,7 @@ private BorderPane createMain() {
 
         subtitle.setStyle(
                 "-fx-text-fill:#A855F7;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;"
         );
@@ -2944,7 +2944,7 @@ private BorderPane createMain() {
 
         currentBidTitle.setStyle(
                 "-fx-text-fill:#9CA3B5;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:12px;"
         );
 
@@ -2955,7 +2955,7 @@ private BorderPane createMain() {
 
         currentBid.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:28px;" +
                 "-fx-font-weight:bold;"
         );
@@ -2999,7 +2999,7 @@ private BorderPane createMain() {
 
         assetTitle.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:18px;" +
                 "-fx-font-weight:bold;"
         );
@@ -3011,7 +3011,7 @@ private BorderPane createMain() {
 
         assetDetails.setStyle(
                 "-fx-text-fill:#B8BDCA;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:14px;"
         );
 
@@ -3047,7 +3047,7 @@ private BorderPane createMain() {
 
         dealerTitle.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:14px;" +
                 "-fx-font-weight:bold;"
         );
@@ -3058,7 +3058,7 @@ private BorderPane createMain() {
 
         dealerText.setStyle(
                 "-fx-text-fill:#858A9A;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:12px;"
         );
 
@@ -3084,7 +3084,7 @@ private BorderPane createMain() {
                 "-fx-border-width:1;" +
                 "-fx-border-radius:9;" +
                 "-fx-background-radius:9;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:13px;" +
                 "-fx-cursor:hand;"
         );
@@ -3107,7 +3107,7 @@ private BorderPane createMain() {
                 "-fx-background-color:" + PURPLE + ";" +
                 "-fx-text-fill:white;" +
                 "-fx-background-radius:9;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-cursor:hand;"
@@ -3118,7 +3118,7 @@ private BorderPane createMain() {
                         "-fx-background-color:" + LIGHT_PURPLE + ";" +
                         "-fx-text-fill:white;" +
                         "-fx-background-radius:9;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:15px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-cursor:hand;"
@@ -3130,7 +3130,7 @@ private BorderPane createMain() {
                         "-fx-background-color:" + PURPLE + ";" +
                         "-fx-text-fill:white;" +
                         "-fx-background-radius:9;" +
-                        "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                        "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                         "-fx-font-size:15px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-cursor:hand;"
@@ -3188,7 +3188,7 @@ private BorderPane createMain() {
 
         label.setStyle(
                 "-fx-text-fill:#858A9A;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:11px;"
         );
 
@@ -3196,7 +3196,7 @@ private BorderPane createMain() {
 
         value.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-family:Arial;-fx-font-weight:bold;" +
+                "-fx-font-family:Montserrat;-fx-font-weight:bold;" +
                 "-fx-font-size:13px;" +
                 "-fx-font-weight:bold;"
         );

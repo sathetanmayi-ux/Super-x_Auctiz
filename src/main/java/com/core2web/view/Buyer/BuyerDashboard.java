@@ -400,7 +400,7 @@ public class BuyerDashboard extends Application {
 
         root.setStyle(
                 root.getStyle()
-                        + "-fx-font-family: 'Arial';"
+                        + "-fx-font-family: 'Montserrat';"
         );
     }
 
@@ -427,7 +427,7 @@ public class BuyerDashboard extends Application {
                 "-fx-background-color: #070A12;" +
                 "-fx-border-color: #171B28;" +
                 "-fx-border-width: 0 1 0 0;" +
-                "-fx-font-family: 'Arial';"
+                "-fx-font-family: 'Montserrat';"
         );
 
 
@@ -596,7 +596,7 @@ public class BuyerDashboard extends Application {
 
             logoText.setStyle(
                     "-fx-text-fill: white;" +
-                    "-fx-font-family: \'Arial\';" + "-fx-font-size: 21px;" +
+                    "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 21px;" +
                     "-fx-font-weight: bold;"
             );
 
@@ -616,7 +616,7 @@ public class BuyerDashboard extends Application {
             logoIcon.setStyle(
                     "-fx-text-fill: " +
                     LIGHT_PURPLE + ";" +
-                    "-fx-font-family: \'Arial\';" + "-fx-font-size: 28px;" +
+                    "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 28px;" +
                     "-fx-font-weight: bold;"
             );
 
@@ -629,7 +629,7 @@ public class BuyerDashboard extends Application {
 
             logoText.setStyle(
                     "-fx-text-fill: white;" +
-                    "-fx-font-family: \'Arial\';" + "-fx-font-size: 21px;" +
+                    "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 21px;" +
                     "-fx-font-weight: bold;"
             );
 
@@ -681,8 +681,8 @@ public class BuyerDashboard extends Application {
                 "-fx-text-fill: " +
                 (active ? "#FFFFFF" : "#8E96AA") +
                 ";" +
-                "-fx-font-family: 'Arial';" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 17px;"
+                "-fx-font-family: 'Montserrat';" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 17px;"
         );
 
 
@@ -692,8 +692,8 @@ public class BuyerDashboard extends Application {
                 "-fx-text-fill: " +
                 (active ? "#FFFFFF" : "#AAB0C0") +
                 ";" +
-                "-fx-font-family: 'Arial';" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 14px;" +
+                "-fx-font-family: 'Montserrat';" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 14px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -734,20 +734,20 @@ public class BuyerDashboard extends Application {
                         "-fx-border-width: 1;" +
                         "-fx-border-radius: 8;" +
                         "-fx-cursor: hand;" +
-                        "-fx-font-family: 'Arial';"
+                        "-fx-font-family: 'Montserrat';"
                 );
 
                 textLabel.setStyle(
                         "-fx-text-fill: #FFFFFF;" +
-                        "-fx-font-family: 'Arial';" +
-                        "-fx-font-family: \'Arial\';" + "-fx-font-size: 14px;" +
+                        "-fx-font-family: 'Montserrat';" +
+                        "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 14px;" +
                         "-fx-font-weight: bold;"
                 );
 
                 iconLabel.setStyle(
                         "-fx-text-fill: #B985FF;" +
-                        "-fx-font-family: 'Arial';" +
-                        "-fx-font-family: \'Arial\';" + "-fx-font-size: 17px;"
+                        "-fx-font-family: 'Montserrat';" +
+                        "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 17px;"
                 );
             });
 
@@ -760,15 +760,15 @@ public class BuyerDashboard extends Application {
 
                 textLabel.setStyle(
                         "-fx-text-fill: #AAB0C0;" +
-                        "-fx-font-family: 'Arial';" +
-                        "-fx-font-family: \'Arial\';" + "-fx-font-size: 14px;" +
+                        "-fx-font-family: 'Montserrat';" +
+                        "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 14px;" +
                         "-fx-font-weight: bold;"
                 );
 
                 iconLabel.setStyle(
                         "-fx-text-fill: #8E96AA;" +
-                        "-fx-font-family: 'Arial';" +
-                        "-fx-font-family: \'Arial\';" + "-fx-font-size: 17px;"
+                        "-fx-font-family: 'Montserrat';" +
+                        "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 17px;"
                 );
             });
         }
@@ -793,7 +793,7 @@ public class BuyerDashboard extends Application {
                     "-fx-border-width: 1;" +
                     "-fx-border-radius: 9;" +
                     "-fx-cursor: hand;" +
-                    "-fx-font-family: 'Arial';";
+                    "-fx-font-family: 'Montserrat';";
         }
 
 
@@ -804,7 +804,7 @@ public class BuyerDashboard extends Application {
                 "-fx-border-width: 1;" +
                 "-fx-border-radius: 8;" +
                 "-fx-cursor: hand;" +
-                "-fx-font-family: 'Arial';";
+                "-fx-font-family: 'Montserrat';";
     }
 
 
@@ -879,7 +879,7 @@ public class BuyerDashboard extends Application {
                 "-fx-border-radius: 8;" +
                 "-fx-background-radius: 8;" +
                 "-fx-padding: 0 15;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 12px;"
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 12px;"
         );
 
 
@@ -920,7 +920,7 @@ public class BuyerDashboard extends Application {
         Label locationIcon = new Label("⌖");
         locationIcon.setStyle(
                 "-fx-text-fill: #C084FC;" +
-                "-fx-font-family: 'Arial';" +
+                "-fx-font-family: 'Montserrat';" +
                 "-fx-font-size: 15px;" +
                 "-fx-font-weight: bold;"
         );
@@ -929,7 +929,7 @@ public class BuyerDashboard extends Application {
         location.setStyle(
                 "-fx-text-fill: " +
                 TEXT + ";" +
-                "-fx-font-family: 'Arial';" +
+                "-fx-font-family: 'Montserrat';" +
                 "-fx-font-size: 12px;" +
                 "-fx-font-weight: bold;"
         );
@@ -966,7 +966,7 @@ public class BuyerDashboard extends Application {
         Label locationTitle = new Label("Select Location");
         locationTitle.setStyle(
                 "-fx-text-fill: white;" +
-                "-fx-font-family: 'Arial';" +
+                "-fx-font-family: 'Montserrat';" +
                 "-fx-font-size: 13px;" +
                 "-fx-font-weight: bold;" +
                 "-fx-padding: 2 4 7 4;"
@@ -988,7 +988,7 @@ public class BuyerDashboard extends Application {
             option.setPadding(new Insets(8, 9, 8, 9));
             option.setStyle(
                     "-fx-text-fill: #AAB0C0;" +
-                    "-fx-font-family: 'Arial';" +
+                    "-fx-font-family: 'Montserrat';" +
                     "-fx-font-size: 11px;" +
                     "-fx-background-radius: 6;" +
                     "-fx-cursor: hand;"
@@ -997,7 +997,7 @@ public class BuyerDashboard extends Application {
             option.setOnMouseEntered(e ->
                     option.setStyle(
                             "-fx-text-fill: white;" +
-                            "-fx-font-family: 'Arial';" +
+                            "-fx-font-family: 'Montserrat';" +
                             "-fx-font-size: 11px;" +
                             "-fx-font-weight: bold;" +
                             "-fx-background-color: #211638;" +
@@ -1009,7 +1009,7 @@ public class BuyerDashboard extends Application {
             option.setOnMouseExited(e ->
                     option.setStyle(
                             "-fx-text-fill: #AAB0C0;" +
-                            "-fx-font-family: 'Arial';" +
+                            "-fx-font-family: 'Montserrat';" +
                             "-fx-font-size: 11px;" +
                             "-fx-background-radius: 6;" +
                             "-fx-cursor: hand;"
@@ -1053,7 +1053,7 @@ public class BuyerDashboard extends Application {
             );
             locationIcon.setStyle(
                     "-fx-text-fill: #C084FC;" +
-                    "-fx-font-family: 'Arial';" +
+                    "-fx-font-family: 'Montserrat';" +
                     "-fx-font-size: 15px;" +
                     "-fx-font-weight: bold;"
             );
@@ -1097,7 +1097,7 @@ public class BuyerDashboard extends Application {
                 BORDER + ";" +
                 "-fx-border-radius: 2;" +
                 "-fx-padding: 9 14;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 12px;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 12px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -1124,7 +1124,7 @@ public class BuyerDashboard extends Application {
         profileLetter.setStyle(
                 "-fx-text-fill: white;" +
                 "-fx-font-weight: bold;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 13px;"
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 13px;"
         );
 
 
@@ -1227,8 +1227,8 @@ public class BuyerDashboard extends Application {
 
         badgeNumber.setStyle(
                 "-fx-text-fill: white;" +
-                "-fx-font-family: Arial;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 8px;" +
+                "-fx-font-family: Montserrat;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 8px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -1310,8 +1310,8 @@ public class BuyerDashboard extends Application {
 
         title.setStyle(
                 "-fx-text-fill: white;" +
-                "-fx-font-family: Arial;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 15px;" +
+                "-fx-font-family: Montserrat;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 15px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -1328,8 +1328,8 @@ public class BuyerDashboard extends Application {
 
         unread.setStyle(
                 "-fx-text-fill: #C084FC;" +
-                "-fx-font-family: Arial;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 10px;" +
+                "-fx-font-family: Montserrat;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 10px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -1382,8 +1382,8 @@ public class BuyerDashboard extends Application {
 
         viewAll.setStyle(
                 "-fx-text-fill: #A855F7;" +
-                "-fx-font-family: Arial;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                "-fx-font-family: Montserrat;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                 "-fx-font-weight: bold;" +
                 "-fx-cursor: hand;"
         );
@@ -1391,8 +1391,8 @@ public class BuyerDashboard extends Application {
         viewAll.setOnMouseEntered(
                 e -> viewAll.setStyle(
                         "-fx-text-fill: #C084FC;" +
-                        "-fx-font-family: Arial;" +
-                        "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                        "-fx-font-family: Montserrat;" +
+                        "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-cursor: hand;"
                 )
@@ -1401,8 +1401,8 @@ public class BuyerDashboard extends Application {
         viewAll.setOnMouseExited(
                 e -> viewAll.setStyle(
                         "-fx-text-fill: #A855F7;" +
-                        "-fx-font-family: Arial;" +
-                        "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                        "-fx-font-family: Montserrat;" +
+                        "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-cursor: hand;"
                 )
@@ -1558,8 +1558,8 @@ public class BuyerDashboard extends Application {
 
         title.setStyle(
                 "-fx-text-fill: white;" +
-                "-fx-font-family: Arial;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                "-fx-font-family: Montserrat;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -1568,8 +1568,8 @@ public class BuyerDashboard extends Application {
 
         message.setStyle(
                 "-fx-text-fill: #9A9EAE;" +
-                "-fx-font-family: Arial;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 10px;"
+                "-fx-font-family: Montserrat;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 10px;"
         );
 
         textBox.getChildren().addAll(
@@ -1582,8 +1582,8 @@ public class BuyerDashboard extends Application {
 
         time.setStyle(
                 "-fx-text-fill: #666B7A;" +
-                "-fx-font-family: Arial;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 9px;"
+                "-fx-font-family: Montserrat;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 9px;"
         );
 
         row.getChildren().addAll(
@@ -1656,7 +1656,7 @@ public class BuyerDashboard extends Application {
 
         title.setStyle(
                 "-fx-text-fill: white;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 24px;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 24px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -1670,7 +1670,7 @@ public class BuyerDashboard extends Application {
         subtitle.setStyle(
                 "-fx-text-fill: " +
                 MUTED + ";" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 12px;"
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 12px;"
         );
 
 
@@ -1990,8 +1990,8 @@ public class BuyerDashboard extends Application {
                     "-fx-border-color: #A855F7;" +
                     "-fx-border-radius: 2;" +
                     "-fx-border-width: 1;" +
-                    "-fx-font-family: Arial;" +
-                    "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                    "-fx-font-family: Montserrat;" +
+                    "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                     "-fx-font-weight: bold;" +
                     "-fx-padding: 0 10;" +
                     "-fx-cursor: hand;";
@@ -2009,8 +2009,8 @@ public class BuyerDashboard extends Application {
                 "-fx-border-radius: 2;" +
                 "-fx-background-radius: 2;" +
                 "-fx-border-width: 1;" +
-                "-fx-font-family: Arial;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                "-fx-font-family: Montserrat;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                 "-fx-font-weight: bold;" +
                 "-fx-padding: 0 10;" +
                 "-fx-cursor: hand;";
@@ -2069,8 +2069,8 @@ public class BuyerDashboard extends Application {
                 PURPLE + ";" +
                 "-fx-border-radius: 2;" +
                 "-fx-border-width: 1;" +
-                "-fx-font-family: Arial;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                "-fx-font-family: Montserrat;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                 "-fx-font-weight: bold;" +
                 "-fx-padding: 0 10;" +
                 "-fx-cursor: hand;";
@@ -2208,7 +2208,7 @@ public class BuyerDashboard extends Application {
             noResult.setStyle(
                     "-fx-text-fill: " +
                     MUTED + ";" +
-                    "-fx-font-family: \'Arial\';" + "-fx-font-size: 13px;"
+                    "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 13px;"
             );
 
 
@@ -2356,7 +2356,7 @@ public class BuyerDashboard extends Application {
             noResult.setStyle(
                     "-fx-text-fill: " +
                     MUTED + ";" +
-                    "-fx-font-family: \'Arial\';" + "-fx-font-size: 13px;"
+                    "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 13px;"
             );
 
 
@@ -2436,8 +2436,8 @@ public class BuyerDashboard extends Application {
             noResult.setStyle(
                     "-fx-text-fill: " +
                     MUTED + ";" +
-                    "-fx-font-family: \'Arial\';" + "-fx-font-size: 13px;" +
-                    "-fx-font-family: Arial;"
+                    "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 13px;" +
+                    "-fx-font-family: Montserrat;"
             );
 
             endingSoonCards.getChildren().add(
@@ -2473,7 +2473,7 @@ public class BuyerDashboard extends Application {
         heading.setStyle(
                 "-fx-text-fill: " +
                 TEXT + ";" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 17px;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 17px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -2497,7 +2497,7 @@ public class BuyerDashboard extends Application {
         viewAll.setStyle(
                 "-fx-text-fill: " +
                 LIGHT_PURPLE + ";" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                 "-fx-cursor: hand;"
         );
 
@@ -2530,7 +2530,7 @@ public class BuyerDashboard extends Application {
 
                 viewAll.setStyle(
                         "-fx-text-fill: white;" +
-                        "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                        "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-cursor: hand;"
                 );
@@ -2542,7 +2542,7 @@ public class BuyerDashboard extends Application {
                 viewAll.setStyle(
                         "-fx-text-fill: " +
                         LIGHT_PURPLE + ";" +
-                        "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                        "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                         "-fx-cursor: hand;"
                 );
 
@@ -2586,7 +2586,7 @@ public class BuyerDashboard extends Application {
 
                 viewAll.setStyle(
                         "-fx-text-fill: white;" +
-                        "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                        "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-cursor: hand;"
                 );
@@ -2598,7 +2598,7 @@ public class BuyerDashboard extends Application {
                 viewAll.setStyle(
                         "-fx-text-fill: " +
                         LIGHT_PURPLE + ";" +
-                        "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                        "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                         "-fx-cursor: hand;"
                 );
 
@@ -2742,7 +2742,7 @@ public class BuyerDashboard extends Application {
 
         imageLabel.setStyle(
                 "-fx-text-fill: #56596A;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 20px;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 20px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -2762,7 +2762,7 @@ public class BuyerDashboard extends Application {
                 "-fx-text-fill: #D7A5FF;" +
                 "-fx-background-radius: 5;" +
                 "-fx-padding: 4 7;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 9px;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 9px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -2849,7 +2849,7 @@ public class BuyerDashboard extends Application {
 
         assetName.setStyle(
                 "-fx-text-fill: white;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 13px;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 13px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -2867,7 +2867,7 @@ public class BuyerDashboard extends Application {
         assetDetails.setStyle(
                 "-fx-text-fill: " +
                 MUTED + ";" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 10px;"
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 10px;"
         );
 
 
@@ -2895,7 +2895,7 @@ public class BuyerDashboard extends Application {
         bidText.setStyle(
                 "-fx-text-fill: " +
                 TEXT + ";" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -2909,7 +2909,7 @@ public class BuyerDashboard extends Application {
         priceText.setStyle(
                 "-fx-text-fill: " +
                 TEXT + ";" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 11px;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 11px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -2942,7 +2942,7 @@ public class BuyerDashboard extends Application {
         countdown.setStyle(
                 "-fx-text-fill: " +
                 RED + ";" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 10px;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 10px;" +
                 "-fx-font-weight: bold;"
         );
 
@@ -2968,7 +2968,7 @@ public class BuyerDashboard extends Application {
                 PURPLE + ";" +
                 "-fx-text-fill: white;" +
                 "-fx-background-radius: 6;" +
-                "-fx-font-family: \'Arial\';" + "-fx-font-size: 10px;" +
+                "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 10px;" +
                 "-fx-padding: 7 10;" +
                 "-fx-cursor: hand;"
         );
@@ -3015,7 +3015,7 @@ public class BuyerDashboard extends Application {
                             "-fx-border-color: #C084FC;" +
                             "-fx-border-radius: 7;" +
                             "-fx-border-width: 1;" +
-                            "-fx-font-family: \'Arial\';" + "-fx-font-size: 10px;" +
+                            "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 10px;" +
                             "-fx-font-weight: bold;" +
                             "-fx-padding: 7 10;" +
                             "-fx-cursor: hand;"
@@ -3048,7 +3048,7 @@ public class BuyerDashboard extends Application {
                             PURPLE + ";" +
                             "-fx-text-fill: white;" +
                             "-fx-background-radius: 6;" +
-                            "-fx-font-family: \'Arial\';" + "-fx-font-size: 10px;" +
+                            "-fx-font-family: \'Montserrat\';" + "-fx-font-size: 10px;" +
                             "-fx-font-weight: bold;" +
                             "-fx-padding: 7 10;" +
                             "-fx-cursor: hand;"
@@ -3205,7 +3205,7 @@ public class BuyerDashboard extends Application {
                 "-fx-background-color: #080B12;" +
                 "-fx-border-color: #29223D;" +
                 "-fx-border-width: 1;" +
-                "-fx-font-family: Arial;"
+                "-fx-font-family: Montserrat;"
         );
 
         HBox top = new HBox(18);
@@ -3226,7 +3226,7 @@ public class BuyerDashboard extends Application {
         Label previewText = new Label(imageText);
         previewText.setStyle(
                 "-fx-text-fill: #73788A;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 24px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3239,7 +3239,7 @@ public class BuyerDashboard extends Application {
         title.setWrapText(true);
         title.setStyle(
                 "-fx-text-fill: white;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 23px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3247,7 +3247,7 @@ public class BuyerDashboard extends Application {
         Label categoryLabel = new Label(category + "  •  " + section);
         categoryLabel.setStyle(
                 "-fx-text-fill: #C084FC;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 12px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3258,7 +3258,7 @@ public class BuyerDashboard extends Application {
         Label currentBidTitle = new Label("CURRENT BID");
         currentBidTitle.setStyle(
                 "-fx-text-fill: #858A9A;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 10px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3266,7 +3266,7 @@ public class BuyerDashboard extends Application {
         Label currentBid = new Label(price);
         currentBid.setStyle(
                 "-fx-text-fill: white;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 22px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3283,7 +3283,7 @@ public class BuyerDashboard extends Application {
         Label detailsTitle = new Label("Asset Details");
         detailsTitle.setStyle(
                 "-fx-text-fill: white;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 14px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3293,7 +3293,7 @@ public class BuyerDashboard extends Application {
         detailsText.setMaxWidth(Double.MAX_VALUE);
         detailsText.setStyle(
                 "-fx-text-fill: #AAB0C0;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 12px;"
         );
 
@@ -3309,7 +3309,7 @@ public class BuyerDashboard extends Application {
         Label sellerTitle = new Label("Dealer / Agent Information");
         sellerTitle.setStyle(
                 "-fx-text-fill: white;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 12px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3320,7 +3320,7 @@ public class BuyerDashboard extends Application {
         sellerInfo.setWrapText(true);
         sellerInfo.setStyle(
                 "-fx-text-fill: #858A9A;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 11px;"
         );
 
@@ -3335,7 +3335,7 @@ public class BuyerDashboard extends Application {
                 "-fx-background-radius: 8;" +
                 "-fx-border-color: #C084FC;" +
                 "-fx-border-radius: 8;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 13px;" +
                 "-fx-font-weight: bold;" +
                 "-fx-cursor: hand;"
@@ -3373,7 +3373,7 @@ public class BuyerDashboard extends Application {
                 "-fx-background-radius: 8;" +
                 "-fx-border-color: #29223D;" +
                 "-fx-border-radius: 8;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 12px;" +
                 "-fx-cursor: hand;"
         );
@@ -3406,7 +3406,7 @@ public class BuyerDashboard extends Application {
         Label label = new Label(labelText);
         label.setStyle(
                 "-fx-text-fill: #858A9A;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 10px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3414,7 +3414,7 @@ public class BuyerDashboard extends Application {
         Label value = new Label(valueText);
         value.setStyle(
                 "-fx-text-fill: #E7E7EF;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 11px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3508,7 +3508,7 @@ public class BuyerDashboard extends Application {
 
         hammer.setStyle(
                 "-fx-text-fill: #C084FC;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 20px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3526,7 +3526,7 @@ public class BuyerDashboard extends Application {
 
         title.setStyle(
                 "-fx-text-fill: #FFFFFF;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 21px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3536,7 +3536,7 @@ public class BuyerDashboard extends Application {
 
         subtitle.setStyle(
                 "-fx-text-fill: #858A9A;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 11px;"
         );
 
@@ -3564,7 +3564,7 @@ public class BuyerDashboard extends Application {
                 "-fx-background-radius: 5;" +
                 "-fx-border-color: #2A3040;" +
                 "-fx-border-radius: 5;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 20px;" +
                 "-fx-cursor: hand;"
         );
@@ -3593,7 +3593,7 @@ public class BuyerDashboard extends Application {
 
         auctionLabel.setStyle(
                 "-fx-text-fill: #858A9A;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 10px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3605,7 +3605,7 @@ public class BuyerDashboard extends Application {
 
         auctionName.setStyle(
                 "-fx-text-fill: #FFFFFF;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 16px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3665,7 +3665,7 @@ public class BuyerDashboard extends Application {
 
         inputTitle.setStyle(
                 "-fx-text-fill: #C5CAD6;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 11px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3709,7 +3709,7 @@ public class BuyerDashboard extends Application {
                 "-fx-border-color: #34234F;" +
                 "-fx-border-width: 1;" +
                 "-fx-border-radius: 5;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 15px;" +
                 "-fx-padding: 0 14;"
         );
@@ -3750,7 +3750,7 @@ long minimumBid =
 
         minimumLabel.setStyle(
                 "-fx-text-fill: #858A9A;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 10px;"
         );
 
@@ -3771,7 +3771,7 @@ long minimumBid =
 
         quickLabel.setStyle(
                 "-fx-text-fill: #858A9A;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 10px;" +
                 "-fx-font-weight: bold;"
         );
@@ -3810,7 +3810,7 @@ long minimumBid =
                     "-fx-background-radius: 4;" +
                     "-fx-border-color: #302446;" +
                     "-fx-border-radius: 4;" +
-                    "-fx-font-family: Arial;" +
+                    "-fx-font-family: Montserrat;" +
                     "-fx-font-size: 10px;" +
                     "-fx-font-weight: bold;" +
                     "-fx-cursor: hand;"
@@ -3823,7 +3823,7 @@ long minimumBid =
                             "-fx-background-radius: 4;" +
                             "-fx-border-color: #8B5CF6;" +
                             "-fx-border-radius: 4;" +
-                            "-fx-font-family: Arial;" +
+                            "-fx-font-family: Montserrat;" +
                             "-fx-font-size: 10px;" +
                             "-fx-font-weight: bold;" +
                             "-fx-cursor: hand;"
@@ -3837,7 +3837,7 @@ long minimumBid =
                             "-fx-background-radius: 4;" +
                             "-fx-border-color: #302446;" +
                             "-fx-border-radius: 4;" +
-                            "-fx-font-family: Arial;" +
+                            "-fx-font-family: Montserrat;" +
                             "-fx-font-size: 10px;" +
                             "-fx-font-weight: bold;" +
                             "-fx-cursor: hand;"
@@ -3866,7 +3866,7 @@ long minimumBid =
         message.setWrapText(true);
 
         message.setStyle(
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 11px;"
         );
 
@@ -3888,7 +3888,7 @@ long minimumBid =
                 "-fx-border-color: #C084FC;" +
                 "-fx-border-width: 1;" +
                 "-fx-border-radius: 5;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 14px;" +
                 "-fx-font-weight: bold;" +
                 "-fx-cursor: hand;"
@@ -3904,7 +3904,7 @@ long minimumBid =
                             "-fx-border-color: #E9D5FF;" +
                             "-fx-border-width: 1;" +
                             "-fx-border-radius: 5;" +
-                            "-fx-font-family: Arial;" +
+                            "-fx-font-family: Montserrat;" +
                             "-fx-font-size: 14px;" +
                             "-fx-font-weight: bold;" +
                             "-fx-cursor: hand;"
@@ -3934,7 +3934,7 @@ long minimumBid =
                             "-fx-border-color: #C084FC;" +
                             "-fx-border-width: 1;" +
                             "-fx-border-radius: 5;" +
-                            "-fx-font-family: Arial;" +
+                            "-fx-font-family: Montserrat;" +
                             "-fx-font-size: 14px;" +
                             "-fx-font-weight: bold;" +
                             "-fx-cursor: hand;"
@@ -3963,7 +3963,7 @@ long minimumBid =
 
                         message.setStyle(
                                 "-fx-text-fill: #FF5577;" +
-                                "-fx-font-family: Arial;" +
+                                "-fx-font-family: Montserrat;" +
                                 "-fx-font-size: 11px;"
                         );
 
@@ -3994,7 +3994,7 @@ long minimumBid =
 
                         message.setStyle(
                                 "-fx-text-fill: #FF5577;" +
-                                "-fx-font-family: Arial;" +
+                                "-fx-font-family: Montserrat;" +
                                 "-fx-font-size: 11px;"
                         );
 
@@ -4011,7 +4011,7 @@ long minimumBid =
 
                         message.setStyle(
                                 "-fx-text-fill: #FF5577;" +
-                                "-fx-font-family: Arial;" +
+                                "-fx-font-family: Montserrat;" +
                                 "-fx-font-size: 11px;" +
                                 "-fx-font-weight: bold;"
                         );
@@ -4035,7 +4035,7 @@ long minimumBid =
 
                     message.setStyle(
                             "-fx-text-fill: #4ADE80;" +
-                            "-fx-font-family: Arial;" +
+                            "-fx-font-family: Montserrat;" +
                             "-fx-font-size: 12px;" +
                             "-fx-font-weight: bold;"
                     );
@@ -4086,7 +4086,7 @@ long minimumBid =
 
         secure.setStyle(
                 "-fx-text-fill: #666D7D;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 10px;"
         );
 
@@ -4214,7 +4214,7 @@ long minimumBid =
 
         titleLabel.setStyle(
                 "-fx-text-fill: #737B8C;" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 9px;" +
                 "-fx-font-weight: bold;"
         );
@@ -4226,7 +4226,7 @@ long minimumBid =
         valueLabel.setStyle(
                 "-fx-text-fill: " +
                 accent + ";" +
-                "-fx-font-family: Arial;" +
+                "-fx-font-family: Montserrat;" +
                 "-fx-font-size: 14px;" +
                 "-fx-font-weight: bold;"
         );
