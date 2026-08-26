@@ -28,6 +28,20 @@ public class UserDao {
         return false;
     }
 
+    public boolean deleteUser(String email){
+        try {
+            
+            db.collection("Users").document(email).delete().get();
+            return true;
+
+        } catch (Exception e) {
+        
+            e.printStackTrace();
+            
+        }
+        return false;
+    }
+
      public List<UserModel> getAllUsers(){
 
         List<UserModel> list = new ArrayList<>();
@@ -64,21 +78,22 @@ public class UserDao {
 
         return null;
     }
-   /*   public UserModel getUid(String userid){
+    public boolean getUserEmail(String email){
 
         try{
-            ApiFuture<DocumentSnapshot> future = db.collection("Users").document(userid).get();
+            ApiFuture<DocumentSnapshot> future = db.collection("Users").document(email).get();
             DocumentSnapshot snapshot = future.get();
             if(snapshot.exists()){
-                return snapshot.toObject(UserModel.class);
+                return true;
             }
         }catch(Exception e){
             e.printStackTrace();
         }
 
-        return null;
-    }*/
-    public List<String> getUids(){
+        return false;
+    }
+   
+    public List<String> getEmails(){
      List<String> userIds = new ArrayList<>();
 
     try {
@@ -91,7 +106,7 @@ public class UserDao {
 
             UserModel user = doc.toObject(UserModel.class);
 
-            userIds.add(user.getUid());
+            userIds.add(user.getEmail());
         }
 
     } catch (Exception e) {
@@ -101,52 +116,9 @@ public class UserDao {
     return userIds;
     }
 
-   
+    
 
-     public List<UserModel> getBuyers(){
-
-        List<UserModel> list = new ArrayList<>();
-
-        try {
-            ApiFuture<QuerySnapshot> future = db.collection("Users").whereEqualTo("role", "Buyer").get();
-
-            QuerySnapshot snapshot = future.get();
-
-            for(DocumentSnapshot doc :snapshot.getDocuments() ){
-
-                UserModel user = doc.toObject(UserModel.class);
-                list.add(user);
-            }
-        } catch (Exception e) {
-          
-                e.printStackTrace();
-        }
-
-            return list;
-    }
-    public List<UserModel> getDealers(){
-
-        List<UserModel> list = new ArrayList<>();
-
-        try {
-            ApiFuture<QuerySnapshot> future = db.collection("Users").whereEqualTo("role", "Dealer").get();
-
-            QuerySnapshot snapshot = future.get();
-
-            for(DocumentSnapshot doc :snapshot.getDocuments() ){
-
-                UserModel user = doc.toObject(UserModel.class);
-                list.add(user);
-            }
-        } catch (Exception e) {
-          
-                e.printStackTrace();
-        }
-
-            return list;
-    }
-
-  
+ 
    
 
             
