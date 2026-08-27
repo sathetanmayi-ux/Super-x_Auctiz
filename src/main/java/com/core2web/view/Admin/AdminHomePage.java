@@ -39,8 +39,8 @@ public class AdminHomePage {
 
         
         HBox hb1 = createNavItem("/assets/icons/dashboard.png", "Dashboard");
-        HBox hb2 = createNavItem("/assets/icons/users-dealers.png", "Buyers");
-        HBox hb6 = createNavItem("/assets/icons/users-dealers.png", "Dealers");
+        HBox hb2 = createNavItem("/assets/icons/userImage.png", "Buyers");
+        HBox hb6 = createNavItem("/assets/icons/userImage.png", "Dealers");
         HBox hb3 = createNavItem("/assets/icons/listings.png", "Listings");
         HBox hb4 = createNavItem("/assets/icons/reports-disputes.png", "Reports & Disputes");
         HBox hb5 = createNavItem("/assets/icons/analytics.png", "Analytics");

@@ -16,8 +16,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
+
 
 public class BuyerWatchlist {
 
@@ -30,6 +29,7 @@ public class BuyerWatchlist {
     private static final String SIDEBAR_CARD = "#21182A";
 
     private final String buyerId;
+    public Runnable callback;
 
     private final BuyerController buyerController =
             new BuyerController();
@@ -47,11 +47,6 @@ public class BuyerWatchlist {
 
     public VBox getContent() {
 
-        StackPane sideBarStackPane =
-                createSidebar();
-
-        HBox topBar =
-                createTopBar();
 
         VBox content =
                 new VBox(18);
@@ -148,7 +143,7 @@ public class BuyerWatchlist {
         );
 
         mainContent.getChildren().addAll(
-                topBar,
+               
                 scrollPane
         );
 
@@ -166,7 +161,7 @@ public class BuyerWatchlist {
         );
 
         root.getChildren().addAll(
-                sideBarStackPane,
+               
                 mainContent
         );
 
@@ -334,88 +329,7 @@ public class BuyerWatchlist {
         );
     }
 
-    private HBox createTopBar() {
-
-        HBox topBar =
-                new HBox();
-
-        topBar.setPrefHeight(75);
-        topBar.setMinHeight(75);
-        topBar.setMaxHeight(75);
-
-        topBar.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        topBar.setPadding(
-                new Insets(0, 30, 0, 20)
-        );
-
-        topBar.setStyle("""
-                -fx-background-color: linear-gradient(
-                    to bottom,
-                    #2D1E36 0%,
-                    #18051F 55%,
-                    #02060E 100%
-                );
-                -fx-border-color: #3A0750;
-                -fx-border-width: 0 0 1 0;
-                """);
-
-        Label title =
-                new Label(
-                        "Buyer Portal"
-                );
-
-        title.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 22px;" +
-                "-fx-font-weight: bold;"
-        );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        Circle onlineDot =
-                new Circle(
-                        4,
-                        Color.web("#58D89B")
-                );
-
-        Label online =
-                new Label("Online");
-
-        online.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 14px;"
-        );
-
-        HBox onlineBox =
-                new HBox(
-                        7,
-                        onlineDot,
-                        online
-                );
-
-        onlineBox.setAlignment(
-                Pos.CENTER
-        );
-
-        topBar.getChildren().addAll(
-                title,
-                spacer,
-                onlineBox
-        );
-
-        return topBar;
-    }
+    
 
     private HBox createHeader() {
 
@@ -500,16 +414,16 @@ public class BuyerWatchlist {
                 "-fx-background-radius: 17;"
         );
 
-        Label filterText =
-                new Label(
-                        "Ending soon"
-                );
+       Button homePageButton = new Button("👤");
 
-        filterText.setStyle(
+        homePageButton.setStyle(
                 "-fx-text-fill: " +
                         WHITE + ";" +
                 "-fx-font-size: 15px;"
         );
+        homePageButton.setOnAction(e->{
+                callback.run();
+        });
 
         Region filterSpacer =
                 new Region();
@@ -519,19 +433,12 @@ public class BuyerWatchlist {
                 Priority.ALWAYS
         );
 
-        Label arrow =
-                new Label("⌄");
-
-        arrow.setStyle(
-                "-fx-text-fill: " +
-                        MUTED + ";" +
-                "-fx-font-size: 17px;"
-        );
+        
 
         filterBox.getChildren().addAll(
-                filterText,
-                filterSpacer,
-                arrow
+                homePageButton,
+                filterSpacer
+                
         );
 
         HBox header =
@@ -1178,297 +1085,7 @@ public class BuyerWatchlist {
         return "#7136A0";
     }
 
-    private StackPane createSidebar() {
-
-        VBox sidebar =
-                new VBox(12);
-
-        sidebar.setPrefWidth(248);
-        sidebar.setMinWidth(248);
-
-        sidebar.setPadding(
-                new Insets(
-                        24,
-                        10,
-                        12,
-                        8
-                )
-        );
-
-        StackPane sideBarStackPane =
-                new StackPane(sidebar);
-
-        sideBarStackPane.setPrefWidth(248);
-        sideBarStackPane.setMinWidth(248);
-
-        sideBarStackPane.setStyle("""
-                -fx-background-color: linear-gradient(
-                    to bottom,
-                    #02060E 0%,
-                    #18051F 45%,
-                    #2D1E36 100%
-                );
-                -fx-border-color: #3A0750;
-                -fx-border-width: 0 1 0 0;
-                """);
-
-        Label diamond =
-                new Label("◆");
-
-        diamond.setStyle(
-                "-fx-text-fill: #A56BFF;" +
-                "-fx-font-size: 24px;"
-        );
-
-        Label logo =
-                new Label("AUCTIZ");
-
-        logo.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 25px;" +
-                "-fx-font-weight: bold;"
-        );
-
-        HBox logoBox =
-                new HBox(
-                        10,
-                        diamond,
-                        logo
-                );
-
-        logoBox.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        logoBox.setPadding(
-                new Insets(
-                        0,
-                        12,
-                        32,
-                        12
-                )
-        );
-
-        HBox dashboard =
-                createMenuItem(
-                        "⌂",
-                        "Dashboard",
-                        false
-                );
-
-        HBox auctions =
-                createMenuItem(
-                        "⚒",
-                        "Auctions",
-                        false
-                );
-
-        HBox watchlist =
-                createMenuItem(
-                        "☆",
-                        "Watchlist",
-                        true
-                );
-
-        HBox wallet =
-                createMenuItem(
-                        "₹",
-                        "Wallet",
-                        false
-                );
-
-        HBox profile =
-                createMenuItem(
-                        "♙",
-                        "Profile",
-                        false
-                );
-
-        HBox settings =
-                createMenuItem(
-                        "⚙",
-                        "Settings",
-                        false
-                );
-
-        sidebar.getChildren().addAll(
-                logoBox,
-                dashboard,
-                auctions,
-                watchlist,
-                wallet,
-                profile,
-                settings
-        );
-
-        Region spacer =
-                new Region();
-
-        VBox.setVgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        BuyerModel buyer =
-                buyerController.getBuyerById(
-                        buyerId
-                );
-
-        String name =
-                buyer == null
-                        ? "Buyer"
-                        : safe(
-                                buyer.getFullName()
-                        );
-
-        String initial =
-                name.isBlank()
-                        ? "B"
-                        : name.substring(
-                                0,
-                                1
-                        ).toUpperCase();
-
-        VBox userBox =
-                new VBox(9);
-
-        userBox.setPadding(
-                new Insets(
-                        16,
-                        20,
-                        16,
-                        20
-                )
-        );
-
-        userBox.setStyle(
-                "-fx-background-color: " +
-                        SIDEBAR_CARD +
-                        ";" +
-                "-fx-border-color: " +
-                        BORDER +
-                        ";" +
-                "-fx-border-radius: 18;" +
-                "-fx-background-radius: 18;"
-        );
-
-        Circle avatarCircle =
-                new Circle(
-                        25,
-                        Color.web("#7136A0")
-                );
-
-        Label avatarLetter =
-                new Label(initial);
-
-        avatarLetter.setStyle(
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 18px;" +
-                "-fx-font-weight: bold;"
-        );
-
-        StackPane avatar =
-                new StackPane(
-                        avatarCircle,
-                        avatarLetter
-                );
-
-        Label userName =
-                new Label(name);
-
-        userName.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 16px;" +
-                "-fx-font-weight: bold;"
-        );
-
-        Label role =
-                new Label(
-                        "Buyer Account"
-                );
-
-        role.setStyle(
-                "-fx-text-fill: " +
-                        MUTED + ";" +
-                "-fx-font-size: 13px;"
-        );
-
-        VBox userDetails =
-                new VBox(
-                        4,
-                        userName,
-                        role
-                );
-
-        HBox userTop =
-                new HBox(
-                        12,
-                        avatar,
-                        userDetails
-                );
-
-        userTop.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        HBox onlineBox =
-                new HBox(6);
-
-        Circle dot =
-                new Circle(
-                        3,
-                        Color.web("#58D89B")
-                );
-
-        Label online =
-                new Label("Online");
-
-        online.setStyle(
-                "-fx-text-fill: #58D89B;" +
-                "-fx-font-size: 13px;"
-        );
-
-        onlineBox.getChildren().addAll(
-                dot,
-                online
-        );
-
-        userBox.getChildren().addAll(
-                userTop,
-                onlineBox
-        );
-
-        Label logout =
-                new Label(
-                        "↪  Logout"
-                );
-
-        logout.setPadding(
-                new Insets(
-                        12,
-                        20,
-                        10,
-                        20
-                )
-        );
-
-        logout.setStyle(
-                "-fx-text-fill: #F2A1B5;" +
-                "-fx-font-size: 16px;" +
-                "-fx-font-weight: bold;"
-        );
-
-        sidebar.getChildren().addAll(
-                spacer,
-                userBox,
-                logout
-        );
-
-        return sideBarStackPane;
-    }
-
+   
     private HBox createMenuItem(
             String icon,
             String text,

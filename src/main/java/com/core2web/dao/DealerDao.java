@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.core2web.config.FireBaseAuth;
+import com.core2web.model.BuyerModel;
 import com.core2web.model.DealerModel;
 import com.google.api.core.ApiFuture;
 import com.google.cloud.firestore.DocumentSnapshot;
@@ -36,9 +37,36 @@ public class DealerDao {
         return false;
     }
 
-    public DealerModel getDealer(String email) {
+    public DealerModel getDealer(String dealerId) {
 
     try {
+
+        ApiFuture<DocumentSnapshot> future =
+                db.collection("Dealers").document(dealerId).get();
+
+        DocumentSnapshot snapshot =
+                future.get();
+
+        if (snapshot.exists()) {
+
+           
+
+            return snapshot.toObject(
+                    DealerModel.class
+            );
+        }
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+    }
+
+    return null;
+}
+  public DealerModel getDealerByEmail(
+            String email) {
+
+       try {
 
         ApiFuture<QuerySnapshot> future =
                 db.collection("Dealers")
@@ -68,7 +96,7 @@ public class DealerDao {
     }
 
     return null;
-}
+    }
     public List<DealerModel> getAllDealers() {
 
         List<DealerModel> dealers =

@@ -165,7 +165,7 @@ public class Login {
                                                  userModel = loginController.signIn(email, password);
                                         if (userModel!=null) {
                                                 if (userModel.getRole().equals("Buyer")) {
-                                                        //goToBuyerPage();
+                                                        goToBuyerPage();
                                                 } else if (userModel.getRole().equals("Dealer")) {
                                                           goToDealerPage();
                                                 }
@@ -224,6 +224,7 @@ public class Login {
         }
         private void goToBuyerPage(){
                 BuyerHomePage buyerHomePage = new BuyerHomePage(userModel);
+                SplashScreen.splashStage.setScene(buyerHomePage.getScene());
         }
 
         

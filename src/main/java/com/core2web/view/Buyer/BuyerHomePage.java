@@ -182,10 +182,22 @@ public class BuyerHomePage {
 
         Button wishlist =
                 topButton("♡");
+        wishlist.setOnAction(e->{
+                BuyerWatchlist buyerWatchlist = new BuyerWatchlist(buyerModel.getBuyerId());
+                BorderPane borderPane = new BorderPane();
+                Runnable runnable = new Runnable(){
 
-        Button notification =
-                topButton("♧");
+                        public void run() {
+                                SplashScreen.splashStage.setScene(getScene());
 
+                        }};
+                buyerWatchlist.callback=runnable;
+                borderPane.setCenter(buyerWatchlist.getContent());
+                Scene scene = new Scene(borderPane);
+                SplashScreen.splashStage.setScene(scene);
+        });
+
+       
         Button profile =
                 topButton("👤");
 
@@ -206,7 +218,6 @@ public class BuyerHomePage {
                 home,
                 spacer,
                 wishlist,
-                notification,
                 profile
         );
 

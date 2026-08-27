@@ -33,9 +33,14 @@ public class DealerController {
     }
 
     public DealerModel getDealer(
-            String email) {
+            String buyerId) {
 
-        return dealerDao.getDealer(email);
+        return dealerDao.getDealer(buyerId);
+    }
+
+    public DealerModel getDealerByEmail(String email){
+
+        return dealerDao.getDealerByEmail(email);
     }
 
     public List<DealerModel> getAllDealers() {

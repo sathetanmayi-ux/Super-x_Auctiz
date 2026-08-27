@@ -3,558 +3,765 @@ package com.core2web.view.buyer;
 import com.core2web.controller.BuyerController;
 import com.core2web.controller.UserController;
 import com.core2web.model.BuyerModel;
+import com.core2web.model.UserModel;
 import com.core2web.session.BuyerSession;
+import com.core2web.view.Login;
 import com.core2web.view.SplashScreen;
-
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-
+import javafx.scene.paint.Color;
+import javafx.scene.text.Text;
 
 public class BuyerDashboard {
 
-        private static final String BG = "#18051F";
-        private static final String SIDEBAR = "#0A0D18";
-        private static final String MUTED = "#AAA6B8";
-        private static final String PURPLE = "#7020D5";
-        private static final String BORDER = "#292338";
+    
+    private final String PURPLE = "#3A0750";
+    private final String DARK = "#18051F";
+    private final String SIDEBAR_DARK = "#02060E";
+    private final String BORDER = "#B85CFF";
+    private final String MUTED = "#C8C5D3";
 
-        private String uid;
-        private String email;
-        private  BuyerController buyerController = new BuyerController();
-        private  BuyerModel buyerModel;
-        private UserController userController;
 
-        private final BorderPane root = new BorderPane();
+    private String uid;
+    private String email;
 
-        private final StackPane centerPane = new StackPane();
+    private BuyerController buyerController = new BuyerController();
+    private BuyerModel buyerModel;
+    private UserController userController = new UserController();
+
+   
+    private final BorderPane root = new BorderPane();
+
+    private StackPane centerPane;
+
+   
+    private final HBox dashboardItem =
+            createNavItem(
+                    "\\assets\\icons\\dashboard.png",
+                    "Dashboard");
+
+    private final HBox homeItem =
+            createNavItem(
+                    "\\assets\\icons\\DealerDashboard.png",
+                    "Home");
+
+    private final HBox auctionsItem =
+            createNavItem(
+                    "\\assets\\icons\\DealerAuction.png",
+                    "Auctions");
+
+    private final HBox bidsItem =
+            createNavItem(
+                    "\\assets\\icons\\BuyerBids.png",
+                    "My Bids");
+
+    private final HBox walletItem =
+            createNavItem(
+                    "\\assets\\icons\\Wallet.png",
+                    "Wallet");
+
+    private final HBox reportsItem =
+            createNavItem(
+                    "\\assets\\icons\\reports-disputes.png",
+                    "Reports");
+
+    private final HBox profileItem =
+            createNavItem(
+                    "\\assets\\icons\\Profile.png",
+                    "Profile");
+
+    private final HBox logoutItem =
+            createNavItem(
+                    "\\assets\\icons\\logout.png",
+                    "Logout");
+
+  
+    public BuyerDashboard(String uid) {
+
+        this.uid = uid;
+
+        buyerModel = buyerController.getBuyerById(uid);
+
+        if (buyerModel != null) {
+            email = buyerModel.getEmail();
+        }
+    }
+
+  
+    public Scene getScene() {
+
+        root.setStyle(
+                "-fx-background-color: " + DARK + ";");
+
+        centerPane = new StackPane();
+
+        centerPane.setStyle(
+                "-fx-background-color: " + DARK + ";");
+
+        centerPane.setPadding(
+                new Insets(2));
+
+        root.setLeft(
+                createSidebar());
+
+        root.setCenter(
+                centerPane);
+
+        root.setTop(
+                createTopBar());
+
+        setupNavigation();
+
+        showDashboardHome();
+
+        return new Scene(
+                root,
+                1500,
+                800);
+    }
+
+  
+    private VBox createSidebar() {
+
+        VBox sidebar = new VBox(8);
+
+        sidebar.setPrefWidth(240);
+        sidebar.setMinWidth(240);
+
+        sidebar.setPadding(
+                new Insets(
+                        20,
+                        12,
+                        20,
+                        12));
+
+        sidebar.setStyle(
+                "-fx-background-color: linear-gradient(" +
+                        "to bottom, " +
+                        "#02060E 0%, " +
+                        "#18051F 45%, " +
+                        "#2D1E36 100%);" +
+
+                        "-fx-border-color: " +
+                        BORDER + ";" +
+
+                        "-fx-border-width: 0 1 0 0;");
+
+        sidebar.getChildren().addAll(
+
+                dashboardItem,
+                homeItem,
+                auctionsItem,
+                bidsItem,
+                walletItem,
+                reportsItem,
+                profileItem,
+                logoutItem
+        );
+
+        return sidebar;
+    }
+
+   
+    private HBox createTopBar() {
+
+        String name = "Buyer";
+
+        String displayName =
+                BuyerSession.getDisplayName();
+
+        if (displayName != null &&
+                !displayName.isBlank()) {
+
+            name = displayName;
+        }
+
+        HBox logoBox =
+                createLogoSection();
+
+        Label welcome =
+                new Label(
+                        "Welcome, " + name);
+
+        welcome.setStyle(
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 18px;" +
+                "-fx-font-weight: bold;");
+
+        Region spacer =
+                new Region();
+
+        HBox.setHgrow(
+                spacer,
+                Priority.ALWAYS);
+
+        HBox bar =
+                new HBox(
+                        logoBox,
+                        spacer,
+                        welcome);
+
+        bar.setAlignment(
+                Pos.CENTER_LEFT);
+
+        bar.setPadding(
+                new Insets(
+                        15,
+                        22,
+                        15,
+                        22));
+
+        bar.setStyle(
+                "-fx-background-color: " +
+                        "linear-gradient(" +
+                        "to bottom, " +
+                        "#2D1E36 0%, " +
+                        "#18051F 55%, " +
+                        "#02060E 100%);" +
+
+                        "-fx-border-color: " +
+                        BORDER + ";" +
+
+                        "-fx-border-width: 0 0 1 0;");
+
+        return bar;
+    }
+
+   
+    private HBox createLogoSection() {
+
+        HBox box =
+                new HBox(12);
+
+        box.setAlignment(
+                Pos.CENTER_LEFT);
+
+        ImageView logo =
+                new ImageView(
+                        "\\assets\\images\\logoImage.png");
+
+        logo.setFitWidth(60);
+        logo.setFitHeight(40);
+        logo.setPreserveRatio(true);
+
+        VBox titleBox =
+                new VBox(2);
+
+        Text title =
+                new Text("AUCTIZ");
+
+        title.setFill(
+                Color.WHITE);
+
+        title.setStyle(
+                "-fx-font-size: 20px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-letter-spacing: 3px;");
+
+        Text subtitle =
+                new Text("Buyer Panel");
+
+        subtitle.setFill(
+                Color.web("#A855F7"));
+
+        subtitle.setStyle(
+                "-fx-font-size: 14px;");
+
+        titleBox.getChildren().addAll(
+                title,
+                subtitle);
+
+        box.getChildren().addAll(
+                logo,
+                titleBox);
+
+        return box;
+    }
+
+  
+    private HBox createNavItem(
+            String imagePath,
+            String text) {
+
+        Image image =
+                new Image(imagePath);
+
+        ImageView imageView =
+                new ImageView(image);
+
+        imageView.setFitWidth(21);
+        imageView.setFitHeight(21);
+        imageView.setPreserveRatio(true);
+
+        Text label =
+                new Text(text);
+
+        label.setFill(
+                Color.web(MUTED));
+
+        label.setStyle(
+                "-fx-font-size: 14px;");
+
+        HBox box =
+                new HBox(
+                        14,
+                        imageView,
+                        label);
+
+        box.setAlignment(
+                Pos.CENTER_LEFT);
+
+        box.setPrefHeight(48);
+
+        box.setMaxWidth(
+                Double.MAX_VALUE);
+
+        box.setPadding(
+                new Insets(
+                        0,
+                        15,
+                        0,
+                        15));
+
+        box.setStyle(
+                "-fx-background-color: transparent;" +
+                "-fx-background-radius: 8;" +
+                "-fx-cursor: hand;");
+
+       
+        box.setOnMouseEntered(e -> {
+
+            box.setStyle(
+                    "-fx-background-color: " +
+                    PURPLE + ";" +
+
+                    "-fx-background-radius: 8;" +
+
+                    "-fx-cursor: hand;");
+
+            label.setFill(
+                    Color.WHITE);
+        });
+
+        box.setOnMouseExited(e -> {
+
+            box.setStyle(
+                    "-fx-background-color: transparent;" +
+                    "-fx-background-radius: 8;" +
+                    "-fx-cursor: hand;");
+
+            label.setFill(
+                    Color.web(MUTED));
+        });
+
+        return box;
+    }
+
+  
+    private void setupNavigation() {
+
+      
+        dashboardItem.setOnMouseClicked(e -> {
+
+            showDashboardHome();
+
+        });
+
+       
+        homeItem.setOnMouseClicked(e -> {
+
+            goToBuyerHome();
+
+        });
+
+       
+        auctionsItem.setOnMouseClicked(e -> {
+
+            showAuctions();
+
+        });
+
+       
+        bidsItem.setOnMouseClicked(e -> {
+
+            showBids();
+
+        });
+
+      
+        walletItem.setOnMouseClicked(e -> {
+
+            showWallet();
+
+        });
+
+       
+        reportsItem.setOnMouseClicked(e -> {
+
+            showReports();
+
+        });
 
         
+        profileItem.setOnMouseClicked(e -> {
 
-        public BuyerDashboard(
-                        String uid) {
+            showProfile();
 
-                this.uid = uid;
-                buyerModel= buyerController.getBuyerById(uid);
-               email=buyerModel.getEmail();
+        });
 
-        }
+        logoutItem.setOnMouseClicked(e -> {
 
-        public Scene getScene(
-                        ) {
-                root.setStyle(
-                                "-fx-background-color:" +
-                                                BG + ";");
+            logout();
 
-                root.setTop(
-                                createTopBar());
+        });
+    }
 
-                root.setLeft(
-                                createSidebar());
+   
 
-                root.setCenter(
-                                centerPane);
+    private void showDashboardHome() {
 
-                Scene scene = new Scene(
-                                root,
-                                1366,
-                                768);
+        BuyerModel buyer =
+                uid == null
+                        ? null
+                        : buyerController.getBuyerById(uid);
 
-                showDashboardHome();
-                return scene;
-        }
+        VBox content =
+                new VBox(20);
 
-        private VBox createSidebar() {
+        content.setPadding(
+                new Insets(25));
 
-                VBox sidebar = new VBox(6);
+        content.setStyle(
+                "-fx-background-color: " +
+                        DARK + ";");
 
-                sidebar.setPrefWidth(215);
-                sidebar.setMinWidth(215);
+        Label title =
+                new Label(
+                        "Buyer Dashboard");
 
-                sidebar.setPadding(
-                                new Insets(
-                                                22,
-                                                10,
-                                                15,
-                                                10));
+        title.setStyle(
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 26px;" +
+                "-fx-font-weight: bold;");
 
-                sidebar.setStyle(
-                                "-fx-background-color:" +
-                                                SIDEBAR + ";" +
-                                                "-fx-border-color:" +
-                                                BORDER + ";" +
-                                                "-fx-border-width:0 1 0 0;");
+        Label subtitle =
+                new Label(
+                        "Manage your AUCTIZ account and activity.");
 
-                Label logo = label(
-                                "◢ AUCTIZ",
-                                "white",
-                                22,
-                                true);
+        subtitle.setStyle(
+                "-fx-text-fill: " +
+                        MUTED + ";" +
+                "-fx-font-size: 13px;");
 
-                Button dashboard = nav(
-                                "▣  Dashboard",
-                                true);
+        HBox stats =
+                new HBox(15);
 
-                Button home = nav(
-                                "⌂  Home",
-                                false);
+        stats.getChildren().addAll(
 
-                Button auctions = nav(
-                                "ϟ  Auctions",
-                                false);
+                createStat(
+                        "\\assets\\icons\\BuyerBids.png",
+                        "My Bids",
+                        "0"),
 
-                Button watchlist = nav(
-                                "♡  Watchlist",
-                                false);
+                createStat(
+                        "\\assets\\icons\\Purchase.png",
+                        "Purchases",
+                        "0"),
 
-                Button bids = nav(
-                                "🔨  My Bids",
-                                false);
+                createStat(
+                        "\\assets\\icons\\Watchlist.png",
+                        "Watchlist",
+                        buyer == null
+                                ? "0"
+                                : String.valueOf(
+                                        buyer.getWatchlistIds()
+                                                .size())),
 
-                Button wallet = nav(
-                                "₹  Wallet",
-                                false);
+                createStat(
+                        "\\assets\\icons\\Wallet.png",
+                        "Wallet",
+                        "₹ 0")
+        );
 
-                Button reports = nav(
-                                "⚑  Reports",
-                                false);
+        content.getChildren().addAll(
+                title,
+                subtitle,
+                stats);
 
-                Button profile = nav(
-                                "♙  Profile",
-                                false);
+        setCenter(content);
+    }
 
-                dashboard.setOnAction(
-                                e -> showDashboardHome());
+  
 
-                home.setOnAction(
-                                e -> goToBuyerHome(
-                                                home));
+    private VBox createStat(
+            String iconPath,
+            String title,
+            String value) {
 
-                auctions.setOnAction(
-                                e -> showAuctions());
+        VBox card =
+                new VBox(5);
 
-                watchlist.setOnAction(
-                                e -> showWatchlist());
+        card.setPrefWidth(190);
 
-                bids.setOnAction(
-                                e -> showBids());
+        card.setPrefHeight(120);
 
-                wallet.setOnAction(
-                                e -> showWallet());
+        card.setPadding(
+                new Insets(16));
 
-                reports.setOnAction(
-                                e -> showReports());
+        card.setStyle(
+                "-fx-background-color:#0A0D18;" +
 
-                profile.setOnAction(
-                                e -> showProfile());
+                "-fx-border-color:" +
+                        "#292338;" +
 
-                Region spacer = new Region();
+                "-fx-border-radius:12;" +
 
-                VBox.setVgrow(
-                                spacer,
-                                Priority.ALWAYS);
+                "-fx-background-radius:12;");
 
-                Button logout = nav(
-                                "↪  Logout",
-                                false);
+        ImageView icon =
+                new ImageView(
+                        new Image(iconPath));
 
-                logout.setOnAction(
-                                e -> logout());
+        icon.setFitWidth(22);
+        icon.setFitHeight(22);
+        icon.setPreserveRatio(true);
 
-                sidebar.getChildren().addAll(
-                                logo,
-                                dashboard,
-                                home,
-                                auctions,
-                                watchlist,
-                                bids,
-                                wallet,
-                                reports,
-                                profile,
-                                spacer,
-                                logout);
+        Label titleLabel =
+                label(
+                        title,
+                        MUTED,
+                        11,
+                        false);
 
-                return sidebar;
-        }
+        Label valueLabel =
+                label(
+                        value,
+                        "white",
+                        21,
+                        true);
 
-        private HBox createTopBar() {
+        card.getChildren().addAll(
+                icon,
+                titleLabel,
+                valueLabel);
 
-                HBox top = new HBox();
-
-                top.setPrefHeight(64);
-                top.setMinHeight(64);
-
-                top.setPadding(
-                                new Insets(
-                                                0,
-                                                25,
-                                                0,
-                                                25));
-
-                top.setAlignment(
-                                Pos.CENTER_LEFT);
-
-                top.setStyle(
-                                "-fx-background-color:" +
-                                                SIDEBAR + ";" +
-                                                "-fx-border-color:" +
-                                                BORDER + ";" +
-                                                "-fx-border-width:0 0 1 0;");
-
-                Label title = label(
-                                "Buyer Dashboard",
-                                "white",
-                                15,
-                                true);
-
-                Region spacer = new Region();
-
-                HBox.setHgrow(
-                                spacer,
-                                Priority.ALWAYS);
-
-                String displayName = BuyerSession.getDisplayName();
-
-                if (displayName == null ||
-                                displayName.isBlank()) {
-
-                        displayName = "Buyer";
-                }
-
-                Label user = label(
-                                "👤 " + displayName,
-                                "white",
-                                12,
-                                false);
-
-                top.getChildren().addAll(
-                                title,
-                                spacer,
-                                user);
-
-                return top;
-        }
-
-        private void showDashboardHome() {
-
-                BuyerModel buyer = uid == null
-                                ? null
-                                : buyerController.getBuyerById(
-                                                uid);
-
-                VBox content = new VBox(20);
-
-                content.setPadding(
-                                new Insets(25));
-
-                content.setStyle(
-                                "-fx-background-color:" +
-                                                BG + ";");
-
-                Label title = label(
-                                "Buyer Dashboard",
-                                "white",
-                                26,
-                                true);
-
-                Label subtitle = label(
-                                "Manage your AUCTIZ account and activity.",
-                                MUTED,
-                                13,
-                                false);
-
-                HBox stats = new HBox(15);
-
-                stats.getChildren().addAll(
-                                createStat(
-                                                "🔨",
-                                                "My Bids",
-                                                "0"),
-
-                                createStat(
-                                                "🏆",
-                                                "Purchases",
-                                                "0"),
-
-                                createStat(
-                                                "♡",
-                                                "Watchlist",
-                                                buyer == null
-                                                                ? "0"
-                                                                : String.valueOf(
-                                                                                buyer.getWatchlistIds()
-                                                                                                .size())),
-
-                                createStat(
-                                                "₹",
-                                                "Wallet",
-                                                "₹ 0"));
-
-                content.getChildren().addAll(
-                                title,
-                                subtitle,
-                                stats);
+        return card;
+    }
 
-                setCenter(
-                                content);
-        }
+    
 
-        private VBox createStat(
-                        String icon,
-                        String title,
-                        String value) {
-
-                VBox card = new VBox(5);
+    private void showAuctions() {
 
-                card.setPrefWidth(190);
-
-                card.setPadding(
-                                new Insets(16));
+        ScrollPane scrollPane =
+                new ScrollPane(
+                        new BuyerAuctions(
+                                uid).getContent());
 
-                card.setStyle(
-                                "-fx-background-color:#0A0D18;" +
-                                                "-fx-border-color:" +
-                                                BORDER + ";" +
-                                                "-fx-border-radius:12;" +
-                                                "-fx-background-radius:12;");
+        scrollPane.setFitToWidth(true);
 
-                card.getChildren().addAll(
-                                label(
-                                                icon,
-                                                "white",
-                                                18,
-                                                false),
+        scrollPane.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER);
 
-                                label(
-                                                title,
-                                                MUTED,
-                                                11,
-                                                false),
+        scrollPane.setStyle(
+                "-fx-background-color:" +
+                        DARK + ";" +
 
-                                label(
-                                                value,
-                                                "white",
-                                                21,
-                                                true));
+                "-fx-background:" +
+                        DARK + ";" +
 
-                return card;
-        }
+                "-fx-border-color:transparent;");
 
-        private void showAuctions() {
+        centerPane
+                .getChildren()
+                .setAll(scrollPane);
+    }
 
-                ScrollPane scrollPane = new ScrollPane(
-                                new BuyerAuctions(
-                                                uid).getContent());
+   
 
-                scrollPane.setFitToWidth(true);
+    private void showBids() {
 
-                scrollPane.setHbarPolicy(
-                                ScrollPane.ScrollBarPolicy.NEVER);
+        ScrollPane scrollPane =
+                new ScrollPane(
+                        new BuyerBids(
+                                uid).getContent());
 
-                scrollPane.setStyle(
-                                "-fx-background-color:#18051F;" +
-                                                "-fx-background:#18051F;" +
-                                                "-fx-border-color:transparent;");
+        scrollPane.setFitToWidth(true);
 
-                centerPane
-                                .getChildren()
-                                .setAll(scrollPane);
-        }
+        scrollPane.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER);
 
-        private void showWatchlist() {
+        scrollPane.setStyle(
+                "-fx-background-color:" +
+                        DARK + ";" +
 
-                ScrollPane scrollPane = new ScrollPane(
-                                new BuyerWatchlist(
-                                                uid).getContent());
+                "-fx-background:" +
+                        DARK + ";" +
 
-                scrollPane.setFitToWidth(true);
+                "-fx-border-color:transparent;");
 
-                scrollPane.setHbarPolicy(
-                                ScrollPane.ScrollBarPolicy.NEVER);
+        centerPane
+                .getChildren()
+                .setAll(scrollPane);
+    }
 
-                scrollPane.setStyle(
-                                "-fx-background-color:#18051F;" +
-                                                "-fx-background:#18051F;" +
-                                                "-fx-border-color:transparent;");
+   
 
-                centerPane
-                                .getChildren()
-                                .setAll(scrollPane);
-        }
+    private void showWallet() {
 
-        private void showBids() {
+        ScrollPane scrollPane =
+                new ScrollPane(
+                        new BuyerWallet(
+                                uid).getContent());
 
-                ScrollPane scrollPane = new ScrollPane(
-                                new BuyerBids(
-                                                uid).getContent());
+        scrollPane.setFitToWidth(true);
 
-                scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER);
 
-                scrollPane.setHbarPolicy(
-                                ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setStyle(
+                "-fx-background-color:" +
+                        DARK + ";" +
 
-                scrollPane.setStyle(
-                                "-fx-background-color:#18051F;" +
-                                                "-fx-background:#18051F;" +
-                                                "-fx-border-color:transparent;");
+                "-fx-background:" +
+                        DARK + ";" +
 
-                centerPane
-                                .getChildren()
-                                .setAll(scrollPane);
-        }
+                "-fx-border-color:transparent;");
 
-        private void showWallet() {
+        centerPane
+                .getChildren()
+                .setAll(scrollPane);
+    }
 
-                ScrollPane scrollPane = new ScrollPane(
-                                new BuyerWallet(
-                                                uid).getContent());
+   
 
-                scrollPane.setFitToWidth(true);
+    private void showReports() {
 
-                scrollPane.setHbarPolicy(
-                                ScrollPane.ScrollBarPolicy.NEVER);
-
-                scrollPane.setStyle(
-                                "-fx-background-color:#18051F;" +
-                                                "-fx-background:#18051F;" +
-                                                "-fx-border-color:transparent;");
-
-                centerPane
-                                .getChildren()
-                                .setAll(scrollPane);
-        }
-
-        private void showReports() {
-
-                ScrollPane scrollPane = new ScrollPane(
-                                new BuyerReports(
-                                                uid).getContent());
-
-                scrollPane.setFitToWidth(true);
-
-                scrollPane.setHbarPolicy(
-                                ScrollPane.ScrollBarPolicy.NEVER);
-
-                scrollPane.setStyle(
-                                "-fx-background-color:#18051F;" +
-                                                "-fx-background:#18051F;" +
-                                                "-fx-border-color:transparent;");
-
-                centerPane
-                                .getChildren()
-                                .setAll(scrollPane);
-
-        }
-
-        private void showProfile() {
-
-                ScrollPane scrollPane = new ScrollPane(
-                                new BuyerProfile(
-                                                uid).getContent());
-
-                scrollPane.setFitToWidth(true);
-
-                scrollPane.setHbarPolicy(
-                                ScrollPane.ScrollBarPolicy.NEVER);
-
-                scrollPane.setStyle(
-                                "-fx-background-color:#18051F;" +
-                                                "-fx-background:#18051F;" +
-                                                "-fx-border-color:transparent;");
-
-                centerPane
-                                .getChildren()
-                                .setAll(scrollPane);
-        }
-
-        private void goToBuyerHome(
-                        Button source) {
-                BuyerHomePage buyerHomePage = new BuyerHomePage(userController.getUser(email));
-               SplashScreen.splashStage.setScene(buyerHomePage.getScene());
-        }
-
-        private void setCenter(
-                        javafx.scene.Node node) {
-
-                centerPane
-                                .getChildren()
-                                .setAll(node);
-        }
-
-        private Button nav(
-                        String text,
-                        boolean active) {
-
-                Button button = new Button(text);
-
-                button.setPrefWidth(195);
-                button.setPrefHeight(42);
-
-                button.setAlignment(
-                                Pos.CENTER_LEFT);
-
-                button.setPadding(
-                                new Insets(
-                                                0,
-                                                12,
-                                                0,
-                                                12));
-
-                button.setStyle(
-                                "-fx-background-color:" +
-                                                (active
-                                                                ? PURPLE
-                                                                : "transparent")
-                                                +
-                                                ";" +
-                                                "-fx-text-fill:" +
-                                                (active
-                                                                ? "white"
-                                                                : MUTED)
-                                                +
-                                                ";" +
-                                                "-fx-background-radius:8;" +
-                                                "-fx-font-size:13px;");
-
-                return button;
-        }
-
-        private Label label(
-                        String text,
-                        String color,
-                        int size,
-                        boolean bold) {
-
-                Label label = new Label(text);
-
-                label.setStyle(
-                                "-fx-text-fill:" +
-                                                color + ";" +
-                                                "-fx-font-size:" +
-                                                size +
-                                                "px;" +
-                                                (bold
-                                                                ? "-fx-font-weight:bold;"
-                                                                : ""));
-
-                return label;
-        }
-
-        private void logout() {
-
-                BuyerSession.clear();
-
-                System.out.println(
-                                "Buyer logged out.");
-        }
+        ScrollPane scrollPane =
+                new ScrollPane(
+                        new BuyerReports(
+                                uid).getContent());
+
+        scrollPane.setFitToWidth(true);
+
+        scrollPane.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER);
+
+        scrollPane.setStyle(
+                "-fx-background-color:" +
+                        DARK + ";" +
+
+                "-fx-background:" +
+                        DARK + ";" +
+
+                "-fx-border-color:transparent;");
+
+        centerPane
+                .getChildren()
+                .setAll(scrollPane);
+    }
+
+   
+
+    private void showProfile() {
+
+        ScrollPane scrollPane =
+                new ScrollPane(
+                        new BuyerProfile(
+                                uid).getContent());
+
+        scrollPane.setFitToWidth(true);
+
+        scrollPane.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER);
+
+        scrollPane.setStyle(
+                "-fx-background-color:" +
+                        DARK + ";" +
+
+                "-fx-background:" +
+                        DARK + ";" +
+
+                "-fx-border-color:transparent;");
+
+        centerPane
+                .getChildren()
+                .setAll(scrollPane);
+    }
+
+   
+
+    private void goToBuyerHome() {
+
+        UserModel user =
+                userController.getUser(email);
+
+        BuyerHomePage buyerHomePage =
+                new BuyerHomePage(user);
+
+        SplashScreen.splashStage.setScene(
+                buyerHomePage.getScene());
+    }
+
+   
+
+    private void setCenter(
+            javafx.scene.Node node) {
+
+        centerPane
+                .getChildren()
+                .setAll(node);
+    }
+
+   
+
+    private Label label(
+            String text,
+            String color,
+            int size,
+            boolean bold) {
+
+        Label label =
+                new Label(text);
+
+        label.setStyle(
+                "-fx-text-fill:" +
+                        color + ";" +
+
+                "-fx-font-size:" +
+                        size + "px;" +
+
+                (bold
+                        ? "-fx-font-weight:bold;"
+                        : ""));
+
+        return label;
+    }
+
+
+    private void logout() {
+
+        BuyerSession.clear();
+
+        System.out.println(
+                "Buyer logged out.");
+
+        Login login =
+                new Login();
+
+        SplashScreen.splashStage.setScene(
+                login.getLoginScene(
+                        "welcomePage"));
+    }
 }

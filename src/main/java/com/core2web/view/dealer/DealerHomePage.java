@@ -46,7 +46,7 @@ private final String PURPLE = "#3A0750";
 
     public DealerHomePage(UserModel user) {
         this.user = user;
-        dealerModel = dealerController.getDealer(user.getEmail());
+        dealerModel = dealerController.getDealerByEmail(user.getEmail());
         
     }
 
@@ -200,7 +200,7 @@ private final String PURPLE = "#3A0750";
         logoutItem.setOnMouseClicked(e->{
 
             Login login = new Login();
-            SplashScreen.splashStage.setScene(login.getLoginScene(null));
+            SplashScreen.splashStage.setScene(login.getLoginScene("welcomePage"));
 
 
         });

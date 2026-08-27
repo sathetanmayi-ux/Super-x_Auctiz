@@ -218,6 +218,7 @@ public class BuyerRegistration {
                                                 categories));
                 VBox vb1 = new VBox(createLabel("Full Name"), fullName);
                 VBox vb2 = new VBox(createLabel("Email"), email);
+                VBox vb8 = new VBox(createLabel("Password"),passwordField);
                 VBox vb3 = new VBox(createLabel("Phone Number"), phone);
                 VBox vb4 = new VBox(createLabel("Address"), address);
                 VBox vb5 = new VBox(createLabel(
@@ -228,11 +229,12 @@ public class BuyerRegistration {
                                 state);
                 VBox vb7 = new VBox(createLabel(
                                 "Pincode"));
+                
 
                 card.getChildren().addAll(
                                 title,
                                 subtitle,
-                                vb1, vb2, vb3, vb4, vb5, vb6, vb7,
+                                vb1, vb2,vb8, vb3, vb4, vb5, vb6, vb7,
                                 pincode,
 
                                 categories, loginBox,
@@ -383,7 +385,7 @@ public class BuyerRegistration {
                                 buyerHomePage = new BuyerHomePage(userController.getUser(email.getText()));
                                 SplashScreen.splashStage.setScene(buyerHomePage.getScene());
                                 clearFields(
-                                                fullname, email, phone,
+                                                fullname, email, phone,password,
                                                 address,
                                                 city,
                                                 state,
