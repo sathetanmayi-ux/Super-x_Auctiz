@@ -1,7 +1,11 @@
-package com.core2web.view.Admin;
+package com.core2web.view.admin;
+
+import com.core2web.view.Login;
+import com.core2web.view.SplashScreen;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -19,12 +23,11 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 
 public class AdminHomePage {
-
+    Runnable callBackRegister;
     private final String DARK = "#18051F";
     private final String PURPLE = "#3A0750";
-    private String headings;
-
     private StackPane contentArea;
+
     private Scene adminHomePageScene;
 
     public Scene getadminScene() {
@@ -34,90 +37,28 @@ public class AdminHomePage {
 
         VBox sidebar = new VBox();
 
-        HBox logoBox = createLogoSection();
+        
         HBox hb1 = createNavItem("/assets/icons/dashboard.png", "Dashboard");
-        hb1.setOnMouseEntered(e->{
-             hb1.setStyle("-fx-background-color: " + PURPLE + ";"+"-fx-cursor: hand;-fx-font-weight:bold");
-            
-        });
-        hb1.setOnMouseExited(e->{
-                       hb1.setStyle("-fx-background-color: transparent;");
-
-        });
-        HBox hb2 = createNavItem("/assets/icons/users-dealers.png", "Users");
-         hb2.setOnMouseEntered(e->{
-            hb2.setStyle("-fx-background-color: " + PURPLE + ";"+"-fx-cursor: hand;-fx-font-weight:bold");
-        });
-        hb2.setOnMouseExited(e->{
-             hb2.setStyle("-fx-background-color: transparent;");            
-           
-
-        });
-         HBox hb6 = createNavItem("/assets/icons/users-dealers.png", "Dealers");
-         hb6.setOnMouseEntered(e->{
-            hb6.setStyle("-fx-background-color: " + PURPLE + ";"+"-fx-cursor: hand;-fx-font-weight:bold;");
-        });
-        hb6.setOnMouseExited(e->{
-             hb6.setStyle("-fx-background-color: transparent;");            
-           
-
-        });
+        HBox hb2 = createNavItem("/assets/icons/userImage.png", "Buyers");
+        HBox hb6 = createNavItem("/assets/icons/userImage.png", "Dealers");
         HBox hb3 = createNavItem("/assets/icons/listings.png", "Listings");
-         hb3.setOnMouseEntered(e->{
-            hb3.setStyle("-fx-background-color: " + PURPLE + ";"+"-fx-cursor: hand;-fx-font-weight:bold");
-
-        });
-        hb3.setOnMouseExited(e->{
-             hb3.setStyle("-fx-background-color: transparent;");           
-           
-        });
         HBox hb4 = createNavItem("/assets/icons/reports-disputes.png", "Reports & Disputes");
-         hb4.setOnMouseEntered(e->{
-            hb4.setStyle("-fx-background-color: " + PURPLE + ";"+"-fx-cursor: hand;-fx-font-weight:bold");
-        });
-        hb4.setOnMouseExited(e->{
-             hb4.setStyle("-fx-background-color: transparent;");            
-           
-
-        });
         HBox hb5 = createNavItem("/assets/icons/analytics.png", "Analytics");
-         hb5.setOnMouseEntered(e->{
-            hb5.setStyle("-fx-background-color: " + PURPLE + ";"+"-fx-cursor: hand;-fx-font-weight:bold");
-
-        });
-        hb5.setOnMouseExited(e->{
-             hb5.setStyle("-fx-background-color: transparent;");           
-           
-        });
-         HBox settings = createNavItem("/assets/icons/settings.png", "Settings");
-         settings.setOnMouseEntered(e->{
-            settings.setStyle("-fx-background-color: " + PURPLE + ";"+"-fx-cursor: hand;-fx-font-weight:bold");
-
-        });
-        settings.setOnMouseExited(e->{
-             settings.setStyle("-fx-background-color: transparent;");           
-           
-        });
+        HBox settings = createNavItem("/assets/icons/settings.png", "Settings");
         HBox logout = createNavItem("/assets/icons/logout.png", "Logout");
-         logout.setOnMouseEntered(e->{
-            logout.setStyle("-fx-background-color: " + PURPLE + ";"+"-fx-cursor: hand;-fx-font-weight:bold");
+        Region spacer = new Region();
+        VBox.setVgrow( spacer,Priority.ALWAYS);
+        ListView<Node> listView = new ListView<>();
 
-        });
-        logout.setOnMouseExited(e->{
-             logout.setStyle("-fx-background-color: transparent;");           
-           
-        });
-
-        ListView<HBox> listView = new ListView<>();
-        listView.getItems().addAll(hb1, hb2,hb6, hb3, hb4, hb5);
+        listView.getItems().addAll(hb1, hb2,hb6, hb3, hb4, hb5,settings,logout);
         listView.setPrefWidth(250);
         listView.setFocusTraversable(false);
         listView.setStyle("-fx-background-color: transparent;" + "-fx-border-color: transparent;");
 
-        listView.setCellFactory(lv -> new ListCell<HBox>() {
+        listView.setCellFactory(lv -> new ListCell<Node>() {
 
             @Override
-            protected void updateItem(HBox item, boolean empty) {
+            protected void updateItem(Node item, boolean empty) {
 
                 super.updateItem(item, empty);
 
@@ -132,6 +73,7 @@ public class AdminHomePage {
                 }
             }
         });
+       
 
         StackPane sideBarStackPane = new StackPane();
         sideBarStackPane.setPrefWidth(250);
@@ -139,62 +81,70 @@ public class AdminHomePage {
         sideBarStackPane.setMaxWidth(250);
         sideBarStackPane.setStyle("-fx-background-color: linear-gradient(to bottom, #02060E 0%, #18051F 45%, #2D1E36 100%);-fx-border-color: #B85CFF;-fx-border-width: 0 1 0 0;");
         
-        VBox bottomMenu = new VBox(8);
-        bottomMenu.getChildren().addAll(settings, logout);
        
-        sidebar.getChildren().addAll(logoBox, listView);
+        sidebar.setPadding(new Insets(10,0,0,0));
+        sidebar.getChildren().add(listView);
         VBox.setVgrow(listView, Priority.ALWAYS);
-        sidebar.getChildren().add(bottomMenu);
         sideBarStackPane.getChildren().add(sidebar);
         borderPane.setLeft(sideBarStackPane);
         contentArea = new StackPane();
         contentArea.setStyle("-fx-background-color: " + DARK + ";");
+        contentArea.setPadding(new Insets(2, 2, 2, 2));
         
-        HBox topBar = createTopBar(headings);
+        HBox topBar = createTopBar();
         topBar.setPadding(new Insets(20, 20, 20, 20));
-        topBar.setStyle("-fx-background-color: linear-gradient(to bottom, #2D1E36 0%, #18051F 55%, #02060E 100%);-fx-border-color: #B85CFF; -fx-border-width: 0 0 1 0;");
-        BorderPane centerPane = new BorderPane();
-        centerPane.setTop(topBar);
-        centerPane.setCenter(contentArea);
-        centerPane.setStyle("-fx-background-color: " + DARK + ";");
-        borderPane.setCenter(centerPane);
+        topBar.setStyle("-fx-background-color: linear-gradient(to bottom, #2D1E36 0%, #18051F 55%, #02060E 100%);-fx-border-color: #B85CFF; -fx-border-width: 0 0 1 0;");  
+        borderPane.setTop(topBar);
+        borderPane.setCenter(contentArea);
+        borderPane.setStyle("-fx-background-color: " + DARK + ";");
+       
+        
 
         listView.setOnMouseClicked(e -> {
 
             if (listView.getSelectionModel().getSelectedItem() == hb1) {
-                headings="DashBoard";
+               
                 Dashboard dashboard = new Dashboard();
                 contentArea.getChildren().setAll(dashboard.getadminDashBoardScene());
 
-            } else if (listView.getSelectionModel().getSelectedItem() == hb2) {
-                headings="Dealers";
+            } else if (listView.getSelectionModel().getSelectedItem() == hb6) {
+             
                 Dealers Dealers = new Dealers();
                 contentArea.getChildren().setAll(Dealers.getDealerScene());
 
-            } else if (listView.getSelectionModel().getSelectedItem() == hb3) {
-                headings="Listings";
+            } else if (listView.getSelectionModel().getSelectedItem() == hb2) {
+               
+                Buyers buyers = new Buyers();
+                contentArea.getChildren().setAll(buyers.getBuyerScene());
+
+            }else if (listView.getSelectionModel().getSelectedItem() == hb3) {
+               
                 Listings listings = new Listings();
                 contentArea.getChildren().setAll(listings.getlistingScene());
 
             } else if (listView.getSelectionModel().getSelectedItem() == hb4) {
-                headings="Reports";
+               
                 Reports reports = new Reports();
                 contentArea.getChildren().setAll(reports.getReportScene());
 
             } else if (listView.getSelectionModel().getSelectedItem() == hb5) {
-                headings="Analytics";
+              
                 Analytics analytics = new Analytics();
                 contentArea.getChildren().setAll(analytics.getAnalyticsScene());
+            }else if (listView.getSelectionModel().getSelectedItem()==logout){
+               
+                Login loginPage = new Login();
+                SplashScreen.splashStage.setScene(loginPage.getLoginScene("welcomePage"));
             }
         });
 
         listView.getSelectionModel().select(0);
-        headings="DashBoard";
         Dashboard dashboard = new Dashboard();
         contentArea.getChildren().setAll(dashboard.getadminDashBoardScene());
 
         Scene scene = new Scene(borderPane, 1500, 700);
         adminHomePageScene = scene;
+        scene.setFill(Color.web(DARK));
 
         return adminHomePageScene;
     }
@@ -205,7 +155,7 @@ public class AdminHomePage {
 
         box.setAlignment(Pos.CENTER_LEFT);
 
-        box.setPadding(new Insets(25, 15, 20, 22));
+      
 
         ImageView logo = new ImageView("\\assets\\images\\logoImage.png");
         logo.setFitWidth(60);
@@ -244,27 +194,21 @@ public class AdminHomePage {
         box.setMaxWidth(Double.MAX_VALUE);
         box.setPadding(new Insets(0, 15, 0, 15));
         box.setStyle("-fx-background-color: transparent;" + "-fx-background-radius: 8;" + "-fx-cursor: hand;");
+         box.setOnMouseEntered(e->{
+             box.setStyle("-fx-background-color: " + PURPLE + ";"+"-fx-cursor: hand;-fx-font-weight:bold");
+            
+        });
+        box.setOnMouseExited(e->{
+                       box.setStyle("-fx-background-color: transparent;");
 
+        });
         return box;
     }
 
-    public String getadminEmail() {
-        return "sathetanmayi@gmail.com";
-    }
-
-    public String getadminPassword() {
-
-        return "Tanmayi@123";
-    }
-     private Label createPageHeading(String heading) {
-
-        Label title =new Label(heading);
-        title.setStyle("-fx-text-fill: white;-fx-font-size: 30px;-fx-font-weight: bold;");
-
-        return title;
-    }
-     private HBox createTopBar(String heading) {
-         Label pageHeading = createPageHeading(heading);
+    
+     private HBox createTopBar() {
+        HBox logoBox = createLogoSection();
+        
         TextField search = new TextField();
 
         search.setPromptText("Search anything...");
@@ -306,10 +250,14 @@ public class AdminHomePage {
         HBox right =new HBox(15,search,notificationBox,adminBox, arrow);
         right.setAlignment(Pos.CENTER_RIGHT);
 
-        HBox top =new HBox( pageHeading, spacer,  right);
+        HBox top =new HBox(logoBox,spacer,  right);
         top.setAlignment(Pos.CENTER_LEFT);
 
         return top;
+    }
+
+    public void setRegisterRunnable(Runnable callback){
+        this.callBackRegister=callback;
     }
 
 }

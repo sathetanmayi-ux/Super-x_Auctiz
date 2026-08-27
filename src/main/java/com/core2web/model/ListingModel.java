@@ -1,22 +1,64 @@
 package com.core2web.model;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class ListingModel {
-    String listingId;
-    String assetName;
-    String category;
-    String dealerId;
-    String description;
-    String startingPrice;
-    String listingType;
-    String bidStatus;
-    String createdAt;
+
+    private String listingId;
+    private String assetName;
+    private String category;
+
+    private String dealerId;
+
+    private String description;
+
+    private String startingPrice;
+
+    private String listingType;
+
+    private String status;
+
+    private List<String> imageUrls;
+
+    private String city;
+    private String state;
+
+    private String verificationStatus;
+
+    private int viewCount;
+
+    private String createdAt;
+    private String updatedAt;
+
+    private Map<String, String> specifications;
 
     public ListingModel() {
 
+        imageUrls = new ArrayList<>();
+
+        specifications = new HashMap<>();
     }
 
-    public ListingModel(String listingId, String assetName, String category, String dealerId, String description,
-            String startingPrice, String listingType, String bidStatus, String createdAt) {
+    public ListingModel(
+            String listingId,
+            String assetName,
+            String category,
+            String dealerId,
+            String description,
+            String startingPrice,
+            String listingType,
+            String status,
+            List<String> imageUrls,
+            String city,
+            String state,
+            String verificationStatus,
+            int viewCount,
+            String createdAt,
+            String updatedAt,
+            Map<String, String> specifications) {
 
         this.listingId = listingId;
         this.assetName = assetName;
@@ -25,8 +67,15 @@ public class ListingModel {
         this.description = description;
         this.startingPrice = startingPrice;
         this.listingType = listingType;
-        this.bidStatus = bidStatus;
+        this.status = status;
+        this.imageUrls = imageUrls;
+        this.city = city;
+        this.state = state;
+        this.verificationStatus = verificationStatus;
+        this.viewCount = viewCount;
         this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.specifications = specifications;
     }
 
     public String getListingId() {
@@ -85,12 +134,57 @@ public class ListingModel {
         this.listingType = listingType;
     }
 
-    public String getbidStatus() {
-        return bidStatus;
+    public String getStatus() {
+        return status;
     }
 
-    public void setbidStatus(String bidStatus) {
-        this.bidStatus = bidStatus;
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public List<String> getImageUrls() {
+        return imageUrls;
+    }
+
+    public void setImageUrls(
+            List<String> imageUrls) {
+
+        this.imageUrls = imageUrls;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public void setState(String state) {
+        this.state = state;
+    }
+
+    public String getVerificationStatus() {
+        return verificationStatus;
+    }
+
+    public void setVerificationStatus(
+            String verificationStatus) {
+
+        this.verificationStatus =
+                verificationStatus;
+    }
+
+    public int getViewCount() {
+        return viewCount;
+    }
+
+    public void setViewCount(int viewCount) {
+        this.viewCount = viewCount;
     }
 
     public String getCreatedAt() {
@@ -101,4 +195,21 @@ public class ListingModel {
         this.createdAt = createdAt;
     }
 
+    public String getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(String updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public Map<String, String> getSpecifications() {
+        return specifications;
+    }
+
+    public void setSpecifications(
+            Map<String, String> specifications) {
+
+        this.specifications = specifications;
+    }
 }

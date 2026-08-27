@@ -26,7 +26,7 @@ public class WelcomePage {
                 logo.setSmooth(true);
 
                 Label brandName = new Label("A U C T I Z");
-
+                
                 brandName.setStyle( "-fx-text-fill: white;-fx-font-size: 48px;-fx-font-weight: bold;-fx-letter-spacing: 12px;");
 
                 Label tagline = new Label("Bid Smart. ");
@@ -65,9 +65,6 @@ public class WelcomePage {
                 VBox dealerCard = createRoleCard(dealerImage, "Dealer", "List vehicles, manage\nauctions & grow sales");
 
                 roleCards.getChildren().addAll(buyerCard, dealerCard);
-
-
-
                 panel.getChildren().addAll(welcome, chooseRole, roleCards);
 
                 HBox mainContent = new HBox(200);
