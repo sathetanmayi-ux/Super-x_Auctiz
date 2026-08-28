@@ -1,16 +1,12 @@
 package com.core2web.view.dealer;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.core2web.controller.AuctionController;
+import com.core2web.controller.ImageUploadController;
 import com.core2web.model.AuctionModel;
 
 import javafx.geometry.Insets;
@@ -20,7 +16,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
@@ -47,27 +42,16 @@ public class DealerAuctions {
     private final AuctionController auctionController =
             new AuctionController();
 
+    private final ImageUploadController imageUploadController =
+            new ImageUploadController();
+
     private final FlowPane cardsContainer =
             new FlowPane();
-
-    private final Path imageDirectory =
-            Paths.get("auction_images");
 
     public DealerAuctions(
             String dealerId) {
 
         this.dealerId = dealerId;
-
-        try {
-
-            Files.createDirectories(
-                    imageDirectory
-            );
-
-        } catch (IOException e) {
-
-            e.printStackTrace();
-        }
     }
 
     public StackPane getAuctionScene() {
@@ -431,7 +415,6 @@ public class DealerAuctions {
                 new StackPane();
 
         container.setPrefHeight(155);
-
         container.setMaxHeight(155);
 
         container.setStyle(
@@ -447,21 +430,20 @@ public class DealerAuctions {
         if (images != null &&
                 !images.isEmpty()) {
 
-            File file =
-                    new File(
-                            images.get(0)
-                    );
+            String imageUrl =
+                    images.get(0);
 
-            if (file.exists()) {
+            if (imageUrl != null &&
+                    !imageUrl.isBlank()) {
 
                 try {
 
                     Image image =
                             new Image(
-                                    file.toURI()
-                                            .toString(),
+                                    imageUrl,
                                     275,
                                     155,
+                                    true,
                                     true,
                                     true
                             );
@@ -654,16 +636,22 @@ public class DealerAuctions {
                         return;
                     }
 
-                    List<String> imagePaths =
-                            images == null
-                                    ? new ArrayList<>()
-                                    : saveImagesLocally(
-                                            addMode
-                                                    ? "TEMP-" +
-                                                      System.currentTimeMillis()
-                                                    : existing.getAuctionId(),
-                                            images
-                                    );
+                    List<String> imageUrls =
+                            new ArrayList<>();
+
+                    if (images != null &&
+                            !images.isEmpty()) {
+
+                        imageUrls =
+                                uploadImagesToCloudinary(
+                                        images
+                                );
+
+                        if (imageUrls == null) {
+
+                            return;
+                        }
+                    }
 
                     if (addMode) {
 
@@ -679,12 +667,13 @@ public class DealerAuctions {
                                         end.getText().trim(),
                                         city.getText().trim(),
                                         state.getText().trim(),
-                                        imagePaths
+                                        imageUrls
                                 );
 
                         if (success) {
 
                             stage.close();
+
                             loadAuctions();
 
                             showInfo(
@@ -736,10 +725,24 @@ public class DealerAuctions {
                                 state.getText().trim()
                         );
 
-                        if (!imagePaths.isEmpty()) {
+                        if (!imageUrls.isEmpty()) {
+
+                            List<String> updatedImages =
+                                    new ArrayList<>();
+
+                            if (existing.getImageUrls() != null) {
+
+                                updatedImages.addAll(
+                                        existing.getImageUrls()
+                                );
+                            }
+
+                            updatedImages.addAll(
+                                    imageUrls
+                            );
 
                             existing.setImageUrls(
-                                    imagePaths
+                                    updatedImages
                             );
                         }
 
@@ -752,6 +755,7 @@ public class DealerAuctions {
                         if (success) {
 
                             stage.close();
+
                             loadAuctions();
 
                             showInfo(
@@ -935,7 +939,8 @@ public class DealerAuctions {
                 ),
 
                 createImageSelector(
-                        form
+                        form,
+                        auction
                 ),
 
                 createFieldWithLabel(
@@ -1003,7 +1008,8 @@ public class DealerAuctions {
     }
 
     private VBox createImageSelector(
-            VBox form) {
+            VBox form,
+            AuctionModel auction) {
 
         Label label =
                 new Label(
@@ -1023,13 +1029,23 @@ public class DealerAuctions {
 
         Label selected =
                 new Label(
-                        "No images selected"
+                        "No new images selected"
                 );
 
         selected.setStyle(
                 "-fx-text-fill:#AAA6B8;" +
                 "-fx-font-size:11px;"
         );
+
+        if (auction != null &&
+                auction.getImageUrls() != null &&
+                !auction.getImageUrls().isEmpty()) {
+
+            selected.setText(
+                    auction.getImageUrls().size() +
+                    " existing image(s)"
+            );
+        }
 
         upload.setOnAction(
                 e -> {
@@ -1069,7 +1085,7 @@ public class DealerAuctions {
 
                         selected.setText(
                                 files.size() +
-                                " image(s) selected"
+                                " new image(s) selected"
                         );
                     }
                 }
@@ -1083,58 +1099,33 @@ public class DealerAuctions {
         );
     }
 
-    private List<String> saveImagesLocally(
-            String auctionId,
+    private List<String> uploadImagesToCloudinary(
             List<File> files) {
 
-        List<String> paths =
+        List<String> urls =
                 new ArrayList<>();
 
-        Path folder =
-                imageDirectory.resolve(
-                        auctionId
+        for (File file : files) {
+
+            String url =
+                    imageUploadController
+                            .imageUpload(file);
+
+            if (url == null ||
+                    url.isBlank()) {
+
+                showError(
+                        "Unable to upload image: " +
+                        file.getName()
                 );
 
-        try {
-
-            Files.createDirectories(
-                    folder
-            );
-
-            for (File file : files) {
-
-                String fileName =
-                        System.currentTimeMillis() +
-                        "_" +
-                        file.getName();
-
-                Path destination =
-                        folder.resolve(
-                                fileName
-                        );
-
-                Files.copy(
-                        file.toPath(),
-                        destination,
-                        StandardCopyOption
-                                .REPLACE_EXISTING
-                );
-
-                paths.add(
-                        destination.toString()
-                );
+                return null;
             }
 
-        } catch (IOException e) {
-
-            e.printStackTrace();
-
-            showError(
-                    "Unable to save auction images."
-            );
+            urls.add(url);
         }
 
-        return paths;
+        return urls;
     }
 
     private void deleteAuction(
@@ -1319,6 +1310,7 @@ public class DealerAuctions {
             ComboBox<String> combo) {
 
         combo.setPrefHeight(40);
+
         combo.setMaxWidth(
                 Double.MAX_VALUE
         );
@@ -1348,9 +1340,11 @@ public class DealerAuctions {
                 "-fx-font-size:" +
                 size +
                 "px;" +
-                (bold
+                (
+                    bold
                         ? "-fx-font-weight:bold;"
-                        : "")
+                        : ""
+                )
         );
 
         return label;
@@ -1380,7 +1374,8 @@ public class DealerAuctions {
                 ";" +
                 "-fx-text-fill:white;" +
                 "-fx-background-radius:7;" +
-                "-fx-cursor:hand;"
+                "-fx-cursor:hand;" +
+                "-fx-font-weight:bold;"
         );
 
         return button;
@@ -1403,7 +1398,11 @@ public class DealerAuctions {
                 );
 
         alert.setHeaderText(null);
-        alert.setContentText(message);
+
+        alert.setContentText(
+                message
+        );
+
         alert.showAndWait();
     }
 
@@ -1416,7 +1415,11 @@ public class DealerAuctions {
                 );
 
         alert.setHeaderText(null);
-        alert.setContentText(message);
+
+        alert.setContentText(
+                message
+        );
+
         alert.showAndWait();
     }
 
@@ -1429,7 +1432,11 @@ public class DealerAuctions {
                 );
 
         alert.setHeaderText(null);
-        alert.setContentText(message);
+
+        alert.setContentText(
+                message
+        );
+
         alert.showAndWait();
     }
 }

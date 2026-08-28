@@ -224,7 +224,7 @@ public class Dealers {
         }
 
         boolean updated = dealerController.updateVerificationStatus(
-            selected.getEmail(),
+            selected.getDealerId(),
             status
         );
 

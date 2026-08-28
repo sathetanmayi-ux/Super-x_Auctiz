@@ -161,17 +161,21 @@ public class Login {
                                 if (email.equals("sathetanmayi@gmail.com")
                                                 && password.equals("Tanmayi@123")) {
                                                         goToAdminPage();
+                                                        showInfo("Logged in Successfully!");
                                 } else {
                                                  userModel = loginController.signIn(email, password);
                                         if (userModel!=null) {
                                                 if (userModel.getRole().equals("Buyer")) {
                                                         goToBuyerPage();
+                                                        showInfo("Logged in Successfully!");
                                                 } else if (userModel.getRole().equals("Dealer")) {
                                                           goToDealerPage();
+                                                          showInfo("Logged in Successfully!");
                                                 }
                                         }
                                 }
                         } else {
+                                showWarning("Required Fields are Empty.");
                         }
                         emailField.clear();
                         passwordField.clear();
@@ -227,5 +231,24 @@ public class Login {
                 SplashScreen.splashStage.setScene(buyerHomePage.getScene());
         }
 
-        
+       private void showInfo(
+                        String message) {
+
+                javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+                                javafx.scene.control.Alert.AlertType.INFORMATION);
+
+                alert.setHeaderText(null);
+                alert.setContentText(message);
+                alert.showAndWait();
+        } 
+          private void showWarning(
+                        String message) {
+
+                javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+                                javafx.scene.control.Alert.AlertType.WARNING);
+
+                alert.setHeaderText(null);
+                alert.setContentText(message);
+                alert.showAndWait();
+        } 
 }
