@@ -20,7 +20,7 @@ import javafx.scene.layout.*;
 
 public class BuyerWatchlist {
 
-    private static final String BG = "#3A0750";
+    private static final String BG = "#18051F";
     private static final String CARD = "#191522";
     private static final String BORDER = "#7136A0";
     private static final String WHITE = "#F4F1F6";
@@ -390,29 +390,7 @@ public class BuyerWatchlist {
                 "-fx-font-size: 16px;"
         );
 
-        HBox filterBox =
-                new HBox();
-
-        filterBox.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        filterBox.setPrefSize(
-                215,
-                68
-        );
-
-        filterBox.setPadding(
-                new Insets(0, 18, 0, 18)
-        );
-
-        filterBox.setStyle(
-                "-fx-background-color: #211425;" +
-                "-fx-border-color: " +
-                        BORDER + ";" +
-                "-fx-border-radius: 17;" +
-                "-fx-background-radius: 17;"
-        );
+       
 
        Button homePageButton = new Button("👤");
 
@@ -425,21 +403,11 @@ public class BuyerWatchlist {
                 callback.run();
         });
 
-        Region filterSpacer =
-                new Region();
-
-        HBox.setHgrow(
-                filterSpacer,
-                Priority.ALWAYS
-        );
+       
 
         
 
-        filterBox.getChildren().addAll(
-                homePageButton,
-                filterSpacer
-                
-        );
+      
 
         HBox header =
                 new HBox(
@@ -447,7 +415,7 @@ public class BuyerWatchlist {
                         left,
                         spacer,
                         countLabel,
-                        filterBox
+                        homePageButton
                 );
 
         header.setAlignment(

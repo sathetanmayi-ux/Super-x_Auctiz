@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 
 import com.core2web.controller.AuctionController;
 import com.core2web.controller.BuyerController;
-import com.core2web.controller.DealerController;
 import com.core2web.controller.ListingsController;
 import com.core2web.model.AuctionModel;
 import com.core2web.model.BuyerModel;
@@ -32,7 +31,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
-import javafx.stage.Stage;
+
 
 public class BuyerHomePage {
 
@@ -106,6 +105,7 @@ public class BuyerHomePage {
                 "-fx-background:" + BG + ";" +
                 "-fx-border-color:transparent;"
         );
+        scroll.setPadding(new Insets(20,0,0,0));
 
         root.setCenter(scroll);
 
@@ -139,9 +139,17 @@ public class BuyerHomePage {
         );
 
         top.setStyle(
-                "-fx-background-color:" + DARK + ";" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-width:0 0 1 0;"
+                "-fx-background-color: " +
+                        "linear-gradient(" +
+                        "to bottom, " +
+                        "#2D1E36 0%, " +
+                        "#18051F 55%, " +
+                        "#02060E 100%);" +
+
+                        "-fx-border-color: " +
+                        BORDER + ";" +
+
+                        "-fx-border-width: 0 0 1 0;"
         );
 
         Label logo =

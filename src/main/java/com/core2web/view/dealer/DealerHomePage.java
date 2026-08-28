@@ -33,7 +33,7 @@ private final String PURPLE = "#3A0750";
 
     private final HBox dashboardItem =createNavItem("\\assets\\icons\\DealerDashboard.png", "Dashboard");
 
-    private final HBox inventoryItem =createNavItem("\\assets\\icons\\DealerInventory.png", "Manage Inventory");
+    private final HBox inventoryItem =createNavItem("\\assets\\icons\\Inventory.png", "Manage Inventory");
 
     private final HBox auctionsItem =createNavItem("\\assets\\icons\\DealerAuction.png", "Manage Auctions");
 

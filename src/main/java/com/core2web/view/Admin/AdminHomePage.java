@@ -39,18 +39,18 @@ public class AdminHomePage {
 
         
         HBox hb1 = createNavItem("/assets/icons/dashboard.png", "Dashboard");
-        HBox hb2 = createNavItem("/assets/icons/userImage.png", "Buyers");
-        HBox hb6 = createNavItem("/assets/icons/userImage.png", "Dealers");
+        HBox hb2 = createNavItem("/assets/icons/Profile.png", "Buyers");
+        HBox hb6 = createNavItem("/assets/icons/dealer.png", "Dealers");
         HBox hb3 = createNavItem("/assets/icons/listings.png", "Listings");
         HBox hb4 = createNavItem("/assets/icons/reports-disputes.png", "Reports & Disputes");
         HBox hb5 = createNavItem("/assets/icons/analytics.png", "Analytics");
-        HBox settings = createNavItem("/assets/icons/settings.png", "Settings");
+       
         HBox logout = createNavItem("/assets/icons/logout.png", "Logout");
         Region spacer = new Region();
         VBox.setVgrow( spacer,Priority.ALWAYS);
         ListView<Node> listView = new ListView<>();
 
-        listView.getItems().addAll(hb1, hb2,hb6, hb3, hb4, hb5,settings,logout);
+        listView.getItems().addAll(hb1, hb2,hb6, hb3, hb4, hb5,logout);
         listView.setPrefWidth(250);
         listView.setFocusTraversable(false);
         listView.setStyle("-fx-background-color: transparent;" + "-fx-border-color: transparent;");
@@ -220,15 +220,7 @@ public class AdminHomePage {
 
         HBox.setHgrow( spacer,Priority.ALWAYS);
 
-        Label notification =new Label("♧");
-        notification.setStyle("-fx-text-fill: white;-fx-font-size: 25px;");
-
-        Label count =new Label("4");
-        count.setStyle("-fx-background-color: #8B2CFF; -fx-text-fill: white;  -fx-font-size: 10px; -fx-font-weight: bold;-fx-background-radius: 20;-fx-padding: 3 6;");
-
-        StackPane notificationBox = new StackPane(notification,count);
-        StackPane.setAlignment(count,Pos.TOP_RIGHT);
-
+      
         Label avatar =new Label("A");
         avatar.setAlignment(  Pos.CENTER);
         avatar.setPrefSize(44,44);
@@ -244,10 +236,9 @@ public class AdminHomePage {
         HBox adminBox =new HBox(10,avatar,adminInfo);
         adminBox.setAlignment(Pos.CENTER_LEFT);
 
-        Label arrow =new Label("⌄");
-        arrow.setStyle("-fx-text-fill: #AAA6B8;-fx-font-size: 18px;");
+      
 
-        HBox right =new HBox(15,search,notificationBox,adminBox, arrow);
+        HBox right =new HBox(15,search,adminBox);
         right.setAlignment(Pos.CENTER_RIGHT);
 
         HBox top =new HBox(logoBox,spacer,  right);

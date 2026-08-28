@@ -43,7 +43,7 @@ public class RazorpayCheckout {
         URL resource =
                 RazorpayCheckout.class
                         .getResource(
-                                "/razorpay/checkout.html"
+                                "/razorpay/RazorpayCheckout.html"
                         );
 
         if (resource == null) {

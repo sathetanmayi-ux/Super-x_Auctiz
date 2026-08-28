@@ -4,7 +4,7 @@ import com.core2web.controller.BuyerController;
 import com.core2web.controller.UserController;
 import com.core2web.model.BuyerModel;
 import com.core2web.model.UserModel;
-import com.core2web.session.BuyerSession;
+
 import com.core2web.view.Login;
 import com.core2web.view.SplashScreen;
 
@@ -57,10 +57,7 @@ public class BuyerDashboard {
                     "\\assets\\icons\\DealerDashboard.png",
                     "Home");
 
-    private final HBox auctionsItem =
-            createNavItem(
-                    "\\assets\\icons\\DealerAuction.png",
-                    "Auctions");
+   
 
     private final HBox bidsItem =
             createNavItem(
@@ -162,12 +159,11 @@ public class BuyerDashboard {
         sidebar.getChildren().addAll(
 
                 dashboardItem,
-                homeItem,
-                auctionsItem,
                 bidsItem,
                 walletItem,
                 reportsItem,
                 profileItem,
+                homeItem,
                 logoutItem
         );
 
@@ -180,7 +176,7 @@ public class BuyerDashboard {
         String name = "Buyer";
 
         String displayName =
-                BuyerSession.getDisplayName();
+                buyerModel.getFullName();
 
         if (displayName != null &&
                 !displayName.isBlank()) {
@@ -387,11 +383,7 @@ public class BuyerDashboard {
         });
 
        
-        auctionsItem.setOnMouseClicked(e -> {
-
-            showAuctions();
-
-        });
+       
 
        
         bidsItem.setOnMouseClicked(e -> {
@@ -562,7 +554,7 @@ public class BuyerDashboard {
 
     
 
-    private void showAuctions() {
+ /*    private void showAuctions() {
 
         ScrollPane scrollPane =
                 new ScrollPane(
@@ -586,7 +578,7 @@ public class BuyerDashboard {
         centerPane
                 .getChildren()
                 .setAll(scrollPane);
-    }
+    }*/
 
    
 
@@ -752,10 +744,9 @@ public class BuyerDashboard {
 
     private void logout() {
 
-        BuyerSession.clear();
+       
 
-        System.out.println(
-                "Buyer logged out.");
+        
 
         Login login =
                 new Login();

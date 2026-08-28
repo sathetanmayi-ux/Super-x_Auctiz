@@ -254,10 +254,24 @@ public class DealerProfile {
                         "Save Changes"
                 );
 
+         save.setPrefHeight(38);
+
+        save.setPadding(
+                new Insets(
+                        0,
+                        12,
+                        0,
+                        12
+                )
+        );
+
         save.setStyle(
-                "-fx-background-color: #7020D5;" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 7;"
+                "-fx-background-color:#7020D5" +
+                ";" +
+                "-fx-text-fill:white;" +
+                "-fx-background-radius:7;" +
+                "-fx-cursor:hand;"+  
+                "-fx-font-weight: bold;"
         );
 
         save.setOnAction(

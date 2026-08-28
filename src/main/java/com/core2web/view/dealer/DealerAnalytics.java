@@ -14,6 +14,7 @@ import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.chart.PieChart;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.GridPane;
@@ -134,25 +135,32 @@ public class DealerAnalytics {
 
         mainContent.getChildren().clear();
 
-        Label refresh =
-                new Label(
+        Button refresh =
+                new Button(
                         "↻  Refresh Analytics"
                 );
 
+      refresh.setPrefHeight(38);
+
         refresh.setPadding(
-                new Insets(9, 15, 9, 15)
+                new Insets(
+                        0,
+                        12,
+                        0,
+                        12
+                )
         );
 
         refresh.setStyle(
-                "-fx-background-color: #7020D5;" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 7;" +
-                "-fx-font-size: 11px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-cursor: hand;"
+                "-fx-background-color:#7020D5" +
+                ";" +
+                "-fx-text-fill:white;" +
+                "-fx-background-radius:7;" +
+                "-fx-cursor:hand;"+  
+                "-fx-font-weight: bold;"
         );
 
-        refresh.setOnMouseClicked(
+        refresh.setOnAction(
                 e -> loadAnalyticsData()
         );
 
