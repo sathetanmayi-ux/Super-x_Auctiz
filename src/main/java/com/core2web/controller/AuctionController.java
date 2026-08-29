@@ -22,7 +22,7 @@ public class AuctionController {
                         String endTime,
                         String city,
                         String state,
-                        List<String> imageUrls) {
+                        List<String> imageUrls,String verficationStatus) {
                 String now = LocalDateTime.now()
                                 .toString();
                 AuctionModel auction = new AuctionModel("AUC-" +
@@ -33,7 +33,7 @@ public class AuctionController {
                                                 : new ArrayList<>(),
                                 "", 0, determineInitialStatus(
                                                 startTime),
-                                "", "", now, now);
+                                "", "", now, now,verficationStatus);
 
                 return auctionDao.addAuction(
                                 auction);
@@ -95,6 +95,7 @@ public class AuctionController {
                                 auction);
         }
 
+       
         public boolean synchronizeStatus(
                         String auctionId) {
 
@@ -200,6 +201,38 @@ public class AuctionController {
                                 auctionId,
                                 status);
         }
+
+        public boolean updateVerificationStatus(
+        String auctionId,
+        String verificationStatus) {
+
+    if (auctionId == null ||
+            auctionId.isBlank() ||
+            verificationStatus == null ||
+            verificationStatus.isBlank()) {
+
+        return false;
+    }
+
+    if (!verificationStatus.equals("Pending") &&
+            !verificationStatus.equals("Approved") &&
+            !verificationStatus.equals("Rejected")) {
+
+        return false;
+    }
+
+    AuctionModel auction =
+            auctionDao.getAuction(auctionId);
+
+    if (auction == null) {
+        return false;
+    }
+
+    return auctionDao.updateVerificationStatus(
+            auctionId,
+            verificationStatus
+    );
+}
 
         public boolean updateCurrentBid(
                         String auctionId,

@@ -1,6 +1,6 @@
 package com.core2web.model;
 
-import java.util.ArrayList;
+
 import java.util.List;
 
 public class AuctionModel {
@@ -32,14 +32,19 @@ public class AuctionModel {
 
     private String winnerId;
     private String winningAmount;
-
+    
     private String createdAt;
     private String updatedAt;
+    private String verificationStatus;
 
+
+
+    public AuctionModel() {
+}
     public AuctionModel(
 
         
-     String auctionId, String dealerId,String auctionType, String assetName, String category,  String description, String startingPrice, String currentBid, String startTime,String endTime,String city,String state,  List<String>imageUrls, String highestBidderId, int bidCount,String status,String winnerId,String winningAmount,String createdAt,String updatedAt)
+     String auctionId, String dealerId,String auctionType, String assetName, String category,  String description, String startingPrice, String currentBid, String startTime,String endTime,String city,String state,  List<String>imageUrls, String highestBidderId, int bidCount,String status,String winnerId,String winningAmount,String createdAt,String updatedAt,String verificationStatus)
     {
         this.auctionId=auctionId;
         this.dealerId=dealerId;
@@ -61,6 +66,7 @@ public class AuctionModel {
         this.winnerId=winnerId;
         this.createdAt=createdAt;
         this.updatedAt=updatedAt;
+        this.verificationStatus=verificationStatus;
     }
 
     public String getAuctionId() {
@@ -262,4 +268,15 @@ public class AuctionModel {
 
         this.updatedAt = updatedAt;
     }
+
+    public String getVerificationStatus() {
+    return verificationStatus;
+}
+
+public void setVerificationStatus(
+        String verificationStatus) {
+
+    this.verificationStatus = verificationStatus;
+}
+
 }
