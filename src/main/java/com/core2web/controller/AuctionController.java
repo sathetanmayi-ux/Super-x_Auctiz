@@ -96,79 +96,113 @@ public class AuctionController {
         }
 
        
-        public boolean synchronizeStatus(
-                        String auctionId) {
+      public boolean synchronizeStatus(String auctionId) {
 
-                AuctionModel auction = auctionDao.getAuction(
-                                auctionId);
+    AuctionModel auction =
+            auctionDao.getAuction(auctionId);
 
-                if (auction == null) {
-                        return false;
-                }
+    if (auction == null) {
+        return false;
+    }
 
-                if ("Completed".equalsIgnoreCase(
-                                auction.getStatus())) {
+    if ("Completed".equalsIgnoreCase(
+            auction.getStatus())) {
+        return false;
+    }
 
-                        return false;
-                }
+    if ("Cancelled".equalsIgnoreCase(
+            auction.getStatus())) {
+        return false;
+    }
 
-                if ("Cancelled".equalsIgnoreCase(
-                                auction.getStatus())) {
+    try {
 
-                        return false;
-                }
+        String startTime =
+                auction.getStartTime();
 
-                try {
+        String endTime =
+                auction.getEndTime();
 
-                        LocalDateTime now = LocalDateTime.now();
+        if (startTime == null ||
+                startTime.isBlank() ||
+                endTime == null ||
+                endTime.isBlank()) {
 
-                        LocalDateTime start = LocalDateTime.parse(
-                                        auction.getStartTime());
+            System.out.println(
+                    "Invalid auction time for: "
+                    + auctionId
+            );
 
-                        LocalDateTime end = LocalDateTime.parse(
-                                        auction.getEndTime());
-
-                        if (now.isBefore(start)) {
-
-                                if (!"Scheduled".equalsIgnoreCase(
-                                                auction.getStatus())) {
-
-                                        return updateStatus(
-                                                        auctionId,
-                                                        "Scheduled");
-                                }
-
-                                return true;
-                        }
-
-                        if (now.isBefore(end)) {
-
-                                if (!"Live".equalsIgnoreCase(
-                                                auction.getStatus())) {
-
-                                        return updateStatus(
-                                                        auctionId,
-                                                        "Live");
-                                }
-
-                                return true;
-                        }
-
-                        if (!"Completed".equalsIgnoreCase(
-        auction.getStatus())) {
-
-    return completeAuction(
-            auctionId
-    );
-}
-
-                } catch (Exception e) {
-
-                        e.printStackTrace();
-                }
-
-                return false;
+            return false;
         }
+
+        LocalDateTime start =
+                LocalDateTime.parse(startTime);
+
+        LocalDateTime end =
+                LocalDateTime.parse(endTime);
+
+        LocalDateTime now =
+                LocalDateTime.now();
+
+        if (now.isBefore(start)) {
+
+            if (!"Scheduled".equalsIgnoreCase(
+                    auction.getStatus())) {
+
+                return updateStatus(
+                        auctionId,
+                        "Scheduled"
+                );
+            }
+
+            return true;
+        }
+
+        if (now.isBefore(end)) {
+
+            if (!"Live".equalsIgnoreCase(
+                    auction.getStatus())) {
+
+                return updateStatus(
+                        auctionId,
+                        "Live"
+                );
+            }
+
+            return true;
+        }
+
+        if (!"Completed".equalsIgnoreCase(
+                auction.getStatus())) {
+
+            return completeAuction(
+                    auctionId
+            );
+        }
+
+    } catch (Exception e) {
+
+        System.out.println(
+                "Invalid date/time for auction: "
+                        + auctionId
+        );
+
+        System.out.println(
+                "Start Time: "
+                        + auction.getStartTime()
+        );
+
+        System.out.println(
+                "End Time: "
+                        + auction.getEndTime()
+        );
+
+        return false;
+    }
+
+    return false;
+}
 
         public boolean updateStatus(
                         String auctionId,
