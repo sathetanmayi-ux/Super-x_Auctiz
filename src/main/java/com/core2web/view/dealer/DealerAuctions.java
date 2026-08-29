@@ -1,7 +1,11 @@
 package com.core2web.view.dealer;
 
 import java.io.File;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,6 +20,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
@@ -36,6 +41,10 @@ public class DealerAuctions {
     private final String BORDER = "#292338";
     private final String DARK = "#18051F";
     private final String CARD = "#0A0D18";
+    private final String PURPLE = "#7020D5";
+    private final String MUTED = "#AAA6B8";
+    private final String GREEN = "#35D978";
+    private final String RED = "#FF4B68";
 
     private final String dealerId;
 
@@ -48,8 +57,10 @@ public class DealerAuctions {
     private final FlowPane cardsContainer =
             new FlowPane();
 
-    public DealerAuctions(
-            String dealerId) {
+    private final DateTimeFormatter TIME_FORMAT =
+            DateTimeFormatter.ofPattern("HH:mm");
+
+    public DealerAuctions(String dealerId) {
 
         this.dealerId = dealerId;
     }
@@ -87,7 +98,7 @@ public class DealerAuctions {
                 );
 
         subtitle.setStyle(
-                "-fx-text-fill:#AAA6B8;" +
+                "-fx-text-fill:" + MUTED + ";" +
                 "-fx-font-size:12px;"
         );
 
@@ -101,7 +112,7 @@ public class DealerAuctions {
         Button add =
                 createButton(
                         "+ Create Auction",
-                        "#7020D5"
+                        PURPLE
                 );
 
         Button refresh =
@@ -215,7 +226,7 @@ public class DealerAuctions {
                     );
 
             empty.setStyle(
-                    "-fx-text-fill:#AAA6B8;" +
+                    "-fx-text-fill:" + MUTED + ";" +
                     "-fx-font-size:15px;"
             );
 
@@ -322,7 +333,7 @@ public class DealerAuctions {
 
         Label status =
                 label(
-                        "● " +
+                        "Status: " +
                         safe(
                                 auction.getStatus()
                         ),
@@ -330,13 +341,43 @@ public class DealerAuctions {
                         false
                 );
 
+        status.setStyle(
+                "-fx-text-fill:" +
+                getStatusColor(
+                        auction.getStatus()
+                ) +
+                ";" +
+                "-fx-font-size:12px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        Label verification =
+                label(
+                        "Verification: " +
+                        safe(
+                                auction.getVerificationStatus()
+                        ),
+                        11,
+                        false
+                );
+
+        verification.setStyle(
+                "-fx-text-fill:" +
+                getVerificationColor(
+                        auction.getVerificationStatus()
+                ) +
+                ";" +
+                "-fx-font-size:11px;" +
+                "-fx-font-weight:bold;"
+        );
+
         Label schedule =
                 label(
-                        safe(
+                        formatDateTime(
                                 auction.getStartTime()
                         ) +
                         " → " +
-                        safe(
+                        formatDateTime(
                                 auction.getEndTime()
                         ),
                         10,
@@ -355,12 +396,6 @@ public class DealerAuctions {
                         "#4A1825"
                 );
 
-        Button toggle =
-                createButton(
-                        "Toggle",
-                        "#30283D"
-                );
-
         update.setOnAction(
                 e -> openAuctionDialog(
                         auction,
@@ -374,18 +409,11 @@ public class DealerAuctions {
                 )
         );
 
-        toggle.setOnAction(
-                e -> toggleAuction(
-                        auction
-                )
-        );
-
         HBox actions =
                 new HBox(
                         6,
                         update,
-                        delete,
-                        toggle
+                        delete
                 );
 
         actions.setAlignment(
@@ -401,6 +429,7 @@ public class DealerAuctions {
                 current,
                 bids,
                 status,
+                verification,
                 schedule,
                 actions
         );
@@ -501,7 +530,7 @@ public class DealerAuctions {
                         addMode
                                 ? "Create Auction"
                                 : "Update Auction",
-                        "#7020D5"
+                        PURPLE
                 );
 
         Button cancel =
@@ -550,7 +579,7 @@ public class DealerAuctions {
                 new Scene(
                         scroll,
                         550,
-                        750
+                        800
                 )
         );
 
@@ -591,15 +620,25 @@ public class DealerAuctions {
                             form.getProperties()
                                     .get("state");
 
-                    TextField start =
-                            (TextField)
+                    DatePicker startDate =
+                            (DatePicker)
                             form.getProperties()
-                                    .get("start");
+                                    .get("startDate");
 
-                    TextField end =
+                    TextField startTime =
                             (TextField)
                             form.getProperties()
-                                    .get("end");
+                                    .get("startTime");
+
+                    DatePicker endDate =
+                            (DatePicker)
+                            form.getProperties()
+                                    .get("endDate");
+
+                    TextField endTime =
+                            (TextField)
+                            form.getProperties()
+                                    .get("endTime");
 
                     ComboBox<String> type =
                             (ComboBox<String>)
@@ -621,11 +660,15 @@ public class DealerAuctions {
                                     .trim()
                                     .isBlank()
                             ||
-                        start.getText()
+                        startDate.getValue() == null
+                            ||
+                        endDate.getValue() == null
+                            ||
+                        startTime.getText()
                                     .trim()
                                     .isBlank()
                             ||
-                        end.getText()
+                        endTime.getText()
                                     .trim()
                                     .isBlank()) {
 
@@ -635,6 +678,68 @@ public class DealerAuctions {
 
                         return;
                     }
+
+                    LocalDateTime startDateTime;
+
+                    LocalDateTime endDateTime;
+
+                    try {
+
+                        LocalTime startLocalTime =
+                                LocalTime.parse(
+                                        startTime
+                                                .getText()
+                                                .trim(),
+                                        TIME_FORMAT
+                                );
+
+                        LocalTime endLocalTime =
+                                LocalTime.parse(
+                                        endTime
+                                                .getText()
+                                                .trim(),
+                                        TIME_FORMAT
+                                );
+
+                        startDateTime =
+                                LocalDateTime.of(
+                                        startDate.getValue(),
+                                        startLocalTime
+                                );
+
+                        endDateTime =
+                                LocalDateTime.of(
+                                        endDate.getValue(),
+                                        endLocalTime
+                                );
+
+                    } catch (
+                            DateTimeParseException ex) {
+
+                        showWarning(
+                                "Invalid time format.\n\n" +
+                                "Please use HH:mm format.\n" +
+                                "Example: 16:30"
+                        );
+
+                        return;
+                    }
+
+                    if (!endDateTime.isAfter(
+                            startDateTime)) {
+
+                        showWarning(
+                                "End date and time must be after the start date and time."
+                        );
+
+                        return;
+                    }
+
+                    String startValue =
+                            startDateTime.toString();
+
+                    String endValue =
+                            endDateTime.toString();
 
                     List<String> imageUrls =
                             new ArrayList<>();
@@ -648,7 +753,6 @@ public class DealerAuctions {
                                 );
 
                         if (imageUrls == null) {
-
                             return;
                         }
                     }
@@ -659,15 +763,21 @@ public class DealerAuctions {
                                 auctionController.addAuction(
                                         dealerId,
                                         type.getValue(),
-                                        asset.getText().trim(),
+                                        asset.getText()
+                                                .trim(),
                                         category.getValue(),
-                                        description.getText().trim(),
-                                        price.getText().trim(),
-                                        start.getText().trim(),
-                                        end.getText().trim(),
-                                        city.getText().trim(),
-                                        state.getText().trim(),
-                                        imageUrls,"Pending"
+                                        description.getText()
+                                                .trim(),
+                                        price.getText()
+                                                .trim(),
+                                        startValue,
+                                        endValue,
+                                        city.getText()
+                                                .trim(),
+                                        state.getText()
+                                                .trim(),
+                                        imageUrls,
+                                        "Pending"
                                 );
 
                         if (success) {
@@ -677,7 +787,8 @@ public class DealerAuctions {
                             loadAuctions();
 
                             showInfo(
-                                    "Auction created successfully."
+                                    "Auction created successfully.\n\n" +
+                                    "Your auction is now waiting for admin approval."
                             );
 
                         } else {
@@ -706,11 +817,11 @@ public class DealerAuctions {
                         );
 
                         existing.setStartTime(
-                                start.getText().trim()
+                                startValue
                         );
 
                         existing.setEndTime(
-                                end.getText().trim()
+                                endValue
                         );
 
                         existing.setAuctionType(
@@ -809,8 +920,9 @@ public class DealerAuctions {
                         auction == null
                                 ? ""
                                 : safe(
-                                    auction.getDescription()
-                                  )
+                                        auction
+                                                .getDescription()
+                                )
                 );
 
         description.setPrefHeight(80);
@@ -851,19 +963,48 @@ public class DealerAuctions {
                                 : auction.getState()
                 );
 
-        TextField start =
-                createField(
-                        auction == null
-                                ? ""
-                                : auction.getStartTime()
-                );
+        DatePicker startDate =
+                new DatePicker();
 
-        TextField end =
-                createField(
-                        auction == null
-                                ? ""
-                                : auction.getEndTime()
-                );
+        TextField startTime =
+                createField("");
+
+        DatePicker endDate =
+                new DatePicker();
+
+        TextField endTime =
+                createField("");
+
+        styleDatePicker(
+                startDate
+        );
+
+        styleDatePicker(
+                endDate
+        );
+
+        startTime.setPromptText(
+                "HH:mm  e.g. 16:30"
+        );
+
+        endTime.setPromptText(
+                "HH:mm  e.g. 18:30"
+        );
+
+        if (auction != null) {
+
+            loadDateTimeIntoFields(
+                    auction.getStartTime(),
+                    startDate,
+                    startTime
+            );
+
+            loadDateTimeIntoFields(
+                    auction.getEndTime(),
+                    endDate,
+                    endTime
+            );
+        }
 
         ComboBox<String> type =
                 new ComboBox<>();
@@ -928,14 +1069,16 @@ public class DealerAuctions {
                         type
                 ),
 
-                createFieldWithLabel(
-                        "Start Time *",
-                        start
+                createDateTimeFields(
+                        "Start Date & Time *",
+                        startDate,
+                        startTime
                 ),
 
-                createFieldWithLabel(
-                        "End Time *",
-                        end
+                createDateTimeFields(
+                        "End Date & Time *",
+                        endDate,
+                        endTime
                 ),
 
                 createImageSelector(
@@ -980,13 +1123,23 @@ public class DealerAuctions {
         );
 
         form.getProperties().put(
-                "start",
-                start
+                "startDate",
+                startDate
         );
 
         form.getProperties().put(
-                "end",
-                end
+                "startTime",
+                startTime
+        );
+
+        form.getProperties().put(
+                "endDate",
+                endDate
+        );
+
+        form.getProperties().put(
+                "endTime",
+                endTime
         );
 
         form.getProperties().put(
@@ -1005,6 +1158,104 @@ public class DealerAuctions {
         );
 
         return form;
+    }
+
+    private void loadDateTimeIntoFields(
+            String value,
+            DatePicker datePicker,
+            TextField timeField) {
+
+        if (value == null ||
+                value.isBlank()) {
+
+            return;
+        }
+
+        try {
+
+            LocalDateTime dateTime =
+                    LocalDateTime.parse(
+                            value
+                    );
+
+            datePicker.setValue(
+                    dateTime.toLocalDate()
+            );
+
+            timeField.setText(
+                    dateTime
+                            .toLocalTime()
+                            .format(
+                                    TIME_FORMAT
+                            )
+            );
+
+        } catch (DateTimeParseException e) {
+
+            System.out.println(
+                    "Invalid stored date/time: "
+                            + value
+            );
+        }
+    }
+
+    private VBox createDateTimeFields(
+            String text,
+            DatePicker datePicker,
+            TextField timeField) {
+
+        Label label =
+                new Label(text);
+
+        label.setStyle(
+                "-fx-text-fill:white;" +
+                "-fx-font-weight:bold;"
+        );
+
+        HBox row =
+                new HBox(8);
+
+        HBox.setHgrow(
+                datePicker,
+                Priority.ALWAYS
+        );
+
+        HBox.setHgrow(
+                timeField,
+                Priority.ALWAYS
+        );
+
+        row.getChildren().addAll(
+                datePicker,
+                timeField
+        );
+
+        return new VBox(
+                5,
+                label,
+                row
+        );
+    }
+
+    private void styleDatePicker(
+            DatePicker picker) {
+
+        picker.setPrefHeight(40);
+
+        picker.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        picker.setStyle(
+                "-fx-background-color:" +
+                FIELD +
+                ";" +
+                "-fx-border-color:" +
+                BORDER +
+                ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;"
+        );
     }
 
     private VBox createImageSelector(
@@ -1033,7 +1284,7 @@ public class DealerAuctions {
                 );
 
         selected.setStyle(
-                "-fx-text-fill:#AAA6B8;" +
+                "-fx-text-fill:" + MUTED + ";" +
                 "-fx-font-size:11px;"
         );
 
@@ -1059,13 +1310,14 @@ public class DealerAuctions {
 
                     chooser.getExtensionFilters()
                             .add(
-                                new FileChooser.ExtensionFilter(
-                                    "Image Files",
-                                    "*.png",
-                                    "*.jpg",
-                                    "*.jpeg",
-                                    "*.webp"
-                                )
+                                    new FileChooser
+                                            .ExtensionFilter(
+                                                    "Image Files",
+                                                    "*.png",
+                                                    "*.jpg",
+                                                    "*.jpeg",
+                                                    "*.webp"
+                                            )
                             );
 
                     List<File> files =
@@ -1079,8 +1331,8 @@ public class DealerAuctions {
 
                         form.getProperties()
                                 .put(
-                                    "images",
-                                    files
+                                        "images",
+                                        files
                                 );
 
                         selected.setText(
@@ -1143,7 +1395,7 @@ public class DealerAuctions {
         alert.setHeaderText(
                 "Delete " +
                 safe(
-                    auction.getAssetName()
+                        auction.getAssetName()
                 ) +
                 "?"
         );
@@ -1153,7 +1405,9 @@ public class DealerAuctions {
         );
 
         if (alert.showAndWait()
-                .orElse(ButtonType.CANCEL)
+                .orElse(
+                        ButtonType.CANCEL
+                )
                 == ButtonType.OK) {
 
             boolean success =
@@ -1176,50 +1430,6 @@ public class DealerAuctions {
                         "Unable to delete auction."
                 );
             }
-        }
-    }
-
-    private void toggleAuction(
-            AuctionModel auction) {
-
-        String current =
-                safe(
-                    auction.getStatus()
-                );
-
-        String newStatus;
-
-        if ("Live".equalsIgnoreCase(
-                current)) {
-
-            newStatus = "Paused";
-
-        } else {
-
-            newStatus = "Live";
-        }
-
-        boolean success =
-                auctionController.updateStatus(
-                        auction.getAuctionId(),
-                        newStatus
-                );
-
-        if (success) {
-
-            loadAuctions();
-
-            showInfo(
-                    "Auction status changed to " +
-                    newStatus +
-                    "."
-            );
-
-        } else {
-
-            showError(
-                    "Unable to update auction status."
-            );
         }
     }
 
@@ -1341,9 +1551,9 @@ public class DealerAuctions {
                 size +
                 "px;" +
                 (
-                    bold
-                        ? "-fx-font-weight:bold;"
-                        : ""
+                        bold
+                                ? "-fx-font-weight:bold;"
+                                : ""
                 )
         );
 
@@ -1381,6 +1591,71 @@ public class DealerAuctions {
         return button;
     }
 
+    private String getStatusColor(
+            String status) {
+
+        if ("Live".equalsIgnoreCase(status)) {
+            return RED;
+        }
+
+        if ("Scheduled".equalsIgnoreCase(status)) {
+            return "#C084FC";
+        }
+
+        if ("Completed".equalsIgnoreCase(status)) {
+            return GREEN;
+        }
+
+        if ("Cancelled".equalsIgnoreCase(status)) {
+            return RED;
+        }
+
+        return MUTED;
+    }
+
+    private String getVerificationColor(
+            String status) {
+
+        if ("Approved".equalsIgnoreCase(status)) {
+            return GREEN;
+        }
+
+        if ("Rejected".equalsIgnoreCase(status)) {
+            return RED;
+        }
+
+        return "#F2B51D";
+    }
+
+    private String formatDateTime(
+            String value) {
+
+        if (value == null ||
+                value.isBlank()) {
+
+            return "";
+        }
+
+        try {
+
+            LocalDateTime dateTime =
+                    LocalDateTime.parse(
+                            value
+                    );
+
+            return dateTime
+                    .format(
+                            DateTimeFormatter.ofPattern(
+                                    "dd MMM yyyy, HH:mm"
+                            )
+                    );
+
+        } catch (Exception e) {
+
+            return value;
+        }
+    }
+
     private String safe(
             String value) {
 
@@ -1397,7 +1672,9 @@ public class DealerAuctions {
                         Alert.AlertType.INFORMATION
                 );
 
-        alert.setHeaderText(null);
+        alert.setHeaderText(
+                null
+        );
 
         alert.setContentText(
                 message
@@ -1414,7 +1691,9 @@ public class DealerAuctions {
                         Alert.AlertType.WARNING
                 );
 
-        alert.setHeaderText(null);
+        alert.setHeaderText(
+                null
+        );
 
         alert.setContentText(
                 message
@@ -1431,7 +1710,9 @@ public class DealerAuctions {
                         Alert.AlertType.ERROR
                 );
 
-        alert.setHeaderText(null);
+        alert.setHeaderText(
+                null
+        );
 
         alert.setContentText(
                 message
