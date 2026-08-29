@@ -42,6 +42,7 @@ public class AdminHomePage {
         HBox hb2 = createNavItem("/assets/icons/Profile.png", "Buyers");
         HBox hb6 = createNavItem("/assets/icons/dealer.png", "Dealers");
         HBox hb3 = createNavItem("/assets/icons/listings.png", "Listings");
+        HBox hb7 = createNavItem("/assets/icons/DealerAuction.png", "Auctions");
         HBox hb4 = createNavItem("/assets/icons/reports-disputes.png", "Reports & Disputes");
         HBox hb5 = createNavItem("/assets/icons/analytics.png", "Analytics");
        
@@ -50,7 +51,7 @@ public class AdminHomePage {
         VBox.setVgrow( spacer,Priority.ALWAYS);
         ListView<Node> listView = new ListView<>();
 
-        listView.getItems().addAll(hb1, hb2,hb6, hb3, hb4, hb5,logout);
+        listView.getItems().addAll(hb1, hb2,hb6, hb3,hb7, hb4, hb5,logout);
         listView.setPrefWidth(250);
         listView.setFocusTraversable(false);
         listView.setStyle("-fx-background-color: transparent;" + "-fx-border-color: transparent;");
@@ -135,6 +136,9 @@ public class AdminHomePage {
                
                 Login loginPage = new Login();
                 SplashScreen.splashStage.setScene(loginPage.getLoginScene("welcomePage"));
+            }else if (listView.getSelectionModel().getSelectedItem()==hb7){
+                Auctions auctions = new Auctions();
+                contentArea.getChildren().setAll(auctions.getAuctionScene());
             }
         });
 

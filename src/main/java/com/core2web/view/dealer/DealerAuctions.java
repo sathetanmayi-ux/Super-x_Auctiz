@@ -667,7 +667,7 @@ public class DealerAuctions {
                                         end.getText().trim(),
                                         city.getText().trim(),
                                         state.getText().trim(),
-                                        imageUrls
+                                        imageUrls,"Pending"
                                 );
 
                         if (success) {

@@ -210,6 +210,42 @@ public class AuctionDao {
         return false;
     }
 
+    public boolean updateVerificationStatus(
+        String auctionId,
+        String verificationStatus) {
+
+    try {
+
+        Map<String, Object> updates =
+                new HashMap<>();
+
+        updates.put(
+                "verificationStatus",
+                verificationStatus
+        );
+
+        updates.put(
+                "updatedAt",
+                String.valueOf(
+                        System.currentTimeMillis()
+                )
+        );
+
+        db.collection("Auctions")
+                .document(auctionId)
+                .update(updates)
+                .get();
+
+        return true;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+    }
+
+    return false;
+}
+
     public boolean updateCurrentBid(
             String auctionId,
             String currentBid,

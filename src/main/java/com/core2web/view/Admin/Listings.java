@@ -296,117 +296,121 @@ public class Listings {
                 TableView.CONSTRAINED_RESIZE_POLICY
         );
 
-        TableColumn<ListingModel, String> image =
-                new TableColumn<>(
-                        "IMAGE"
-                );
+      TableColumn<ListingModel, List<String>> image =
+        new TableColumn<>("IMAGE");
 
-        image.setCellValueFactory(
-                new PropertyValueFactory<>(
-                        "imageUrls"
+image.setCellValueFactory(
+        cellData ->
+                new javafx.beans.property.SimpleObjectProperty<>(
+                        cellData.getValue().getImageUrls()
                 )
-        );
+);
 
-        image.setCellFactory(
-                column ->
-                        new TableCell<>() {
+image.setCellFactory(
+        column ->
+                new TableCell<>() {
 
-                            private final ImageView imageView =
-                                    new ImageView();
+                    private final ImageView imageView =
+                            new ImageView();
 
-                            @Override
-                            protected void updateItem(
-                                    String item,
-                                    boolean empty) {
+                    @Override
+                    protected void updateItem(
+                            List<String> images,
+                            boolean empty) {
 
-                                super.updateItem(
-                                        item,
-                                        empty
-                                );
+                        super.updateItem(
+                                images,
+                                empty
+                        );
 
-                                if (empty) {
+                        setGraphic(null);
 
-                                    setGraphic(null);
-                                    return;
-                                }
+                        if (empty ||
+                                images == null ||
+                                images.isEmpty()) {
 
-                                ListingModel listing =
-                                        getTableView()
-                                                .getItems()
-                                                .get(
-                                                        getIndex()
-                                                );
+                            Label noImage =
+                                    new Label("No Image");
 
-                                List<String> images =
-                                        listing.getImageUrls();
+                            noImage.setStyle(
+                                    "-fx-text-fill:#777384;" +
+                                    "-fx-font-size:10px;"
+                            );
 
-                                if (images != null &&
-                                        !images.isEmpty()) {
+                            setGraphic(noImage);
 
-                                    File file =
-                                            new File(
-                                                    images.get(0)
-                                            );
+                            return;
+                        }
 
-                                    if (file.exists()) {
+                        String imageUrl =
+                                images.get(0);
 
-                                        try {
+                        if (imageUrl == null ||
+                                imageUrl.isBlank()) {
 
-                                            Image image =
-                                                    new Image(
-                                                            file.toURI()
-                                                                    .toString(),
-                                                            70,
-                                                            50,
-                                                            true,
-                                                            true
-                                                    );
+                            Label noImage =
+                                    new Label("No Image");
 
-                                            imageView.setImage(
-                                                    image
-                                            );
+                            noImage.setStyle(
+                                    "-fx-text-fill:#777384;" +
+                                    "-fx-font-size:10px;"
+                            );
 
-                                            imageView.setFitWidth(
-                                                    70
-                                            );
+                            setGraphic(noImage);
 
-                                            imageView.setFitHeight(
-                                                    50
-                                            );
+                            return;
+                        }
 
-                                            imageView.setPreserveRatio(
-                                                    true
-                                            );
+                        try {
 
-                                            setGraphic(
-                                                    imageView
-                                            );
+                            Image img =
+                                    new Image(
+                                            imageUrl,
+                                            70,
+                                            50,
+                                            true,
+                                            true,
+                                            true
+                                    );
 
-                                            return;
+                            if (!img.isError()) {
 
-                                        } catch (Exception e) {
+                                imageView.setImage(img);
 
-                                            e.printStackTrace();
-                                        }
-                                    }
-                                }
+                                imageView.setFitWidth(70);
+                                imageView.setFitHeight(50);
+                                imageView.setPreserveRatio(true);
+
+                                setGraphic(imageView);
+
+                            } else {
 
                                 Label noImage =
-                                        new Label(
-                                                "No Image"
-                                        );
+                                        new Label("Image Error");
 
                                 noImage.setStyle(
                                         "-fx-text-fill:#777384;" +
                                         "-fx-font-size:10px;"
                                 );
 
-                                setGraphic(
-                                        noImage
-                                );
+                                setGraphic(noImage);
                             }
+
+                        } catch (Exception e) {
+
+                            Label noImage =
+                                    new Label("Image Error");
+
+                            noImage.setStyle(
+                                    "-fx-text-fill:#777384;" +
+                                    "-fx-font-size:10px;"
+                            );
+
+                            setGraphic(noImage);
                         }
-                );
+                    }
+                }
+);
 
         TableColumn<ListingModel, String> id =
                 column(
