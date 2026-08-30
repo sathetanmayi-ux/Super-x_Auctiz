@@ -1,18 +1,26 @@
 package com.core2web.view.Admin;
 
-import javafx.collections.FXCollections;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.core2web.controller.AuctionController;
+import com.core2web.controller.DealerController;
+import com.core2web.controller.ListingsController;
+import com.core2web.controller.UserController;
+import com.core2web.model.AuctionModel;
+import com.core2web.model.DealerModel;
+import com.core2web.model.ListingModel;
+import com.core2web.model.UserModel;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
-
-import javafx.scene.chart.XYChart.Data;
-import javafx.scene.chart.XYChart.Series;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.Separator;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -20,383 +28,390 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 
 public class Dashboard {
 
-
-    private final String DARK = "#050711";
+    private final String DARK = "#18051F";
     private final String CARD = "#0A0D18";
     private final String BORDER = "#292338";
-    private final String PURPLE = "#8B2CFF";
-    private final String LIGHT_PURPLE = "#B85CFF";
-    private final String WHITE = "#FFFFFF";
     private final String GREY = "#AAA6B8";
+    private final String WHITE = "#FFFFFF";
+    private final String PURPLE = "#C05CFF";
 
-    public BorderPane getadminDashBoardScene() {
+    private final UserController userController = new UserController();
+    private final DealerController dealerController = new DealerController();
+    private final ListingsController listingsController = new ListingsController();
+    private final AuctionController auctionController = new AuctionController();
 
-        BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color: " + DARK + ";");
+    private List<UserModel> users = new ArrayList<>();
+    private List<DealerModel> dealers = new ArrayList<>();
+    private List<ListingModel> listings = new ArrayList<>();
+    private List<AuctionModel> auctions = new ArrayList<>();
 
-        VBox mainContent = new VBox(20);
-        mainContent.setPadding(new Insets(28));
-        mainContent.setStyle("-fx-background-color: " + DARK + ";");
+    private GridPane statistics;
+    private VBox recentActivity;
+    private HBox middleSection;
 
-        
-        HBox topBar = createTopBar();
-       
-        GridPane statistics = createStatistics();
-        HBox middleSection = createMiddleSection();
-        VBox recentActivity = createRecentActivity();
-        mainContent.getChildren().addAll(topBar,statistics,middleSection,recentActivity);
+    public StackPane getadminDashBoardScene() {
+        StackPane root = new StackPane();
+        root.setStyle("-fx-background-color:" + DARK + ";");
 
-        ScrollPane scrollPane =new ScrollPane(mainContent);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        scrollPane.setStyle("-fx-background-color: #050711;-fx-background: #050711;-fx-border-color: transparent;");
-        root.setCenter(scrollPane);
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color:" + DARK + ";");
 
-        
+        VBox content = new VBox(18);
+        content.setPadding(new Insets(24));
+
+        content.getChildren().addAll(
+            createDashboardHeader(),
+            createStatistics(),
+            createMiddleSection(),
+            createRecentActivity()
+        );
+
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setStyle(
+            "-fx-background-color:" + DARK + ";" +
+            "-fx-background:" + DARK + ";" +
+            "-fx-border-color:transparent;"
+        );
+
+        page.setCenter(scroll);
+        root.getChildren().add(page);
+
+        loadDashboardData();
         return root;
     }
 
-    
+    private HBox createDashboardHeader() {
+        Label title = new Label("Dashboard");
+        title.setStyle(
+            "-fx-text-fill:" + WHITE + ";" +
+            "-fx-font-size:27px;" +
+            "-fx-font-weight:bold;"
+        );
 
-    private VBox createPageHeading() {
+        Label subtitle = new Label("Overview of your auction platform");
+        subtitle.setStyle("-fx-text-fill:" + GREY + ";-fx-font-size:13px;");
 
-        Label title =new Label("Dashboard");
-        title.setStyle("-fx-text-fill: white;-fx-font-size: 30px;-fx-font-weight: bold;");
+        VBox text = new VBox(4, title, subtitle);
 
-        Label subtitle =new Label("Overview of the platform");
-        subtitle.setStyle("-fx-text-fill: #AAA6B8;-fx-font-size: 15px;");
+        Label date = new Label(LocalDate.now().toString());
+        date.setStyle("-fx-text-fill:" + GREY + ";-fx-font-size:11px;");
 
-        return new VBox(4,title,subtitle);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        HBox header = new HBox(text, spacer, date);
+        header.setAlignment(Pos.CENTER_LEFT);
+        return header;
     }
 
     private GridPane createStatistics() {
+        statistics = new GridPane();
+        statistics.setHgap(12);
+        statistics.setVgap(12);
 
-        GridPane grid =new GridPane();
-        grid.setHgap(18);
-        grid.setVgap(18);
-        grid.add(createStatCard("Users","1,248","Total Registered","+12.5%"),0,0);
-        grid.add(createStatCard("Dealers","82","Total Dealers","+8.3%"),1,0);
-        grid.add(createStatCard("Active Auctions","146","Live Auctions","+6.7%"),2,0);
-        grid.add(createStatCard("Total Assets","730","All Listed Assets","+9.1%"),3,0);
+        for (int i = 0; i < 6; i++) {
+            VBox card = createStatCard("—", "Loading...", "...");
+            statistics.add(card, i % 3, i / 3);
+            GridPane.setHgrow(card, Priority.ALWAYS);
+        }
 
-        return grid;
+        return statistics;
     }
 
-    private VBox createStatCard(String title,String value,String subtitle,String growth) {
+    private VBox createStatCard(String value, String title, String description) {
+        Label valueLabel = new Label(value);
+        valueLabel.setStyle(
+            "-fx-text-fill:" + WHITE + ";" +
+            "-fx-font-size:24px;" +
+            "-fx-font-weight:bold;"
+        );
 
-        Label titleLabel =new Label(title);
-        titleLabel.setStyle("-fx-text-fill: #D6D2DE;-fx-font-size: 14px;");
-        
-        Label valueLabel =new Label(value);
-        valueLabel.setStyle("-fx-text-fill: white;-fx-font-size: 32px;-fx-font-weight: bold;");
+        Label titleLabel = new Label(title);
+        titleLabel.setStyle("-fx-text-fill:#D6D2DE;-fx-font-size:12px;");
 
-        Label subtitleLabel =new Label(subtitle);
-        subtitleLabel.setStyle("-fx-text-fill: #AAA6B8;-fx-font-size: 12px;");
+        Label descriptionLabel = new Label(description);
+        descriptionLabel.setStyle("-fx-text-fill:" + PURPLE + ";-fx-font-size:10px;");
 
-        Label growthLabel =new Label("↗ " + growth + " from last month");
-        growthLabel.setStyle("-fx-text-fill: #00E676;-fx-font-size: 12px;");
-
-        VBox card =new VBox(7,titleLabel,valueLabel,subtitleLabel,growthLabel);
-        card.setPadding(new Insets(20));
-        card.setPrefHeight(150);
+        VBox card = new VBox(5, valueLabel, titleLabel, descriptionLabel);
+        card.setPadding(new Insets(16));
+        card.setMinHeight(105);
         card.setMaxWidth(Double.MAX_VALUE);
-        card.setStyle(" -fx-background-color: #0A0D18;-fx-background-radius: 15;-fx-border-color: #292338;-fx-border-radius: 15;-fx-border-width: 1;");
-
-        GridPane.setHgrow(card,Priority.ALWAYS);
+        card.setStyle(
+            "-fx-background-color:" + CARD + ";" +
+            "-fx-border-color:" + BORDER + ";" +
+            "-fx-border-radius:10;" +
+            "-fx-background-radius:10;"
+        );
 
         return card;
     }
 
     private HBox createMiddleSection() {
-
-        VBox auctionChart =createAuctionChart();
-
-        VBox quickSummary =createQuickSummary();
-
-        HBox.setHgrow(auctionChart,Priority.ALWAYS);
-
-        return new HBox(18,auctionChart,quickSummary);
+        middleSection = new HBox(14);
+        middleSection.getChildren().addAll(
+            createAuctionChart(),
+            createQuickSummary()
+        );
+        return middleSection;
     }
 
     private VBox createAuctionChart() {
+        CategoryAxis xAxis = new CategoryAxis();
+        NumberAxis yAxis = new NumberAxis();
 
-        CategoryAxis xAxis =new CategoryAxis();
-        NumberAxis yAxis =new NumberAxis();
+        xAxis.setLabel("Day");
+        yAxis.setLabel("Auctions");
 
-        xAxis.setTickLabelFill(Color.web(GREY));
-        yAxis.setTickLabelFill(Color.web(GREY));
-        yAxis.setLowerBound(0);
-        yAxis.setUpperBound(120);
-        yAxis.setTickUnit(20);
-
-        AreaChart<String, Number> chart =new AreaChart<>(xAxis,yAxis);
+        AreaChart<String, Number> chart = new AreaChart<>(xAxis, yAxis);
+        chart.setTitle("Auction Activity - Last 7 Days");
         chart.setLegendVisible(false);
         chart.setAnimated(false);
-        chart.setCreateSymbols(true);
-        chart.setPrefHeight(310);
-        chart.setStyle("-fx-background-color: transparent;-fx-padding: 5;");
+        chart.setPrefHeight(300);
 
-        Series<String, Number> series =new Series<>();
+        XYChart.Series<String, Number> created = new XYChart.Series<>();
 
-        series.setData(FXCollections.observableArrayList(new Data<>("12 May", 40),new Data<>("13 May", 72),new Data<>("14 May", 58),new Data<>("15 May", 100),new Data<>("16 May", 84),new Data<>("17 May", 62),new Data<>("18 May", 85)));
-        chart.getData().add(series);
+        for (int i = 6; i >= 0; i--) {
+            LocalDate date = LocalDate.now().minusDays(i);
+            created.getData().add(
+                new XYChart.Data<>(
+                    date.getDayOfMonth() + "/" + date.getMonthValue(),
+                    countAuctionsForDate(date)
+                )
+            );
+        }
 
-        Label title =new Label("Auction Activity");
-        title.setStyle("-fx-text-fill: white;-fx-font-size: 18px;-fx-font-weight: bold;");
+        chart.getData().add(created);
 
-        Label lastSeven =new Label(" (Last 7 Days)");
-        lastSeven.setStyle("-fx-text-fill: #B85CFF;-fx-font-size: 14px;");
-
-        HBox heading =new HBox(title,lastSeven);
-
-        VBox card =new VBox(15,heading,chart);
-        card.setPadding(new Insets(20));
-        card.setStyle("-fx-background-color: #0A0D18;-fx-background-radius: 15;-fx-border-color: #292338;-fx-border-radius: 15;");
-
+        VBox card = chartCard("Auction Activity", chart);
+        HBox.setHgrow(card, Priority.ALWAYS);
         return card;
     }
 
     private VBox createQuickSummary() {
+        VBox box = new VBox(10);
 
-        Label title =new Label("Quick Summary");
-        title.setStyle("-fx-text-fill: white;-fx-font-size: 18px;-fx-font-weight: bold;");
+        Label title = new Label("Quick Summary");
+        title.setStyle("-fx-text-fill:" + WHITE + ";-fx-font-size:15px;-fx-font-weight:bold;");
 
-        VBox box =new VBox(14);
-        box.setPadding(new Insets(20));
-        box.setPrefWidth(370);
-        box.getChildren().add(title);
-        box.getChildren().add(createSummaryItem("Pending Verifications","Dealers awaiting verification","18"));
-        box.getChildren().add(createSummaryItem("Open Disputes","Requires attention","7"));
-        box.getChildren().add(createSummaryItem("Reported Listings","New reports","12"));
-        box.getChildren().add(createSummaryItem("Reported Users","New user reports","5"));
-        box.getChildren().add(createSummaryItem("System Alerts","Need immediate attention","3"));
-        box.setStyle("-fx-background-color: #0A0D18;-fx-background-radius: 15;-fx-border-color: #292338;-fx-border-radius: 15;");
+        box.getChildren().addAll(
+            title,
+            createSummaryItem("Active Listings", countActiveListings()),
+            createSummaryItem("Pending Verification", countPendingVerifications()),
+            createSummaryItem("Active Auctions", countActiveAuctions()),
+            createSummaryItem("Completed Auctions", countCompletedAuctions()),
+            createSummaryItem("Total Views", totalViews())
+        );
+
+        box.setPadding(new Insets(16));
+        box.setPrefWidth(300);
+        box.setStyle(
+            "-fx-background-color:" + CARD + ";" +
+            "-fx-border-color:" + BORDER + ";" +
+            "-fx-border-radius:10;" +
+            "-fx-background-radius:10;"
+        );
 
         return box;
     }
 
-    private VBox createSummaryItem(String title,String subtitle,String number) {
+    private HBox createSummaryItem(String title, int value) {
+        Label t = new Label(title);
+        t.setStyle("-fx-text-fill:" + GREY + ";-fx-font-size:11px;");
 
-        Label titleLabel =new Label(title);
-        titleLabel.setStyle("-fx-text-fill: white;-fx-font-size: 14px;");
-        Label subtitleLabel =new Label(subtitle);
-        subtitleLabel.setStyle("-fx-text-fill: #AAA6B8;-fx-font-size: 11px;");
-        VBox text =new VBox(3,titleLabel,subtitleLabel);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Label numberLabel =new Label(number);
-        numberLabel.setStyle("-fx-text-fill: white;-fx-font-size: 20px;-fx-font-weight: bold;");
+        Label v = new Label(String.valueOf(value));
+        v.setStyle("-fx-text-fill:" + WHITE + ";-fx-font-size:13px;-fx-font-weight:bold;");
 
-        HBox row =new HBox(12,text,numberLabel);
-        row.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(text,Priority.ALWAYS);
-        VBox result =new VBox(row,new Separator());
-        result.setSpacing(10);
-        return result;
+        HBox row = new HBox(t, spacer, v);
+        row.setPadding(new Insets(9));
+        row.setStyle(
+            "-fx-background-color:#080B14;" +
+            "-fx-background-radius:7;"
+        );
+        return row;
+    }
+
+    private VBox chartCard(String title, javafx.scene.Node node) {
+        Label label = new Label(title);
+        label.setStyle("-fx-text-fill:" + WHITE + ";-fx-font-size:14px;-fx-font-weight:bold;");
+
+        VBox box = new VBox(10, label, node);
+        box.setPadding(new Insets(16));
+        box.setStyle(
+            "-fx-background-color:" + CARD + ";" +
+            "-fx-border-color:" + BORDER + ";" +
+            "-fx-border-radius:10;" +
+            "-fx-background-radius:10;"
+        );
+        return box;
     }
 
     private VBox createRecentActivity() {
+        recentActivity = new VBox(8);
 
-        Label title =new Label("Recent Activity");
-        title.setStyle("-fx-text-fill: white;-fx-font-size: 18px; -fx-font-weight: bold;");
+        Label title = new Label("Recent Activity");
+        title.setStyle("-fx-text-fill:" + WHITE + ";-fx-font-size:15px;-fx-font-weight:bold;");
 
-        Label viewAll =new Label("View All →");
-        viewAll.setStyle("-fx-text-fill: #B85CFF;-fx-font-size: 13px;-fx-cursor: hand;");
+        recentActivity.getChildren().add(title);
 
-        HBox heading = new HBox(title,viewAll);
-        heading.setAlignment(Pos.CENTER_LEFT);
-
-        HBox.setHgrow( title,Priority.ALWAYS);
-
-        VBox activityList =new VBox();
-
-        activityList.getChildren().add(createActivityRow("New dealer registration","Dealer ABC submitted registration","System","2 mins ago"));
-        activityList.getChildren().add(createActivityRow("Auction created","Toyota Fortuner 2021 auction created by Dealer XYZ","Dealer XYZ","15 mins ago"));
-        activityList.getChildren().add(createActivityRow("Dealer verified","Dealer DEF has been verified","Admin","30 mins ago"));
-        activityList.getChildren().add(createActivityRow("Listing reported","Listing #4587 reported by a user","User","1 hour ago"));
-        activityList.getChildren().add(createActivityRow("Auction completed","Honda City 2020 auction completed","System","2 hours ago"));
-
-        VBox card =new VBox(15,heading,activityList);
-        card.setPadding(new Insets(20));
-        card.setStyle("-fx-background-color: #0A0D18;-fx-background-radius: 15;-fx-border-color: #292338;-fx-border-radius: 15;");
-
-        return card;
-    }
-
-    private HBox createActivityRow(String activity,String details,String by,String time) {
-
-        Label activityLabel =new Label(activity);
-        activityLabel.setStyle("-fx-text-fill: white;-fx-font-size: 13px;");
-        
-        Label detailsLabel =new Label(details);
-        detailsLabel.setStyle("-fx-text-fill: #AAA6B8;-fx-font-size: 12px;");
-
-        VBox text =new VBox(4,activityLabel,detailsLabel);
-
-        Label byLabel =new Label(by);
-        byLabel.setStyle("-fx-text-fill: #C47CFF;-fx-background-color: #26103E;-fx-padding: 5 10;-fx-background-radius: 6;");
-
-        Label timeLabel =new Label(time);
-
-        timeLabel.setStyle(" -fx-text-fill: #AAA6B8;-fx-font-size: 12px;");
-
-        HBox row =new HBox(20,text,  byLabel, timeLabel);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setPadding(new Insets(13, 5, 13, 5));
-
-        HBox.setHgrow( text, Priority.ALWAYS);
-
-        return row;
-    }
-    private HBox createTopBar() {
-         VBox pageHeading = createPageHeading();
-        TextField search = new TextField();
-
-        search.setPromptText(
-                "Search anything..."
+        VBox card = new VBox(8);
+        card.setPadding(new Insets(15));
+        card.setStyle(
+            "-fx-background-color:" + CARD + ";" +
+            "-fx-border-color:" + BORDER + ";" +
+            "-fx-border-radius:10;" +
+            "-fx-background-radius:10;"
         );
 
-        search.setPrefWidth(340);
-        search.setPrefHeight(44);
+        for (ListingModel listing : listings) {
+            if (card.getChildren().size() >= 6) break;
+            card.getChildren().add(
+                activityRow(
+                    "Listing",
+                    safe(listing.getAssetName()),
+                    safe(listing.getStatus())
+                )
+            );
+        }
 
-        search.setStyle("""
-                -fx-background-color: #080B14;
-                -fx-text-fill: white;
-                -fx-prompt-text-fill: #777384;
-                -fx-border-color: #30283D;
-                -fx-border-radius: 9;
-                -fx-background-radius: 9;
-                -fx-padding: 0 15;
-                -fx-font-size: 13px;
-                """);
+        if (card.getChildren().size() == 0) {
+            card.getChildren().add(
+                new Label("No recent listing activity.")
+            );
+        }
+
+        recentActivity.getChildren().add(card);
+        return recentActivity;
+    }
+
+    private HBox activityRow(String type, String name, String status) {
+        Label typeLabel = new Label(type);
+        typeLabel.setStyle("-fx-text-fill:" + PURPLE + ";-fx-font-size:10px;");
+
+        Label nameLabel = new Label(name);
+        nameLabel.setStyle("-fx-text-fill:" + WHITE + ";-fx-font-size:11px;");
 
         Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
+        Label statusLabel = new Label(status);
+        statusLabel.setStyle("-fx-text-fill:" + GREY + ";-fx-font-size:10px;");
 
-        Label notification =
-                new Label("♧");
+        HBox row = new HBox(12, typeLabel, nameLabel, spacer, statusLabel);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setPadding(new Insets(8));
+        return row;
+    }
 
-        notification.setStyle("""
-                -fx-text-fill: white;
-                -fx-font-size: 25px;
-                """);
+    public void refreshDashboard() {
+        loadDashboardData();
+        updateDashboard();
+    }
 
-        Label count =
-                new Label("4");
+    private void loadDashboardData() {
+        users = safeList(userController.getAllUsers());
+        dealers = safeList(dealerController.getAllDealers());
+        listings = safeList(listingsController.getAllListings());
+        auctions = safeList(auctionController.getAllAuctions());
+    }
 
-        count.setStyle("""
-                -fx-background-color: #8B2CFF;
-                -fx-text-fill: white;
-                -fx-font-size: 10px;
-                -fx-font-weight: bold;
-                -fx-background-radius: 20;
-                -fx-padding: 3 6;
-                """);
+    private void updateDashboard() {
+        if (statistics != null) {
+            statistics.getChildren().clear();
 
-        StackPane notificationBox =
-                new StackPane(
-                        notification,
-                        count
-                );
+            addStat(0, 0, String.valueOf(users.size()), "Total Users", "Registered accounts");
+            addStat(1, 0, String.valueOf(dealers.size()), "Total Dealers", "Registered dealers");
+            addStat(2, 0, String.valueOf(listings.size()), "Total Listings", "All listings");
+            addStat(0, 1, String.valueOf(countActiveAuctions()), "Active Auctions", "Currently active");
+            addStat(1, 1, String.valueOf(countCompletedAuctions()), "Completed Auctions", "Successfully completed");
+            addStat(2, 1, String.valueOf(countPendingVerifications()), "Pending Verification", "Needs admin review");
+        }
 
-        StackPane.setAlignment(
-                count,
-                Pos.TOP_RIGHT
-        );
+        if (recentActivity != null) {
+            recentActivity.getChildren().setAll(createRecentActivity().getChildren());
+        }
+    }
 
-        Label avatar =
-                new Label("A");
+    private void addStat(int col, int row, String value, String title, String desc) {
+        VBox card = createStatCard(value, title, desc);
+        statistics.add(card, col, row);
+        GridPane.setHgrow(card, Priority.ALWAYS);
+    }
 
-        avatar.setAlignment(
-                Pos.CENTER
-        );
+    private int countActiveListings() {
+        int count = 0;
+        for (ListingModel l : listings)
+            if ("Active".equalsIgnoreCase(safe(l.getStatus()))) count++;
+        return count;
+    }
 
-        avatar.setPrefSize(
-                44,
-                44
-        );
+    private int countActiveAuctions() {
+        int count = 0;
+        for (AuctionModel a : auctions)
+            if ("Active".equalsIgnoreCase(safe(a.getStatus()))) count++;
+        return count;
+    }
 
-        avatar.setStyle("""
-                -fx-background-color: #39245A;
-                -fx-text-fill: white;
-                -fx-background-radius: 50;
-                -fx-font-size: 18px;
-                """);
+    private int countCompletedAuctions() {
+        int count = 0;
+        for (AuctionModel a : auctions)
+            if ("Completed".equalsIgnoreCase(safe(a.getStatus()))) count++;
+        return count;
+    }
 
-        Label admin =
-                new Label("Admin");
+    private int countPendingVerifications() {
+        int count = 0;
 
-        admin.setStyle("""
-                -fx-text-fill: white;
-                -fx-font-size: 14px;
-                -fx-font-weight: bold;
-                """);
+        for (DealerModel d : dealers)
+            if ("Pending".equalsIgnoreCase(safe(d.getVerificationStatus()))) count++;
 
-        Label role =
-                new Label("Super Administrator");
+        for (ListingModel l : listings)
+            if ("Pending".equalsIgnoreCase(safe(l.getVerificationStatus()))) count++;
 
-        role.setStyle("""
-                -fx-text-fill: #AAA6B8;
-                -fx-font-size: 11px;
-                """);
+        return count;
+    }
 
-        VBox adminInfo =
-                new VBox(
-                        2,
-                        admin,
-                        role
-                );
+    private int totalViews() {
+        int total = 0;
+        for (ListingModel l : listings) total += l.getViewCount();
+        return total;
+    }
 
-        HBox adminBox =
-                new HBox(
-                        10,
-                        avatar,
-                        adminInfo
-                );
+    private int countAuctionsForDate(LocalDate date) {
+        int count = 0;
+        for (AuctionModel a : auctions) {
+            LocalDate created = parseDate(a.getCreatedAt());
+            if (date.equals(created)) count++;
+        }
+        return count;
+    }
 
-        adminBox.setAlignment(
-                Pos.CENTER_LEFT
-        );
+    private LocalDate parseDate(String value) {
+        if (value == null || value.isBlank()) return null;
 
-        Label arrow =
-                new Label("⌄");
+        try {
+            return LocalDate.parse(value);
+        } catch (Exception ignored) {}
 
-        arrow.setStyle("""
-                -fx-text-fill: #AAA6B8;
-                -fx-font-size: 18px;
-                """);
+        try {
+            return java.time.LocalDateTime.parse(value).toLocalDate();
+        } catch (Exception ignored) {}
 
-        HBox right =
-                new HBox(
-                        22,
-                        search,
-                        notificationBox,
-                        adminBox,
-                        arrow
-                );
+        return null;
+    }
 
-        right.setAlignment(
-                Pos.CENTER_RIGHT
-        );
+    private <T> List<T> safeList(List<T> list) {
+        return list == null ? new ArrayList<>() : list;
+    }
 
-        HBox top =
-                new HBox(
-                        pageHeading,
-                        spacer,
-                        right
-                );
-
-        top.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        return top;
+    private String safe(String value) {
+        return value == null ? "" : value;
     }
 }

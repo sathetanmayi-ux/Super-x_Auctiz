@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>AUCTIZ Payment</title>
+
+    <style>
+        body {
+            background: #18051F;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #AAA6B8;
+        }
+    </style>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>AUCTIZ Wallet</h2>
+    <p id="status">Loading secure payment...</p>
+</div>
+
+<script>
+
+window.startCheckout = function(
+    keyId,
+    orderId,
+    amount,
+    buyerName
+) {
+
+    if (typeof window.Razorpay !== "function") {
+
+        document.getElementById("status").innerText =
+            "Loading Razorpay...";
+
+        setTimeout(function() {
+
+            window.startCheckout(
+                keyId,
+                orderId,
+                amount,
+                buyerName
+            );
+
+        }, 500);
+
+        return;
+    }
+
+    document.getElementById("status").innerText =
+        "Opening secure Razorpay Checkout...";
+
+    var options = {
+
+        key: keyId,
+
+        amount: amount,
+
+        currency: "INR",
+
+        name: "AUCTIZ",
+
+        description: "Wallet Recharge",
+
+        order_id: orderId,
+
+        prefill: {
+            name: buyerName
+        },
+
+        theme: {
+            color: "#7020D5"
+        },
+
+        handler: function(response) {
+
+            if (window.javaBridge) {
+
+                window.javaBridge.paymentSuccess(
+                    response.razorpay_payment_id,
+                    response.razorpay_order_id,
+                    response.razorpay_signature
+                );
+            }
+        },
+
+        modal: {
+
+            ondismiss: function() {
+
+                if (window.javaBridge) {
+
+                    window.javaBridge.paymentCancelled();
+                }
+            }
+        }
+    };
+
+    try {
+
+        var razorpay =
+            new window.Razorpay(options);
+
+        razorpay.on(
+            "payment.failed",
+            function(response) {
+
+                var message =
+                    "Payment failed.";
+
+                if (
+                    response &&
+                    response.error &&
+                    response.error.description
+                ) {
+
+                    message =
+                        response.error.description;
+                }
+
+                if (window.javaBridge) {
+
+                    window.javaBridge.paymentFailed(
+                        message
+                    );
+                }
+            }
+        );
+
+        razorpay.open();
+
+    } catch (error) {
+
+        if (window.javaBridge) {
+
+            window.javaBridge.paymentFailed(
+                String(error)
+            );
+        }
+    }
+};
+
+</script>
+
+</body>
+</html>

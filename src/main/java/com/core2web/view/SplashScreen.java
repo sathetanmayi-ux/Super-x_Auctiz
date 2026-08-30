@@ -94,7 +94,8 @@ public class SplashScreen extends Application {
 
         StackPane root = new StackPane(background, content);
 
-        Scene scene = new Scene(root, 1200, 700);
+        Scene scene = new Scene(root,  1366,
+                                768);
 
         background.fitWidthProperty().bind(scene.widthProperty());
 
@@ -116,7 +117,7 @@ public class SplashScreen extends Application {
         Timeline splashTimer = new Timeline(new KeyFrame(Duration.seconds(4), e -> {
 
             animation.stop();
-
+           
             WelcomePage welcomePage = new WelcomePage();
             splashStage.setScene(welcomePage.getWelcomeScreen());
         }));
