@@ -1,4 +1,4 @@
-package com.core2web.view.buyer;
+package com.core2web.view.Buyer;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

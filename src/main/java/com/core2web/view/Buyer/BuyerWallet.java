@@ -1,4 +1,4 @@
-package com.core2web.view.buyer;
+package com.core2web.view.Buyer;
 
 import java.net.URL;
 import java.text.DecimalFormat;
