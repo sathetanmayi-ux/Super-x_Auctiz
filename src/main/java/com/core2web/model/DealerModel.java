@@ -192,4 +192,15 @@ public class DealerModel {
     public void setUpdatedAt(String updatedAt) {
         this.updatedAt = updatedAt;
     }
+     // 1. Add the field
+private String profileImagePath;
+
+// 2. Add getter and setter
+public String getProfileImagePath() {
+    return profileImagePath;
+}
+
+public void setProfileImagePath(String profileImagePath) {
+    this.profileImagePath = profileImagePath;
+}
 }

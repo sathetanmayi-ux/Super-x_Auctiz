@@ -1,4 +1,4 @@
-package com.core2web.view.admin;
+package com.core2web.view.Admin;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

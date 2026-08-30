@@ -85,4 +85,43 @@ public class BidModel {
 
         this.bidTime = bidTime;
     }
+    
+     // --- Add these fields ---
+    private String listingId;
+    private double currentBid;
+    private double startingBid;
+    private double finalPrice;
+
+    // --- Add these getters & setters ---
+    public String getListingId() {
+        return listingId;
+    }
+
+    public void setListingId(String listingId) {
+        this.listingId = listingId;
+    }
+
+    public double getCurrentBid() {
+        return currentBid;
+    }
+
+    public void setCurrentBid(double currentBid) {
+        this.currentBid = currentBid;
+    }
+
+    public double getStartingBid() {
+        return startingBid;
+    }
+
+    public void setStartingBid(double startingBid) {
+        this.startingBid = startingBid;
+    }
+
+    public double getFinalPrice() {
+        return finalPrice;
+    }
+
+    public void setFinalPrice(double finalPrice) {
+        this.finalPrice = finalPrice;
+    }
 }
