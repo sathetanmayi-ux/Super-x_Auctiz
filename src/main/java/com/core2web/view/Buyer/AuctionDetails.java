@@ -1,4 +1,4 @@
-package com.core2web.view.buyer;
+package com.core2web.view.Buyer;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -73,7 +73,10 @@ public class AuctionDetails {
         this.user = user;
     }
 
-   
+    // =========================================================
+    // SCENE
+    // =========================================================
+
     public Scene getScene() {
 
         auction =
@@ -100,11 +103,16 @@ public class AuctionDetails {
             return null;
         }
 
-      
+        /*
+         * Synchronize Scheduled -> Live -> Completed.
+         */
         auctionController.synchronizeStatus(
                 auctionId
         );
 
+        /*
+         * Fetch latest version after synchronization.
+         */
         AuctionModel updated =
                 auctionController.getAuction(
                         auctionId
@@ -115,7 +123,9 @@ public class AuctionDetails {
             auction = updated;
         }
 
-      
+        /*
+         * Check approval again after fetching latest data.
+         */
         if (!"Approved".equalsIgnoreCase(
                 auction.getVerificationStatus())) {
 
@@ -172,7 +182,10 @@ public class AuctionDetails {
         );
     }
 
-   
+    // =========================================================
+    // TOP BAR
+    // =========================================================
+
     private HBox createTopBar() {
 
         HBox top =
@@ -258,7 +271,10 @@ public class AuctionDetails {
         return top;
     }
 
-  
+    // =========================================================
+    // MAIN CONTENT
+    // =========================================================
+
     private VBox createContent() {
 
         VBox content =
@@ -352,7 +368,10 @@ public class AuctionDetails {
         return content;
     }
 
-   
+    // =========================================================
+    // LEFT SECTION
+    // =========================================================
+
     private VBox createLeftSection() {
 
         VBox box =
@@ -513,7 +532,10 @@ public class AuctionDetails {
                 " image(s)";
     }
 
-   
+    // =========================================================
+    // RIGHT SECTION
+    // =========================================================
+
     private VBox createRightSection() {
 
         VBox box =
@@ -694,7 +716,10 @@ public class AuctionDetails {
         return box;
     }
 
-   
+    // =========================================================
+    // STATUS
+    // =========================================================
+
     private Label createStatusLabel() {
 
         statusLabel =
@@ -770,7 +795,10 @@ public class AuctionDetails {
         }
     }
 
-   
+    // =========================================================
+    // DESCRIPTION
+    // =========================================================
+
     private VBox createDescriptionSection() {
 
         VBox box =
@@ -831,7 +859,10 @@ public class AuctionDetails {
         return box;
     }
 
-   
+    // =========================================================
+    // BID HISTORY
+    // =========================================================
+
     private VBox createBidHistorySection() {
 
         VBox box =
@@ -917,7 +948,9 @@ public class AuctionDetails {
             return;
         }
 
-      
+        /*
+         * Latest bids first.
+         */
         bids.sort(
                 Comparator.comparing(
                         BidModel::getBidTime,
@@ -1058,10 +1091,16 @@ public class AuctionDetails {
                 );
     }
 
-  
+    // =========================================================
+    // PLACE BID
+    // =========================================================
+
     private void showBidDialog() {
 
-       
+        /*
+         * Fetch latest auction before opening
+         * the bidding dialog.
+         */
         AuctionModel latest =
                 auctionController.getAuction(
                         auctionId
@@ -1265,7 +1304,9 @@ public class AuctionDetails {
                 return;
             }
 
-           
+            /*
+             * ACTUAL BACKEND CALL.
+             */
             boolean success =
                     bidController.placeBid(
                             auctionId,
@@ -1275,7 +1316,9 @@ public class AuctionDetails {
 
             if (success) {
 
-                
+                /*
+                 * Fetch latest auction from Firestore.
+                 */
                 AuctionModel updated =
                         auctionController.getAuction(
                                 auctionId
@@ -1296,7 +1339,11 @@ public class AuctionDetails {
 
             } else {
 
-              
+                /*
+                 * Another buyer may have placed
+                 * a higher bid or the auction may
+                 * have ended.
+                 */
                 AuctionModel latest =
                         auctionController.getAuction(
                                 auctionId
@@ -1325,7 +1372,10 @@ public class AuctionDetails {
         }
     }
 
-  
+    // =========================================================
+    // REFRESH
+    // =========================================================
+
     private void refreshPageData() {
 
         AuctionModel latest =
@@ -1365,6 +1415,10 @@ public class AuctionDetails {
         loadBidHistory();
     }
 
+    // =========================================================
+    // BACK
+    // =========================================================
+
     private void goBack() {
 
         if (user == null) {
@@ -1394,7 +1448,10 @@ public class AuctionDetails {
         }
     }
 
- 
+    // =========================================================
+    // DATE FORMAT
+    // =========================================================
+
     private String formatDateTime(
             String value) {
 
@@ -1426,7 +1483,10 @@ public class AuctionDetails {
         }
     }
 
-  
+    // =========================================================
+    // HELPERS
+    // =========================================================
+
     private Label detailLabel(
             String title,
             String value) {

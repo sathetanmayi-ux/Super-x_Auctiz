@@ -1,5 +1,6 @@
-package com.core2web.view.buyer;
+package com.core2web.view.Buyer;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -14,13 +15,20 @@ import com.core2web.model.ListingModel;
 import com.core2web.model.UserModel;
 import com.core2web.view.SplashScreen;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -30,1804 +38,790 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 
 public class BuyerHomePage {
 
-   
-    private static final String BG = "#18051F";
-    private static final String DARK = "#0A0D18";
-    private static final String CARD = "#111524";
-    private static final String BORDER = "#292338";
+    // Theme Colors
+    private static final String BG_APP = "#18051F";
+    private static final String TOPBAR_BG = "linear-gradient(to bottom, #250B30 0%, #18051F 100%)";
+    private static final String CARD_BG = "#22092D";
+    private static final String CARD_BORDER = "#3B184C";
+    private static final String CARD_BORDER_ACTIVE = "#A855F7";
+    private static final String PURPLE_PRIMARY = "#7C3AED";
+    private static final String PURPLE_GRADIENT = "linear-gradient(to bottom right, #9333EA 0%, #6B21A8 100%)";
+    private static final String TEXT_WHITE = "#FFFFFF";
+    private static final String TEXT_MUTED = "#BBA4C7";
 
-    private static final String PURPLE = "#7020D5";
-    private static final String PURPLE_LIGHT = "#C084FC";
+    // Logo Resource Path
+    private static final String LOGO_PATH = "/assets/images/logoImage.png";
 
-    private static final String WHITE = "#FFFFFF";
-    private static final String MUTED = "#AAA6B8";
+    // Logo Dimensions
+    private static final double TOPBAR_LOGO_SIZE = 46.0;
+    private static final double BANNER_LOGO_SIZE = 170.0;
 
-    private static final String GREEN = "#5EE08C";
-    private static final String RED = "#FF6478";
-
-
-   
     private final UserModel user;
-
     private final BuyerModel buyerModel;
+    private final BuyerController buyerController = new BuyerController();
+    private final AuctionController auctionController = new AuctionController();
+    private final ListingsController listingsController = new ListingsController();
 
+    private final TextField searchField = new TextField();
+    private final ComboBox<String> categoryFilterBox = new ComboBox<String>();
+    private final FlowPane auctionContainer = new FlowPane();
 
-   
-    private final BuyerController buyerController =
-            new BuyerController();
+    private List<AuctionModel> allAuctions = new ArrayList<AuctionModel>();
+    private List<ListingModel> allListings = new ArrayList<ListingModel>();
+    private String selectedCategory = "All";
+    private HBox categoryTabsContainer;
 
-    private final AuctionController auctionController =
-            new AuctionController();
-
-    private final ListingsController listingsController =
-            new ListingsController();
-
-
-   
-    private final TextField searchField =
-            new TextField();
-
-    private final FlowPane auctionContainer =
-            new FlowPane();
-
-    private final FlowPane listingContainer =
-            new FlowPane();
-
-
-    
-    private List<AuctionModel> allAuctions =
-            new ArrayList<>();
-
-    private List<ListingModel> allListings =
-            new ArrayList<>();
-
+    private final List<Timeline> runningTimelines = new ArrayList<Timeline>();
 
     public BuyerHomePage(UserModel user) {
-
         this.user = user;
-
-        buyerModel =
-                buyerController.getBuyerByEmail(
-                        user.getEmail()
-                );
+        this.buyerModel = (user != null && user.getEmail() != null) 
+                ? buyerController.getBuyerByEmail(user.getEmail()) 
+                : null;
     }
 
-
-   
     public Scene getScene() {
+        BorderPane root = new BorderPane();
+        root.setStyle("-fx-background-color: " + BG_APP + ";");
 
-        BorderPane root =
-                new BorderPane();
+        root.setTop(createTopBar());
 
-        root.setStyle(
-                "-fx-background-color:" +
-                BG +
-                ";"
-        );
-
-
-        
-
-        root.setTop(
-                createTopBar()
-        );
-
-
-       
-
-        VBox content =
-                createContent();
-
-
-        
-
-        ScrollPane scroll =
-                new ScrollPane(
-                        content
-                );
-
+        VBox content = createContent();
+        ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
-
-        scroll.setHbarPolicy(
-                ScrollPane.ScrollBarPolicy.NEVER
-        );
-
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.setStyle(
-                "-fx-background-color:" +
-                BG +
-                ";" +
-                "-fx-background:" +
-                BG +
-                ";" +
-                "-fx-border-color:transparent;"
+                "-fx-background-color: transparent;" +
+                "-fx-background: " + BG_APP + ";" +
+                "-fx-border-color: transparent;"
         );
-
-        scroll.setPadding(
-                new Insets(
-                        20,
-                        0,
-                        0,
-                        0
-                )
-        );
-
 
         root.setCenter(scroll);
-
-
-       
-
         loadData();
 
-
-        return new Scene(
-                root,
-                1366,
-                768
-        );
+        return new Scene(root, 1366, 768);
     }
 
-
-   
-
     private HBox createTopBar() {
-
-        HBox top =
-                new HBox();
-
-        top.setPrefHeight(70);
-
-        top.setPadding(
-                new Insets(
-                        0,
-                        25,
-                        0,
-                        25
-                )
-        );
-
-        top.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
+        HBox top = new HBox(18);
+        top.setPrefHeight(80);
+        top.setPadding(new Insets(0, 48, 0, 48));
+        top.setAlignment(Pos.CENTER_LEFT);
         top.setStyle(
-                "-fx-background-color:" +
-                "linear-gradient(" +
-                "to bottom," +
-                "#2D1E36 0%," +
-                "#18051F 55%," +
-                "#02060E 100%);" +
-
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-
-                "-fx-border-width:0 0 1 0;"
+                "-fx-background-color: " + TOPBAR_BG + ";" +
+                "-fx-border-color: " + CARD_BORDER + ";" +
+                "-fx-border-width: 0 0 1 0;"
         );
 
+        HBox brand = createBrandLogo();
 
-       
+        Region leftSpacer = new Region();
+        HBox.setHgrow(leftSpacer, Priority.ALWAYS);
 
-        Label logo =
-                new Label(
-                        "◢ AUCTIZ"
-                );
-
-        logo.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:22px;" +
-                "-fx-font-weight:bold;"
+        Label welcomeText = new Label("Welcome to Acutiz");
+        welcomeText.setStyle(
+                "-fx-text-fill: #FFFFFF;" +
+                "-fx-font-size: 23px;" +
+                "-fx-font-weight: 900;" +
+                "-fx-letter-spacing: 1.2px;"
         );
 
-        HBox.setMargin(
-                logo,
-                new Insets(
-                        0,
-                        30,
-                        0,
-                        0
-                )
-        );
+        Region rightSpacer = new Region();
+        HBox.setHgrow(rightSpacer, Priority.ALWAYS);
 
+        // Squircle Wishlist Button
+        Button wishlist = createWishlistButton();
+        wishlist.setOnAction(e -> openWatchlist());
 
-        
+        // Squircle Profile Button
+        Button profileButton = createProfileSquircleButton();
 
-        Label home =
-                new Label(
-                        "Home"
-                );
-
-        home.setStyle(
-                "-fx-text-fill:" +
-                PURPLE_LIGHT +
-                ";" +
-                "-fx-font-size:14px;" +
-                "-fx-font-weight:bold;"
-        );
-
-
-       
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-
-      
-
-        Button wishlist =
-                topButton(
-                        "♡"
-                );
-
-        wishlist.setOnAction(
-                e -> openWishlist()
-        );
-
-
-       
-
-        Button profile =
-                topButton(
-                        "👤"
-                );
-
-        profile.setOnAction(
-                e -> openProfile()
-        );
-
-
-        top.getChildren().addAll(
-                logo,
-                home,
-                spacer,
-                wishlist,
-                profile
-        );
-
-
+        top.getChildren().addAll(brand, leftSpacer, welcomeText, rightSpacer, wishlist, profileButton);
         return top;
     }
 
-
-   
-
-    private Button topButton(
-            String text) {
-
-        Button button =
-                new Button(
-                        text
-                );
-
-        button.setPrefSize(
-                44,
-                42
+    private Button createWishlistButton() {
+        Button btn = new Button("♡");
+        btn.setPrefSize(48, 48);
+        btn.setMinSize(48, 48);
+        btn.setMaxSize(48, 48);
+        btn.setCursor(Cursor.HAND);
+        btn.setStyle(
+                "-fx-background-color: #21092B;" +
+                "-fx-border-color: #532070;" +
+                "-fx-border-width: 1.5;" +
+                "-fx-border-radius: 16;" +
+                "-fx-background-radius: 16;" +
+                "-fx-text-fill: #E9D5FF;" +
+                "-fx-font-size: 19px;" +
+                "-fx-alignment: center;"
         );
-
-        button.setStyle(
-                "-fx-background-color:#131728;" +
-                "-fx-border-color:#343A58;" +
-                "-fx-border-radius:9;" +
-                "-fx-background-radius:9;" +
-                "-fx-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:18px;" +
-                "-fx-cursor:hand;"
-        );
-
-        HBox.setMargin(
-                button,
-                new Insets(
-                        0,
-                        6,
-                        0,
-                        6
-                )
-        );
-
-
-        return button;
+        return btn;
     }
 
-
-   
-
-    private void openWishlist() {
-
-        BuyerWatchlist buyerWatchlist =
-                new BuyerWatchlist(
-                        buyerModel.getBuyerId()
-                );
-
-
-        BorderPane borderPane =
-                new BorderPane();
-
-
-        Runnable callback =
-                () -> SplashScreen
-                        .splashStage
-                        .setScene(
-                                getScene()
-                        );
-
-
-        buyerWatchlist.callback =
-                callback;
-
-
-        borderPane.setCenter(
-                buyerWatchlist.getContent()
+    private Button createProfileSquircleButton() {
+        Button btn = new Button();
+        btn.setPrefSize(48, 48);
+        btn.setMinSize(48, 48);
+        btn.setMaxSize(48, 48);
+        btn.setCursor(Cursor.HAND);
+        btn.setStyle(
+                "-fx-background-color: #21092B;" +
+                "-fx-border-color: #532070;" +
+                "-fx-border-width: 1.5;" +
+                "-fx-border-radius: 16;" +
+                "-fx-background-radius: 16;" +
+                "-fx-alignment: center;"
         );
 
+        VBox humanFigure = new VBox(2.5);
+        humanFigure.setAlignment(Pos.CENTER);
 
-        Scene scene =
-                new Scene(
-                        borderPane
-                );
+        // Circular Head
+        Circle head = new Circle(4.0);
+        head.setFill(Color.web("#E9D5FF"));
 
+        // Rounded Torso / Shoulders
+        Rectangle torso = new Rectangle(14, 7);
+        torso.setArcWidth(7);
+        torso.setArcHeight(7);
+        torso.setFill(Color.web("#E9D5FF"));
 
-        SplashScreen
-                .splashStage
-                .setScene(scene);
+        humanFigure.getChildren().addAll(head, torso);
+        btn.setGraphic(humanFigure);
+
+        btn.setOnAction(e -> {
+            if (buyerModel != null) {
+                BuyerDashboard dashboard = new BuyerDashboard(buyerModel.getBuyerId());
+                SplashScreen.splashStage.setScene(dashboard.getScene());
+            }
+        });
+
+        return btn;
     }
 
+    private HBox createBrandLogo() {
+        HBox brand = new HBox();
+        brand.setAlignment(Pos.CENTER_LEFT);
+        brand.setCursor(Cursor.HAND);
 
+        ImageView logoView = getLogoImageView(TOPBAR_LOGO_SIZE, TOPBAR_LOGO_SIZE);
+        if (logoView != null) {
+            brand.getChildren().add(logoView);
+        } else {
+            Label placeholder = new Label("▲");
+            placeholder.setStyle("-fx-font-size: 30px; -fx-text-fill: #C084FC;");
+            brand.getChildren().add(placeholder);
+        }
 
-
-    private void openProfile() {
-
-        BuyerDashboard dashboard =
-                new BuyerDashboard(
-                        buyerModel.getBuyerId()
-                );
-
-
-        SplashScreen
-                .splashStage
-                .setScene(
-                        dashboard.getScene()
-                );
+        return brand;
     }
 
+    private ImageView getLogoImageView(double width, double height) {
+        try {
+            Image logoImg = new Image(
+                    getClass().getResourceAsStream(LOGO_PATH),
+                    width,
+                    height,
+                    true,
+                    true
+            );
+            ImageView logoView = new ImageView(logoImg);
+            logoView.setFitWidth(width);
+            logoView.setFitHeight(height);
+            logoView.setPreserveRatio(true);
+            logoView.setSmooth(true);
+            return logoView;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
 
- 
     private VBox createContent() {
+        VBox content = new VBox(34);
+        content.setPadding(new Insets(32, 48, 56, 48));
 
-        VBox content =
-                new VBox(
-                        25
-                );
+        StackPane heroBanner = createHeroBanner();
+        HBox searchBar = createSearchBar();
+        categoryTabsContainer = createCategoryTabs();
 
-        content.setPadding(
-                new Insets(
-                        30,
-                        45,
-                        40,
-                        45
-                )
-        );
+        HBox auctionsHeader = createSectionHeader("Featured Live Auctions", "View All Auctions →", () -> {
+            selectedCategory = "All";
+            searchField.clear();
+            categoryFilterBox.setValue("All Categories");
+            syncCategoryTabs("All");
+            performSearch();
+        });
 
-        content.setStyle(
-                "-fx-background-color:" +
-                BG +
-                ";"
-        );
+        auctionContainer.setHgap(22);
+        auctionContainer.setVgap(22);
+        auctionContainer.setPrefWrapLength(1280);
 
-
-      
-
-        VBox welcome =
-                new VBox(
-                        7
-                );
-
-
-        Label title =
-                new Label(
-                        "Welcome to AUCTIZ"
-                );
-
-        title.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:30px;" +
-                "-fx-font-weight:bold;"
-        );
-
-
-        Label subtitle =
-                new Label(
-                        "Find assets, explore listings and participate in live auctions."
-                );
-
-        subtitle.setStyle(
-                "-fx-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:14px;"
-        );
-
-
-        welcome.getChildren().addAll(
-                title,
-                subtitle
-        );
-
-
-       
-
-        HBox searchBox =
-                createSearchBox();
-
-
-      
-
-        Label auctionTitle =
-                sectionTitle(
-                        "AUCTIONS"
-                );
-
-
-        auctionContainer.setHgap(
-                18
-        );
-
-        auctionContainer.setVgap(
-                18
-        );
-
-        auctionContainer.setPrefWrapLength(
-                1200
-        );
-
-
-      
-
-        Label listingTitle =
-                sectionTitle(
-                        "LATEST LISTINGS"
-                );
-
-
-        listingContainer.setHgap(
-                18
-        );
-
-        listingContainer.setVgap(
-                18
-        );
-
-        listingContainer.setPrefWrapLength(
-                1200
-        );
-
+        HBox bottomFeatures = createBottomFeatures();
 
         content.getChildren().addAll(
-                welcome,
-                searchBox,
-                auctionTitle,
+                heroBanner,
+                searchBar,
+                categoryTabsContainer,
+                auctionsHeader,
                 auctionContainer,
-                listingTitle,
-                listingContainer
+                bottomFeatures
         );
-
 
         return content;
     }
 
-
-  
-    private HBox createSearchBox() {
-
-        HBox box =
-                new HBox(
-                        10
-                );
-
-        box.setAlignment(
-                Pos.CENTER_LEFT
+    private StackPane createHeroBanner() {
+        StackPane hero = new StackPane();
+        hero.setPrefHeight(260);
+        hero.setStyle(
+                "-fx-background-color: linear-gradient(to right, #1A0724 0%, #2A093D 50%, #3D0C59 100%);" +
+                "-fx-border-color: #4C1D6B;" +
+                "-fx-border-radius: 20;" +
+                "-fx-background-radius: 20;"
         );
 
+        BorderPane inner = new BorderPane();
+        inner.setPadding(new Insets(36, 54, 36, 54));
 
-        searchField.setPromptText(
-                "Search auctions and listings..."
+        VBox left = new VBox(10);
+        left.setAlignment(Pos.CENTER_LEFT);
+
+        HBox headline = new HBox(8);
+        headline.setAlignment(Pos.CENTER_LEFT);
+        Label headlinePrefix = new Label("Where the Clock Adds the");
+        headlinePrefix.setStyle("-fx-text-fill: white; -fx-font-size: 32px; -fx-font-weight: 900;");
+        Label headlineAccent = new Label("Thrill.");
+        headlineAccent.setStyle("-fx-text-fill: #C084FC; -fx-font-size: 32px; -fx-font-weight: 900;");
+        headline.getChildren().addAll(headlinePrefix, headlineAccent);
+
+        Label sub = new Label("Bid in real-time, purchase high-end assets and participate in verified public auctions.");
+        sub.setStyle("-fx-text-fill: " + TEXT_MUTED + "; -fx-font-size: 14px;");
+
+        HBox ctaBox = new HBox(14);
+        ctaBox.setPadding(new Insets(10, 0, 0, 0));
+
+        Button browseBtn = new Button("Browse Auctions →");
+        browseBtn.setCursor(Cursor.HAND);
+        browseBtn.setStyle(
+                "-fx-background-color: " + PURPLE_GRADIENT + ";" +
+                "-fx-text-fill: white;" +
+                "-fx-font-weight: 800;" +
+                "-fx-font-size: 13px;" +
+                "-fx-background-radius: 10;" +
+                "-fx-padding: 11 24 11 24;"
+        );
+        browseBtn.setOnAction(e -> {
+            selectedCategory = "All";
+            syncCategoryTabs("All");
+            categoryFilterBox.setValue("All Categories");
+            performSearch();
+        });
+
+        Button howBtn = new Button("How It Works ▷");
+        howBtn.setCursor(Cursor.HAND);
+        howBtn.setStyle(
+                "-fx-background-color: rgba(255,255,255,0.06);" +
+                "-fx-border-color: #552575;" +
+                "-fx-text-fill: white;" +
+                "-fx-font-weight: 700;" +
+                "-fx-font-size: 13px;" +
+                "-fx-border-radius: 10;" +
+                "-fx-background-radius: 10;" +
+                "-fx-padding: 11 22 11 22;"
         );
 
-        searchField.setPrefHeight(
-                48
+        ctaBox.getChildren().addAll(browseBtn, howBtn);
+        left.getChildren().addAll(headline, sub, ctaBox);
+
+        StackPane rightStage = new StackPane();
+        rightStage.setAlignment(Pos.CENTER);
+
+        ImageView bannerLogo = getLogoImageView(BANNER_LOGO_SIZE, BANNER_LOGO_SIZE);
+        if (bannerLogo != null) {
+            rightStage.getChildren().add(bannerLogo);
+        } else {
+            Label placeholderLogo = new Label("▲");
+            placeholderLogo.setStyle("-fx-font-size: 72px; -fx-text-fill: #C084FC;");
+            rightStage.getChildren().add(placeholderLogo);
+        }
+
+        inner.setLeft(left);
+        inner.setRight(rightStage);
+        hero.getChildren().add(inner);
+
+        return hero;
+    }
+
+    private HBox createSearchBar() {
+        HBox box = new HBox(12);
+        box.setAlignment(Pos.CENTER_LEFT);
+        box.setPadding(new Insets(6));
+        box.setStyle(
+                "-fx-background-color: #21092B;" +
+                "-fx-border-color: " + CARD_BORDER + ";" +
+                "-fx-border-radius: 14;" +
+                "-fx-background-radius: 14;"
         );
 
+        Label searchIcon = new Label("  🔍");
+        searchIcon.setStyle("-fx-font-size: 14px; -fx-text-fill: #8E6C9E;");
+
+        searchField.setPromptText("Search auctions by name, city or state...");
+        searchField.setPrefHeight(44);
         searchField.setStyle(
-                "-fx-background-color:#0A0D18;" +
-                "-fx-border-color:#3B3150;" +
-                "-fx-border-radius:10;" +
-                "-fx-background-radius:10;" +
-                "-fx-text-fill:white;" +
-                "-fx-prompt-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:14px;" +
-                "-fx-padding:0 15px;"
+                "-fx-background-color: transparent;" +
+                "-fx-text-fill: white;" +
+                "-fx-prompt-text-fill: #8E6C9E;" +
+                "-fx-font-size: 14px;"
+        );
+        HBox.setHgrow(searchField, Priority.ALWAYS);
+
+        searchField.textProperty().addListener((obs, oldVal, newVal) -> performSearch());
+
+        categoryFilterBox.getItems().addAll("All Categories", "Vehicles", "Electronics", "Real Estate", "Others");
+        categoryFilterBox.setValue("All Categories");
+        categoryFilterBox.setPrefHeight(42);
+        categoryFilterBox.setPrefWidth(170);
+        categoryFilterBox.setCursor(Cursor.HAND);
+
+        categoryFilterBox.setStyle(
+                "-fx-background-color: #2B0E38;" +
+                "-fx-border-color: #4C1D6B;" +
+                "-fx-border-radius: 10;" +
+                "-fx-background-radius: 10;" +
+                "-fx-mark-color: #FFFFFF;"
         );
 
+        categoryFilterBox.setButtonCell(new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                    setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-font-weight: bold;");
+                }
+            }
+        });
 
-        HBox.setHgrow(
-                searchField,
-                Priority.ALWAYS
+        categoryFilterBox.setCellFactory(lv -> new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("-fx-background-color: #21092B;");
+                } else {
+                    setText(item);
+                    setStyle("-fx-background-color: #21092B; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-padding: 8 12;");
+                }
+            }
+        });
+
+        categoryFilterBox.setOnAction(e -> {
+            String val = categoryFilterBox.getValue();
+            if (val != null) {
+                selectedCategory = val.equals("All Categories") ? "All" : val;
+                syncCategoryTabs(selectedCategory);
+                performSearch();
+            }
+        });
+
+        Button searchBtn = new Button("Search");
+        searchBtn.setPrefHeight(42);
+        searchBtn.setPrefWidth(110);
+        searchBtn.setCursor(Cursor.HAND);
+        searchBtn.setStyle(
+                "-fx-background-color: " + PURPLE_PRIMARY + ";" +
+                "-fx-text-fill: white;" +
+                "-fx-font-weight: 800;" +
+                "-fx-font-size: 13px;" +
+                "-fx-background-radius: 10;"
         );
 
+        searchBtn.setOnAction(e -> performSearch());
 
-        Button search =
-                new Button(
-                        "Search"
-                );
+        box.getChildren().addAll(searchIcon, searchField, categoryFilterBox, searchBtn);
+        return box;
+    }
 
-        search.setPrefHeight(
-                48
-        );
-
-        search.setPrefWidth(
-                110
-        );
-
-        search.setStyle(
-                "-fx-background-color:" +
-                PURPLE +
-                ";" +
-                "-fx-text-fill:white;" +
-                "-fx-font-size:13px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:10;" +
-                "-fx-cursor:hand;"
-        );
-
-
-        search.setOnAction(
-                e -> performSearch()
-        );
-
-        searchField.setOnAction(
-                e -> performSearch()
-        );
-
+    private HBox createCategoryTabs() {
+        HBox box = new HBox(18);
+        box.setAlignment(Pos.CENTER);
 
         box.getChildren().addAll(
-                searchField,
-                search
+                createCategoryCard("All", "⊞", true),
+                createCategoryCard("Vehicles", "🚗", false),
+                createCategoryCard("Electronics", "💻", false),
+                createCategoryCard("Real Estate", "🏢", false),
+                createCategoryCard("Others", "⋯", false)
         );
-
 
         return box;
     }
 
+    private VBox createCategoryCard(String name, String icon, boolean active) {
+        VBox card = new VBox(8);
+        card.setAlignment(Pos.CENTER);
+        card.setPrefSize(175, 88);
+        card.setCursor(Cursor.HAND);
+        card.setUserData(name);
 
-   
-    private Label sectionTitle(
-            String text) {
+        updateCategoryCardStyle(card, active);
 
-        Label label =
-                new Label(
-                        text
-                );
+        Label iconLbl = new Label(icon);
+        iconLbl.setStyle("-fx-font-size: 22px;");
 
-        label.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:17px;" +
-                "-fx-font-weight:bold;"
-        );
+        Label nameLbl = new Label(name);
+        nameLbl.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-font-weight: 800;");
 
+        card.getChildren().addAll(iconLbl, nameLbl);
 
-        return label;
+        card.setOnMouseClicked(e -> {
+            selectedCategory = name;
+            syncCategoryTabs(selectedCategory);
+            categoryFilterBox.setValue(name.equals("All") ? "All Categories" : name);
+            performSearch();
+        });
+
+        return card;
     }
 
-
-   
-    private void loadData() {
-
-      
-        allAuctions =
-                new ArrayList<>();
-
-
-        List<AuctionModel> auctions =
-                auctionController
-                        .getAllAuctions();
-
-
-        if (auctions != null) {
-
-            for (AuctionModel auction :
-                    auctions) {
-
-                if (auction == null) {
-                    continue;
-                }
-
-
-               
-
-                if (!"Approved".equalsIgnoreCase(
-                        auction.getVerificationStatus())) {
-
-                    continue;
-                }
-
-
-              
-
-                auctionController
-                        .synchronizeStatus(
-                                auction.getAuctionId()
-                        );
-
-
-                AuctionModel updated =
-                        auctionController.getAuction(
-                                auction.getAuctionId()
-                        );
-
-
-                if (updated == null) {
-                    continue;
-                }
-
-
-              
-
-                if ("Scheduled".equalsIgnoreCase(
-                        updated.getStatus())
-                        ||
-                        "Live".equalsIgnoreCase(
-                                updated.getStatus())) {
-
-                    allAuctions.add(
-                            updated
-                    );
-                }
+    private void syncCategoryTabs(String categoryName) {
+        if (categoryTabsContainer == null) return;
+        for (Node node : categoryTabsContainer.getChildren()) {
+            if (node instanceof VBox) {
+                VBox card = (VBox) node;
+                boolean match = categoryName.equalsIgnoreCase((String) card.getUserData());
+                updateCategoryCardStyle(card, match);
             }
         }
-
-
-      
-        allListings =
-                new ArrayList<>();
-
-
-        List<ListingModel> listings =
-                listingsController
-                        .getByStatus(
-                                "Active"
-                        );
-
-
-        if (listings != null) {
-
-            for (ListingModel listing :
-                    listings) {
-
-                if (listing == null) {
-                    continue;
-                }
-
-
-
-                if (!"Approved".equalsIgnoreCase(
-                        listing.getVerificationStatus())) {
-
-                    continue;
-                }
-
-
-                allListings.add(
-                        listing
-                );
-            }
-        }
-
-
-      
-        displayAuctions(
-                allAuctions
-        );
-
-        displayListings(
-                allListings
-        );
     }
 
-
- 
-    private void performSearch() {
-
-        String search =
-                searchField
-                        .getText()
-                        .trim()
-                        .toLowerCase(
-                                Locale.ROOT
-                        );
-
-
-        if (search.isEmpty()) {
-
-            displayAuctions(
-                    allAuctions
+    private void updateCategoryCardStyle(VBox card, boolean active) {
+        if (active) {
+            card.setStyle(
+                    "-fx-background-color: #340E45;" +
+                    "-fx-border-color: " + CARD_BORDER_ACTIVE + ";" +
+                    "-fx-border-radius: 14;" +
+                    "-fx-background-radius: 14;" +
+                    "-fx-border-width: 2;"
             );
-
-            displayListings(
-                    allListings
-            );
-
-            return;
-        }
-
-
-        List<AuctionModel> auctions =
-                allAuctions
-                        .stream()
-                        .filter(
-                                a ->
-                                        matchesAuction(
-                                                a,
-                                                search
-                                        )
-                        )
-                        .collect(
-                                Collectors.toList()
-                        );
-
-
-        List<ListingModel> listings =
-                allListings
-                        .stream()
-                        .filter(
-                                l ->
-                                        matchesListing(
-                                                l,
-                                                search
-                                        )
-                        )
-                        .collect(
-                                Collectors.toList()
-                        );
-
-
-        displayAuctions(
-                auctions
-        );
-
-        displayListings(
-                listings
-        );
-    }
-
-
- 
-    private boolean matchesAuction(
-            AuctionModel auction,
-            String search) {
-
-        return contains(
-                auction.getAssetName(),
-                search
-        )
-        ||
-        contains(
-                auction.getCategory(),
-                search
-        )
-        ||
-        contains(
-                auction.getCity(),
-                search
-        )
-        ||
-        contains(
-                auction.getState(),
-                search
-        );
-    }
-
-
-    private boolean matchesListing(
-            ListingModel listing,
-            String search) {
-
-        return contains(
-                listing.getAssetName(),
-                search
-        )
-        ||
-        contains(
-                listing.getCategory(),
-                search
-        )
-        ||
-        contains(
-                listing.getCity(),
-                search
-        )
-        ||
-        contains(
-                listing.getState(),
-                search
-        );
-    }
-
-
-  
-    private boolean contains(
-            String value,
-            String search) {
-
-        return value != null
-                &&
-                value.toLowerCase(
-                        Locale.ROOT
-                ).contains(
-                        search
-                );
-    }
-
-
-  
-    private void displayAuctions(
-            List<AuctionModel> auctions) {
-
-        auctionContainer
-                .getChildren()
-                .clear();
-
-
-        if (auctions == null ||
-                auctions.isEmpty()) {
-
-            auctionContainer
-                    .getChildren()
-                    .add(
-                            emptyMessage(
-                                    "No upcoming or live auctions found."
-                            )
-                    );
-
-            return;
-        }
-
-
-        for (AuctionModel auction :
-                auctions) {
-
-            auctionContainer
-                    .getChildren()
-                    .add(
-                            createAuctionCard(
-                                    auction
-                            )
-                    );
-        }
-    }
-
-
- 
-    private void displayListings(
-            List<ListingModel> listings) {
-
-        listingContainer
-                .getChildren()
-                .clear();
-
-
-        if (listings == null ||
-                listings.isEmpty()) {
-
-            listingContainer
-                    .getChildren()
-                    .add(
-                            emptyMessage(
-                                    "No active listings found."
-                            )
-                    );
-
-            return;
-        }
-
-
-        for (ListingModel listing :
-                listings) {
-
-            listingContainer
-                    .getChildren()
-                    .add(
-                            createListingCard(
-                                    listing
-                            )
-                    );
-        }
-    }
-
-
-   
-    private VBox createAuctionCard(
-            AuctionModel auction) {
-
-        VBox card =
-                new VBox();
-
-
-        card.setPrefWidth(
-                285
-        );
-
-        card.setMaxWidth(
-                285
-        );
-
-
-        card.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:13;" +
-                "-fx-background-radius:13;" +
-                "-fx-cursor:hand;"
-        );
-
-
-        // IMAGE
-
-        StackPane image =
-                createImage(
-                        auction.getImageUrls(),
-                        285,
-                        160
-                );
-
-
-        // STATUS
-
-        boolean isLive =
-                "Live".equalsIgnoreCase(
-                        auction.getStatus()
-                );
-
-
-        Label statusLabel =
-                new Label(
-                        isLive
-                                ? "● LIVE"
-                                : "● UPCOMING"
-                );
-
-
-        if (isLive) {
-
-            statusLabel.setStyle(
-                    "-fx-background-color:#31111A;" +
-                    "-fx-text-fill:" +
-                    RED +
-                    ";" +
-                    "-fx-font-size:10px;" +
-                    "-fx-font-weight:bold;" +
-                    "-fx-background-radius:6;" +
-                    "-fx-padding:5 9 5 9;"
-            );
-
         } else {
-
-            statusLabel.setStyle(
-                    "-fx-background-color:#2D2140;" +
-                    "-fx-text-fill:" +
-                    PURPLE_LIGHT +
-                    ";" +
-                    "-fx-font-size:10px;" +
-                    "-fx-font-weight:bold;" +
-                    "-fx-background-radius:6;" +
-                    "-fx-padding:5 9 5 9;"
+            card.setStyle(
+                    "-fx-background-color: #200829;" +
+                    "-fx-border-color: " + CARD_BORDER + ";" +
+                    "-fx-border-radius: 14;" +
+                    "-fx-background-radius: 14;" +
+                    "-fx-border-width: 1;"
             );
         }
-
-
-        StackPane.setAlignment(
-                statusLabel,
-                Pos.TOP_LEFT
-        );
-
-        StackPane.setMargin(
-                statusLabel,
-                new Insets(
-                        10
-                )
-        );
-
-
-        image.getChildren()
-                .add(
-                        statusLabel
-                );
-
-
-        // DETAILS
-
-        VBox details =
-                new VBox(
-                        8
-                );
-
-        details.setPadding(
-                new Insets(
-                        15
-                )
-        );
-
-
-        Label name =
-                cardTitle(
-                        auction.getAssetName()
-                );
-
-
-        Label category =
-                smallLabel(
-                        auction.getCategory()
-                );
-
-
-        Label location =
-                smallLabel(
-                        location(
-                                auction.getCity(),
-                                auction.getState()
-                        )
-                );
-
-
-        // PRICE
-
-        String displayedPrice =
-                isLive
-                        ? safe(
-                                auction.getCurrentBid(),
-                                auction.getStartingPrice()
-                        )
-                        : safe(
-                                auction.getStartingPrice(),
-                                "0"
-                        );
-
-
-        Label price =
-                new Label(
-                        "₹ " +
-                        displayedPrice
-                );
-
-
-        price.setStyle(
-                "-fx-text-fill:" +
-                PURPLE_LIGHT +
-                ";" +
-                "-fx-font-size:19px;" +
-                "-fx-font-weight:bold;"
-        );
-
-
-        Label priceTitle =
-                smallLabel(
-                        isLive
-                                ? "Current Bid"
-                                : "Starting Price"
-                );
-
-
-        // VIEW BUTTON
-
-        Button view =
-                new Button(
-                        "View Auction →"
-                );
-
-
-        view.setStyle(
-                "-fx-background-color:" +
-                PURPLE +
-                ";" +
-                "-fx-text-fill:white;" +
-                "-fx-font-size:11px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:7;" +
-                "-fx-cursor:hand;"
-        );
-
-
-        view.setOnAction(
-                e -> {
-
-                    // Prevent card click
-                    e.consume();
-
-                    openAuction(
-                            auction
-                    );
-                }
-        );
-
-
-        // BOTTOM
-
-        HBox bottom =
-                new HBox();
-
-
-        bottom.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-
-        VBox priceInfo =
-                new VBox(
-                        priceTitle,
-                        price
-                );
-
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-
-        bottom.getChildren().addAll(
-                priceInfo,
-                spacer,
-                view
-        );
-
-
-        details.getChildren().addAll(
-                name,
-                category,
-                location,
-                bottom
-        );
-
-
-        card.getChildren().addAll(
-                image,
-                details
-        );
-
-
-        // ENTIRE CARD CLICKABLE
-
-        card.setOnMouseClicked(
-                e -> openAuction(
-                        auction
-                )
-        );
-
-
-        addCardHoverEffect(
-                card
-        );
-
-
-        return card;
     }
 
+    private HBox createSectionHeader(String title, String actionText, Runnable onAction) {
+        HBox header = new HBox();
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.setPadding(new Insets(10, 0, 0, 0));
 
-    // =========================================================
-    // LISTING CARD
-    // =========================================================
+        Label titleLbl = new Label(title);
+        titleLbl.setStyle("-fx-text-fill: white; -fx-font-size: 19px; -fx-font-weight: 900;");
 
-    private VBox createListingCard(
-            ListingModel listing) {
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        VBox card =
-                new VBox();
+        Label link = new Label(actionText);
+        link.setCursor(Cursor.HAND);
+        link.setStyle("-fx-text-fill: #C084FC; -fx-font-size: 13px; -fx-font-weight: bold;");
+        link.setOnMouseClicked(e -> onAction.run());
 
+        header.getChildren().addAll(titleLbl, spacer, link);
+        return header;
+    }
 
-        card.setPrefWidth(
-                285
-        );
-
-        card.setMaxWidth(
-                285
-        );
-
-
+    private VBox createAuctionCard(AuctionModel auction) {
+        VBox card = new VBox();
+        card.setPrefWidth(290);
+        card.setMaxWidth(290);
+        card.setCursor(Cursor.HAND);
         card.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:13;" +
-                "-fx-background-radius:13;" +
-                "-fx-cursor:hand;"
+                "-fx-background-color: " + CARD_BG + ";" +
+                "-fx-border-color: " + CARD_BORDER + ";" +
+                "-fx-border-radius: 16;" +
+                "-fx-background-radius: 16;"
         );
 
+        StackPane imagePane = createImage(auction.getImageUrls(), 290, 165);
 
-        // IMAGE
+        boolean isLive = "Live".equalsIgnoreCase(auction.getStatus());
+        Label statusBadge = new Label(isLive ? "● LIVE" : "● UPCOMING");
+        statusBadge.setStyle(
+                "-fx-background-color: " + (isLive ? "rgba(16, 185, 129, 0.9)" : "rgba(124, 58, 237, 0.9)") + ";" +
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 9px;" +
+                "-fx-font-weight: 900;" +
+                "-fx-background-radius: 6;" +
+                "-fx-padding: 4 8 4 8;"
+        );
+        StackPane.setAlignment(statusBadge, Pos.TOP_LEFT);
+        StackPane.setMargin(statusBadge, new Insets(12));
 
-        StackPane image =
-                createImage(
-                        listing.getImageUrls(),
-                        285,
-                        160
-                );
+        Button favBtn = new Button("♡");
+        favBtn.setPrefSize(30, 30);
+        favBtn.setStyle(
+                "-fx-background-color: rgba(0,0,0,0.6);" +
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 13px;" +
+                "-fx-background-radius: 15;"
+        );
+        favBtn.setOnAction(e -> {
+            boolean isLiked = "♥".equals(favBtn.getText());
+            favBtn.setText(isLiked ? "♡" : "♥");
+            favBtn.setStyle(
+                    "-fx-background-color: " + (isLiked ? "rgba(0,0,0,0.6)" : "#EF4444") + ";" +
+                    "-fx-text-fill: white;" +
+                    "-fx-font-size: 12px;" +
+                    "-fx-background-radius: 14;"
+            );
+        });
 
+        StackPane.setAlignment(favBtn, Pos.TOP_RIGHT);
+        StackPane.setMargin(favBtn, new Insets(12));
 
-        // ACTIVE LABEL
+        imagePane.getChildren().addAll(statusBadge, favBtn);
 
-        Label active =
-                new Label(
-                        "ACTIVE"
-                );
+        VBox details = new VBox(6);
+        details.setPadding(new Insets(14));
 
+        Label title = new Label(safe(auction.getAssetName(), "Asset Item"));
+        title.setStyle("-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;");
 
-        active.setStyle(
-                "-fx-background-color:#123629;" +
-                "-fx-text-fill:" +
-                GREEN +
-                ";" +
-                "-fx-font-size:10px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:6;" +
-                "-fx-padding:5 9 5 9;"
+        Label category = new Label(safe(auction.getCategory(), "General"));
+        category.setStyle("-fx-text-fill: " + TEXT_MUTED + "; -fx-font-size: 11px;");
+
+        Label priceTitle = new Label(isLive ? "Current Bid" : "Starting Price");
+        priceTitle.setStyle("-fx-text-fill: " + TEXT_MUTED + "; -fx-font-size: 10px;");
+
+        HBox bottom = new HBox();
+        bottom.setAlignment(Pos.CENTER_LEFT);
+
+        Label price = new Label(formatPrice(safe(auction.getCurrentBid(), auction.getStartingPrice())));
+        price.setStyle("-fx-text-fill: #D8B4FE; -fx-font-size: 16px; -fx-font-weight: 900;");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        HBox timerBadge = new HBox(4);
+        timerBadge.setAlignment(Pos.CENTER);
+        timerBadge.setPadding(new Insets(3, 8, 3, 8));
+        timerBadge.setStyle(
+                "-fx-background-color: #2F0E3D;" +
+                "-fx-border-color: #4F1F69;" +
+                "-fx-border-radius: 6;" +
+                "-fx-background-radius: 6;"
         );
 
+        Label timer = new Label("⏱ Calculating...");
+        timer.setStyle("-fx-text-fill: #D8B4FE; -fx-font-size: 10px; -fx-font-weight: bold;");
+        timerBadge.getChildren().add(timer);
 
-        StackPane.setAlignment(
-                active,
-                Pos.TOP_LEFT
-        );
+        attachLiveCountdown(timer, auction);
 
-        StackPane.setMargin(
-                active,
-                new Insets(
-                        10
-                )
-        );
+        bottom.getChildren().addAll(price, spacer, timerBadge);
+        details.getChildren().addAll(title, category, priceTitle, bottom);
+        card.getChildren().addAll(imagePane, details);
 
-
-        image.getChildren()
-                .add(
-                        active
-                );
-
-
-        // DETAILS
-
-        VBox details =
-                new VBox(
-                        8
-                );
-
-        details.setPadding(
-                new Insets(
-                        15
-                )
-        );
-
-
-        Label name =
-                cardTitle(
-                        listing.getAssetName()
-                );
-
-
-        Label category =
-                smallLabel(
-                        listing.getCategory()
-                );
-
-
-        Label location =
-                smallLabel(
-                        location(
-                                listing.getCity(),
-                                listing.getState()
-                        )
-                );
-
-
-        Label price =
-                new Label(
-                        "₹ " +
-                        safe(
-                                listing.getStartingPrice(),
-                                "0"
-                        )
-                );
-
-
-        price.setStyle(
-                "-fx-text-fill:" +
-                PURPLE_LIGHT +
-                ";" +
-                "-fx-font-size:19px;" +
-                "-fx-font-weight:bold;"
-        );
-
-
-        // VIEW BUTTON
-
-        Button view =
-                new Button(
-                        "View Listing →"
-                );
-
-
-        view.setStyle(
-                "-fx-background-color:#25153A;" +
-                "-fx-text-fill:" +
-                PURPLE_LIGHT +
-                ";" +
-                "-fx-font-size:11px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-border-color:#4A2B69;" +
-                "-fx-border-radius:7;" +
-                "-fx-background-radius:7;" +
-                "-fx-cursor:hand;"
-        );
-
-
-        view.setOnAction(
-                e -> {
-
-                    e.consume();
-
-                    openListing(
-                            listing.getListingId()
-                    );
-                }
-        );
-
-
-        // BOTTOM
-
-        HBox bottom =
-                new HBox();
-
-
-        bottom.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-
-        VBox priceInfo =
-                new VBox(
-                        smallLabel(
-                                "Starting Price"
-                        ),
-                        price
-                );
-
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-
-        bottom.getChildren().addAll(
-                priceInfo,
-                spacer,
-                view
-        );
-
-
-        details.getChildren().addAll(
-                name,
-                category,
-                location,
-                bottom
-        );
-
-
-        card.getChildren().addAll(
-                image,
-                details
-        );
-
-
-        // ENTIRE CARD CLICKABLE
-
-        card.setOnMouseClicked(
-                e -> openListing(
-                        listing.getListingId()
-                )
-        );
-
-
-        addCardHoverEffect(
-                card
-        );
-
-
+        card.setOnMouseClicked(e -> openAuction(String.valueOf(auction.getAuctionId())));
         return card;
     }
 
+    private void attachLiveCountdown(Label label, AuctionModel auction) {
+        final long[] totalSecondsRemaining = { 86400L };
 
-    // =========================================================
-    // IMAGE
-    // =========================================================
-
-    private StackPane createImage(
-            List<String> urls,
-            double width,
-            double height) {
-
-        StackPane container =
-                new StackPane();
-
-
-        container.setPrefSize(
-                width,
-                height
-        );
-
-
-        container.setStyle(
-                "-fx-background-color:#0A0D18;"
-        );
-
-
-        if (urls != null &&
-                !urls.isEmpty() &&
-                urls.get(0) != null &&
-                !urls.get(0).isBlank()) {
-
-            try {
-
-                Image image =
-                        new Image(
-                                urls.get(0),
-                                width,
-                                height,
-                                false,
-                                true,
-                                true
-                        );
-
-
-                ImageView imageView =
-                        new ImageView(
-                                image
-                        );
-
-
-                imageView.setFitWidth(
-                        width
-                );
-
-                imageView.setFitHeight(
-                        height
-                );
-
-                imageView.setPreserveRatio(
-                        false
-                );
-
-
-                Rectangle clip =
-                        new Rectangle(
-                                width,
-                                height
-                        );
-
-
-                clip.setArcWidth(
-                        26
-                );
-
-                clip.setArcHeight(
-                        26
-                );
-
-
-                imageView.setClip(
-                        clip
-                );
-
-
-                container.getChildren()
-                        .add(
-                                imageView
-                        );
-
-
-                return container;
-
-            } catch (Exception e) {
-
-                System.out.println(
-                        "Unable to load image: " +
-                        e.getMessage()
-                );
+        Timeline timeline = new Timeline(new KeyFrame(javafx.util.Duration.seconds(1), e -> {
+            if (totalSecondsRemaining[0] <= 0) {
+                label.setText("⏱ Ended");
+            } else {
+                totalSecondsRemaining[0]--;
+                long hrs = totalSecondsRemaining[0] / 3600;
+                long mins = (totalSecondsRemaining[0] % 3600) / 60;
+                long secs = totalSecondsRemaining[0] % 60;
+                label.setText(String.format("⏱ %02dh %02dm %02ds", hrs, mins, secs));
             }
+        }));
+
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
+        runningTimelines.add(timeline);
+    }
+
+    private HBox createBottomFeatures() {
+        HBox box = new HBox(18);
+        box.setPadding(new Insets(26, 0, 0, 0));
+
+        box.getChildren().addAll(
+                featurePill("📦", "Verified Assets", "All items thoroughly inspected & certified before auction."),
+                featurePill("🔨", "Real-Time Bidding", "Sub-second live stream bidding synchronization."),
+                featurePill("🛡", "Secure Escrow", "Automated payments protected with encrypted escrow."),
+                featurePill("🏷", "Zero Hidden Fees", "Transparent pricing and verified fair market value.")
+        );
+
+        return box;
+    }
+
+    private HBox featurePill(String icon, String title, String subtitle) {
+        HBox pill = new HBox(12);
+        pill.setAlignment(Pos.CENTER_LEFT);
+        pill.setPadding(new Insets(16));
+        pill.setStyle(
+                "-fx-background-color: #21092B;" +
+                "-fx-border-color: " + CARD_BORDER + ";" +
+                "-fx-border-radius: 14;" +
+                "-fx-background-radius: 14;"
+        );
+        HBox.setHgrow(pill, Priority.ALWAYS);
+
+        StackPane iconBox = new StackPane();
+        iconBox.setPrefSize(44, 44);
+        iconBox.setStyle(
+                "-fx-background-color: #2F0E3D;" +
+                "-fx-background-radius: 10;" +
+                "-fx-border-color: #4F1F69;" +
+                "-fx-border-radius: 10;"
+        );
+        Label iconLbl = new Label(icon);
+        iconLbl.setStyle("-fx-font-size: 19px;");
+        iconBox.getChildren().add(iconLbl);
+
+        VBox text = new VBox(3);
+        Label t = new Label(title);
+        t.setStyle("-fx-text-fill: white; -fx-font-weight: 800; -fx-font-size: 13px;");
+        Label s = new Label(subtitle);
+        s.setWrapText(true);
+        s.setStyle("-fx-text-fill: " + TEXT_MUTED + "; -fx-font-size: 11px;");
+
+        text.getChildren().addAll(t, s);
+        pill.getChildren().addAll(iconBox, text);
+        return pill;
+    }
+
+    private StackPane createImage(List<String> urls, double width, double height) {
+        StackPane container = new StackPane();
+        container.setPrefSize(width, height);
+        container.setStyle("-fx-background-color: #120317; -fx-background-radius: 16 16 0 0;");
+
+        if (urls != null && !urls.isEmpty() && urls.get(0) != null && !urls.get(0).trim().isEmpty()) {
+            try {
+                Image image = new Image(urls.get(0), width, height, false, true, true);
+                ImageView imageView = new ImageView(image);
+                imageView.setFitWidth(width);
+                imageView.setFitHeight(height);
+                imageView.setPreserveRatio(false);
+
+                Rectangle clip = new Rectangle(width, height);
+                clip.setArcWidth(28);
+                clip.setArcHeight(28);
+                imageView.setClip(clip);
+
+                container.getChildren().add(imageView);
+                return container;
+            } catch (Exception ignored) {}
         }
 
-
-        Label placeholder =
-                new Label(
-                        "▣"
-                );
-
-
-        placeholder.setStyle(
-                "-fx-text-fill:#4A4160;" +
-                "-fx-font-size:42px;"
-        );
-
-
-        container.getChildren()
-                .add(
-                        placeholder
-                );
-
-
+        Label placeholder = new Label("▣");
+        placeholder.setStyle("-fx-text-fill: #441A59; -fx-font-size: 38px;");
+        container.getChildren().add(placeholder);
         return container;
     }
 
-
-    // =========================================================
-    // CARD HOVER
-    // =========================================================
-
-    private void addCardHoverEffect(
-            VBox card) {
-
-        card.setOnMouseEntered(
-                e -> card.setStyle(
-                        "-fx-background-color:#171B2B;" +
-                        "-fx-border-color:" +
-                        PURPLE +
-                        ";" +
-                        "-fx-border-radius:13;" +
-                        "-fx-background-radius:13;" +
-                        "-fx-cursor:hand;"
-                )
-        );
-
-
-        card.setOnMouseExited(
-                e -> card.setStyle(
-                        "-fx-background-color:" +
-                        CARD +
-                        ";" +
-                        "-fx-border-color:" +
-                        BORDER +
-                        ";" +
-                        "-fx-border-radius:13;" +
-                        "-fx-background-radius:13;" +
-                        "-fx-cursor:hand;"
-                )
-        );
+    private String formatPrice(String val) {
+        try {
+            double amt = Double.parseDouble(val);
+            return NumberFormat.getCurrencyInstance(new Locale("en", "IN")).format(amt).replace("₹", "₹ ");
+        } catch (Exception e) {
+            return "₹ " + val;
+        }
     }
 
+    private String safe(String value, String fallback) {
+        return (value == null || value.trim().isEmpty()) ? fallback : value;
+    }
 
-    // =========================================================
-    // OPEN AUCTION DETAILS
-    // =========================================================
+    private void loadData() {
+        allAuctions = auctionController.getByStatus("Live");
+        if (allAuctions == null) allAuctions = new ArrayList<AuctionModel>();
 
-    private void openAuction(
-            AuctionModel auction) {
+        for (AuctionModel auction : allAuctions) {
+            auctionController.synchronizeStatus(auction.getAuctionId());
+        }
+        allAuctions = auctionController.getByStatus("Live");
+        allListings = listingsController.getByStatus("Active");
 
-        if (auction == null) {
+        if (allAuctions == null) allAuctions = new ArrayList<AuctionModel>();
+        displayAuctions(allAuctions);
+    }
+
+    private void performSearch() {
+        String search = searchField.getText().trim().toLowerCase(Locale.ROOT);
+        String categoryFilter = categoryFilterBox.getValue();
+
+        List<AuctionModel> filtered = allAuctions.stream().filter(a -> {
+            boolean matchesSearch = search.isEmpty()
+                    || (a.getAssetName() != null && a.getAssetName().toLowerCase().contains(search))
+                    || (a.getCity() != null && a.getCity().toLowerCase().contains(search));
+
+            boolean matchesTab = selectedCategory.equals("All")
+                    || (a.getCategory() != null && a.getCategory().equalsIgnoreCase(selectedCategory));
+
+            boolean matchesCombo = categoryFilter == null || categoryFilter.equals("All Categories")
+                    || (a.getCategory() != null && a.getCategory().equalsIgnoreCase(categoryFilter));
+
+            return matchesSearch && matchesTab && matchesCombo;
+        }).collect(Collectors.toList());
+
+        displayAuctions(filtered);
+    }
+
+    private void displayAuctions(List<AuctionModel> auctions) {
+        for (Timeline t : runningTimelines) {
+            t.stop();
+        }
+        runningTimelines.clear();
+
+        auctionContainer.getChildren().clear();
+        if (auctions == null || auctions.isEmpty()) {
+            Label empty = new Label("No auctions found matching your criteria.");
+            empty.setStyle("-fx-text-fill: #BBA4C7; -fx-font-size: 13px; -fx-padding: 20 0;");
+            auctionContainer.getChildren().add(empty);
             return;
         }
-
-
-        AuctionDetails details =
-                new AuctionDetails(
-                        auction.getAuctionId(),
-                        buyerModel.getBuyerId(),user
-                );
-
-
-        Scene scene =
-                details.getScene();
-
-
-        if (scene != null) {
-
-            SplashScreen
-                    .splashStage
-                    .setScene(
-                            scene
-                    );
+        for (AuctionModel auction : auctions) {
+            auctionContainer.getChildren().add(createAuctionCard(auction));
         }
     }
 
-
-    // =========================================================
-    // OPEN LISTING DETAILS
-    // =========================================================
-
-    private void openListing(
-            String listingId) {
-
-        if (listingId == null ||
-                listingId.isBlank()) {
-
-            return;
-        }
-
-
-        ListingDetails details =
-                new ListingDetails(
-                        listingId,
-                        buyerModel.getBuyerId(),
-                        user
-                );
-
-
-        Scene scene =
-                details.getScene();
-
-
-        if (scene != null) {
-
-            SplashScreen
-                    .splashStage
-                    .setScene(
-                            scene
-                    );
-        }
+    private void openWatchlist() {
+        if (buyerModel == null) return;
+        BuyerWatchlist buyerWatchlist = new BuyerWatchlist(buyerModel.getBuyerId());
+        BorderPane borderPane = new BorderPane();
+        buyerWatchlist.callback = new Runnable() {
+            @Override
+            public void run() {
+                SplashScreen.splashStage.setScene(getScene());
+            }
+        };
+        borderPane.setCenter(buyerWatchlist.getContent());
+        SplashScreen.splashStage.setScene(new Scene(borderPane));
     }
 
-
-    // =========================================================
-    // CARD TITLE
-    // =========================================================
-
-    private Label cardTitle(
-            String text) {
-
-        Label label =
-                new Label(
-                        safe(
-                                text,
-                                "Asset"
-                        )
-                );
-
-
-        label.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:15px;" +
-                "-fx-font-weight:bold;"
-        );
-
-
-        return label;
-    }
-
-
-    // =========================================================
-    // SMALL LABEL
-    // =========================================================
-
-    private Label smallLabel(
-            String text) {
-
-        Label label =
-                new Label(
-                        safe(
-                                text,
-                                "-"
-                        )
-                );
-
-
-        label.setStyle(
-                "-fx-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:11px;"
-        );
-
-
-        return label;
-    }
-
-
-    // =========================================================
-    // EMPTY MESSAGE
-    // =========================================================
-
-    private Label emptyMessage(
-            String text) {
-
-        Label label =
-                new Label(
-                        text
-                );
-
-
-        label.setStyle(
-                "-fx-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:13px;"
-        );
-
-
-        return label;
-    }
-
-
-    // =========================================================
-    // LOCATION
-    // =========================================================
-
-    private String location(
-            String city,
-            String state) {
-
-        if (city == null ||
-                city.isBlank()) {
-
-            return safe(
-                    state,
-                    "Location unavailable"
-            );
-        }
-
-
-        if (state == null ||
-                state.isBlank()) {
-
-            return city;
-        }
-
-
-        return city +
-                ", " +
-                state;
-    }
-
-
-    // =========================================================
-    // SAFE STRING
-    // =========================================================
-
-    private String safe(
-            String value,
-            String fallback) {
-
-        return value == null ||
-                value.isBlank()
-                ? fallback
-                : value;
+    private void openAuction(String auctionId) {
+        System.out.println("Opening Auction: " + auctionId);
     }
 }

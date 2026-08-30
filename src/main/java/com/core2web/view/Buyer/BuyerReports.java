@@ -1,7 +1,8 @@
-package com.core2web.view.buyer;
+package com.core2web.view.Buyer;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.core2web.controller.ReportController;
@@ -9,23 +10,32 @@ import com.core2web.model.ReportModel;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 
 public class BuyerReports {
 
-    private static final String BG = "#3A0750";
-    private static final String CARD = "#191522";
-    private static final String BORDER = "#7136A0";
+    private static final String BG = "#18051F";
+    private static final String PANEL = "#120A1A";
+    private static final String CARD = "#21172B";
+    private static final String CARD_HOVER = "#2A1A38";
+    private static final String BORDER = "#3A2B49";
+    private static final String BORDER_ACTIVE = "#7B3FC4";
     private static final String WHITE = "#F4F1F6";
-    private static final String MUTED = "#B8AEC0";
-    private static final String LIGHT_PURPLE = "#A56BFF";
+    private static final String MUTED = "#A99AAF";
+    private static final String LIGHT_PURPLE = "#B47CFF";
+    private static final String PURPLE = "#7A3FD1";
 
     private final String buyerId;
 
@@ -33,193 +43,159 @@ public class BuyerReports {
             new ReportController();
 
     private VBox reportsContainer;
+    private StackPane pageRoot;
+    private TextField searchField;
+
     private Label totalLabel;
     private Label pendingLabel;
+    private Label reviewLabel;
     private Label resolvedLabel;
+    private Label rejectedLabel;
+
+    private final List<ReportModel> allReports =
+            new ArrayList<>();
+
+    private String activeFilter = "All Reports";
+
+    private Button allButton;
+    private Button pendingButton;
+    private Button reviewButton;
+    private Button resolvedButton;
+    private Button rejectedButton;
 
     public BuyerReports(String buyerId) {
         this.buyerId = buyerId;
     }
 
-    public VBox getContent() {
+    public StackPane getContent() {
 
-        VBox root =
-                new VBox(18);
-
-        root.setPadding(
-                new Insets(
-                        30,
-                        30,
-                        28,
-                        30
-                )
+        VBox content = new VBox(14);
+        content.setPadding(new Insets(18, 20, 22, 20));
+        content.setStyle(
+                "-fx-background-color:" + BG + ";"
         );
 
-        root.setStyle(
-                "-fx-background-color: " +
-                        BG + ";"
+        content.getChildren().addAll(
+                createHeader(),
+                createStatistics(),
+                createFilterBar(),
+                createRecentReportsSection()
         );
 
-        HBox header =
-                createHeader();
-
-        HBox statistics =
-                createStatistics();
-
-        reportsContainer =
-                new VBox(14);
+        pageRoot = new StackPane(content);
+        pageRoot.setStyle(
+                "-fx-background-color:" + BG + ";"
+        );
 
         refreshReports();
 
-        ScrollPane scrollPane =
-                new ScrollPane(
-                        reportsContainer
-                );
-
-        scrollPane.setFitToWidth(true);
-
-        scrollPane.setHbarPolicy(
-                ScrollPane.ScrollBarPolicy.NEVER
-        );
-
-        scrollPane.setStyle(
-                "-fx-background-color: " +
-                        BG + ";" +
-                "-fx-background: " +
-                        BG + ";" +
-                "-fx-border-color: transparent;"
-        );
-
-        VBox.setVgrow(
-                scrollPane,
-                Priority.ALWAYS
-        );
-
-        root.getChildren().addAll(
-                header,
-                statistics,
-                scrollPane
-        );
-
-        return root;
+        return pageRoot;
     }
 
     private HBox createHeader() {
 
-        VBox left =
-                new VBox(6);
+        VBox left = new VBox(3);
 
-        Label title =
-                new Label(
-                        "Reports"
-                );
-
+        Label title = new Label("Reports");
         title.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 32px;" +
-                "-fx-font-weight: bold;"
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:24px;" +
+                "-fx-font-weight:bold;"
         );
 
-        Label subtitle =
-                new Label(
-                        "Track the reports you've submitted"
-                );
-
+        Label subtitle = new Label(
+                "Track the reports you've submitted"
+        );
         subtitle.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 16px;"
+                "-fx-text-fill:" + MUTED + ";" +
+                "-fx-font-size:10px;"
         );
 
-        left.getChildren().addAll(
-                title,
-                subtitle
+        left.getChildren().addAll(title, subtitle);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button submitButton = new Button("+  Submit Report");
+        submitButton.setPrefHeight(32);
+        submitButton.setPadding(new Insets(0, 18, 0, 18));
+        submitButton.setStyle(
+                "-fx-background-color:linear-gradient(to right, #6330AE, #8B4DE2);" +
+                "-fx-background-radius:6;" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:10px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-cursor:hand;"
         );
 
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        Button submitButton =
-                new Button(
-                        "+  Submit Report"
-                );
-
-        submitButton.setPrefHeight(48);
-
-        submitButton.setPadding(
-                new Insets(
-                        0,
-                        22,
-                        0,
-                        22
+        submitButton.setOnMouseEntered(e ->
+                submitButton.setStyle(
+                        "-fx-background-color:linear-gradient(to right, #7440C5, #9C5AF0);" +
+                        "-fx-background-radius:6;" +
+                        "-fx-text-fill:white;" +
+                        "-fx-font-size:10px;" +
+                        "-fx-font-weight:bold;" +
+                        "-fx-cursor:hand;"
                 )
         );
 
-        submitButton.setStyle(
-                "-fx-background-color: linear-gradient(" +
-                        "to right, #6C2AA9, #8D49D2);" +
-                "-fx-background-radius: 12;" +
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 14px;" +
-                "-fx-font-weight: bold;"
+        submitButton.setOnMouseExited(e ->
+                submitButton.setStyle(
+                        "-fx-background-color:linear-gradient(to right, #6330AE, #8B4DE2);" +
+                        "-fx-background-radius:6;" +
+                        "-fx-text-fill:white;" +
+                        "-fx-font-size:10px;" +
+                        "-fx-font-weight:bold;" +
+                        "-fx-cursor:hand;"
+                )
         );
 
-        submitButton.setOnAction(
-                e -> showSubmitForm()
-        );
+        submitButton.setOnAction(e -> showSubmitForm());
 
-        HBox header =
-                new HBox(
-                        18,
-                        left,
-                        spacer,
-                        submitButton
-                );
-
-        header.setAlignment(
-                Pos.CENTER_LEFT
-        );
+        HBox header = new HBox(12, left, spacer, submitButton);
+        header.setAlignment(Pos.CENTER_LEFT);
 
         return header;
     }
 
     private HBox createStatistics() {
 
-        totalLabel =
-                new Label("0");
+        totalLabel = new Label("0");
+        pendingLabel = new Label("0");
+        reviewLabel = new Label("0");
+        resolvedLabel = new Label("0");
+        rejectedLabel = new Label("0");
 
-        pendingLabel =
-                new Label("0");
+        HBox box = new HBox(8);
 
-        resolvedLabel =
-                new Label("0");
-
-        HBox box =
-                new HBox(14);
+        VBox total = createStatCard(
+                "Total Reports", totalLabel, "◈",
+                "#6D43B0", "All reports"
+        );
+        VBox pending = createStatCard(
+                "Pending", pendingLabel, "◷",
+                "#D29A25", "Awaiting review"
+        );
+        VBox review = createStatCard(
+                "Under Review", reviewLabel, "◉",
+                "#3189E8", "Being reviewed"
+        );
+        VBox resolved = createStatCard(
+                "Resolved", resolvedLabel, "✓",
+                "#45B978", "Completed"
+        );
+        VBox rejected = createStatCard(
+                "Rejected", rejectedLabel, "×",
+                "#D94B59", "Closed"
+        );
 
         box.getChildren().addAll(
-                createStatCard(
-                        "Total Reports",
-                        totalLabel,
-                        "◉"
-                ),
-                createStatCard(
-                        "Pending",
-                        pendingLabel,
-                        "◷"
-                ),
-                createStatCard(
-                        "Resolved",
-                        resolvedLabel,
-                        "✓"
-                )
+                total, pending, review, resolved, rejected
         );
+
+        for (Node node : box.getChildren()) {
+            HBox.setHgrow(node, Priority.ALWAYS);
+        }
 
         return box;
     }
@@ -227,782 +203,1088 @@ public class BuyerReports {
     private VBox createStatCard(
             String title,
             Label value,
-            String icon) {
+            String icon,
+            String accent,
+            String caption) {
 
-        VBox card =
-                new VBox(7);
-
-        card.setPrefWidth(210);
-
-        card.setPadding(
-                new Insets(17)
-        );
+        VBox card = new VBox(3);
+        card.setPadding(new Insets(10, 12, 10, 12));
+        card.setPrefHeight(78);
+        card.setMaxWidth(Double.MAX_VALUE);
 
         card.setStyle(
-                "-fx-background-color: " +
-                        CARD + ";" +
-                "-fx-border-color: " +
-                        BORDER + ";" +
-                "-fx-border-radius: 14;" +
-                "-fx-background-radius: 14;"
+                statCardStyle(accent, false)
         );
 
-        Label iconLabel =
-                new Label(icon);
+        HBox top = new HBox(7);
+        top.setAlignment(Pos.CENTER_LEFT);
 
+        Label iconLabel = new Label(icon);
         iconLabel.setStyle(
-                "-fx-text-fill: " +
-                        LIGHT_PURPLE + ";" +
-                "-fx-font-size: 18px;"
+                "-fx-text-fill:" + accent + ";" +
+                "-fx-font-size:14px;"
         );
 
-        Label titleLabel =
-                new Label(title);
-
+        Label titleLabel = new Label(title);
         titleLabel.setStyle(
-                "-fx-text-fill: " +
-                        MUTED + ";" +
-                "-fx-font-size: 10px;"
+                "-fx-text-fill:" + MUTED + ";" +
+                "-fx-font-size:8px;"
         );
+
+        top.getChildren().addAll(iconLabel, titleLabel);
 
         value.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 23px;" +
-                "-fx-font-weight: bold;"
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:18px;" +
+                "-fx-font-weight:bold;"
         );
 
-        card.getChildren().addAll(
-                iconLabel,
-                titleLabel,
-                value
+        Label captionLabel = new Label(caption);
+        captionLabel.setStyle(
+                "-fx-text-fill:" + accent + ";" +
+                "-fx-font-size:7px;" +
+                "-fx-opacity:0.75;"
+        );
+
+        card.getChildren().addAll(top, value, captionLabel);
+
+        card.setOnMouseEntered(e ->
+                card.setStyle(statCardStyle(accent, true))
+        );
+
+        card.setOnMouseExited(e ->
+                card.setStyle(statCardStyle(accent, false))
         );
 
         return card;
+    }
+
+    private String statCardStyle(
+            String accent,
+            boolean hover) {
+
+        return "-fx-background-color:" +
+                (hover ? CARD_HOVER : CARD) + ";" +
+                "-fx-border-color:" +
+                (hover ? accent : BORDER) + ";" +
+                "-fx-border-width:" +
+                (hover ? "1.2" : "1") + ";" +
+                "-fx-border-radius:7;" +
+                "-fx-background-radius:7;" +
+                "-fx-cursor:hand;";
+    }
+
+    private VBox createFilterBar() {
+
+        VBox outer = new VBox();
+        outer.setPadding(new Insets(8, 10, 8, 10));
+
+        outer.setStyle(
+                "-fx-background-color:linear-gradient(to right, #120A1A, #1A0D22);" +
+                "-fx-border-color:#382246;" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:10;" +
+                "-fx-background-radius:10;"
+        );
+
+        HBox row = new HBox(7);
+        row.setAlignment(Pos.CENTER_LEFT);
+
+        allButton = createFilterButton("All Reports");
+        pendingButton = createFilterButton("Pending");
+        reviewButton = createFilterButton("Under Review");
+        resolvedButton = createFilterButton("Resolved");
+        rejectedButton = createFilterButton("Rejected");
+
+        allButton.setOnAction(e -> setActiveFilter("All Reports"));
+        pendingButton.setOnAction(e -> setActiveFilter("Pending"));
+        reviewButton.setOnAction(e -> setActiveFilter("Under Review"));
+        resolvedButton.setOnAction(e -> setActiveFilter("Resolved"));
+        rejectedButton.setOnAction(e -> setActiveFilter("Rejected"));
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        HBox searchBox = new HBox(7);
+        searchBox.setAlignment(Pos.CENTER_LEFT);
+        searchBox.setPadding(new Insets(0, 9, 0, 9));
+        searchBox.setPrefHeight(32);
+        searchBox.setPrefWidth(180);
+        searchBox.setStyle(
+                "-fx-background-color:#0D0914;" +
+                "-fx-border-color:#35213F;" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;"
+        );
+
+        Label searchIcon = new Label("⌕");
+        searchIcon.setStyle(
+                "-fx-text-fill:#9C7CB5;" +
+                "-fx-font-size:15px;"
+        );
+
+        searchField = new TextField();
+        searchField.setPromptText("Search reports...");
+        searchField.setPrefHeight(28);
+        HBox.setHgrow(searchField, Priority.ALWAYS);
+        searchField.setStyle(
+                "-fx-background-color:transparent;" +
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-prompt-text-fill:#75687E;" +
+                "-fx-font-size:10px;" +
+                "-fx-border-color:transparent;" +
+                "-fx-padding:0;"
+        );
+
+        searchField.textProperty().addListener(
+                (observable, oldValue, newValue) -> renderReports()
+        );
+
+        searchBox.getChildren().addAll(searchIcon, searchField);
+
+        Button resetButton = new Button("↻");
+        resetButton.setPrefSize(32, 32);
+
+        String resetNormal =
+                "-fx-background-color:#211329;" +
+                "-fx-border-color:#382246;" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-text-fill:" + LIGHT_PURPLE + ";" +
+                "-fx-font-size:14px;" +
+                "-fx-cursor:hand;";
+
+        String resetHover =
+                "-fx-background-color:#2D1740;" +
+                "-fx-border-color:" + BORDER_ACTIVE + ";" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-text-fill:#D5B7FF;" +
+                "-fx-font-size:14px;" +
+                "-fx-cursor:hand;";
+
+        resetButton.setStyle(resetNormal);
+        resetButton.setOnMouseEntered(e -> resetButton.setStyle(resetHover));
+        resetButton.setOnMouseExited(e -> resetButton.setStyle(resetNormal));
+
+        resetButton.setOnAction(e -> {
+            searchField.clear();
+            setActiveFilter("All Reports");
+        });
+
+        row.getChildren().addAll(
+                allButton,
+                pendingButton,
+                reviewButton,
+                resolvedButton,
+                rejectedButton,
+                spacer,
+                searchBox,
+                resetButton
+        );
+
+        outer.getChildren().add(row);
+        updateFilterButtons();
+
+        return outer;
+    }
+
+    private Button createFilterButton(String text) {
+
+        Button button = new Button(text);
+        button.setPrefHeight(32);
+        button.setPadding(new Insets(0, 13, 0, 13));
+        button.setStyle(filterStyle(false));
+
+        button.setOnMouseEntered(e -> {
+            if (!text.equals(activeFilter)) {
+                button.setStyle(filterHoverStyle());
+            }
+        });
+
+        button.setOnMouseExited(e -> {
+            boolean active = text.equals(activeFilter);
+            button.setStyle(filterStyle(active));
+        });
+
+        return button;
+    }
+
+    private String filterStyle(boolean active) {
+
+        if (active) {
+            return "-fx-background-color:linear-gradient(to right, #3B2160, #512B78);" +
+                    "-fx-border-color:#8A50D1;" +
+                    "-fx-border-width:1;" +
+                    "-fx-border-radius:8;" +
+                    "-fx-background-radius:8;" +
+                    "-fx-text-fill:#F4EEFF;" +
+                    "-fx-font-size:10px;" +
+                    "-fx-font-weight:bold;" +
+                    "-fx-cursor:hand;";
+        }
+
+        return "-fx-background-color:transparent;" +
+                "-fx-border-color:transparent;" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-text-fill:#A99AAF;" +
+                "-fx-font-size:10px;" +
+                "-fx-cursor:hand;";
+    }
+
+    private String filterHoverStyle() {
+        return "-fx-background-color:#24142F;" +
+                "-fx-border-color:#3F2850;" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-text-fill:#D6C4E8;" +
+                "-fx-font-size:10px;" +
+                "-fx-cursor:hand;";
+    }
+
+    private void setActiveFilter(String filter) {
+        activeFilter = filter;
+        updateFilterButtons();
+        renderReports();
+    }
+
+    private void updateFilterButtons() {
+
+        if (allButton == null) {
+            return;
+        }
+
+        allButton.setStyle(
+                filterStyle("All Reports".equals(activeFilter))
+        );
+        pendingButton.setStyle(
+                filterStyle("Pending".equals(activeFilter))
+        );
+        reviewButton.setStyle(
+                filterStyle("Under Review".equals(activeFilter))
+        );
+        resolvedButton.setStyle(
+                filterStyle("Resolved".equals(activeFilter))
+        );
+        rejectedButton.setStyle(
+                filterStyle("Rejected".equals(activeFilter))
+        );
+    }
+
+    private VBox createRecentReportsSection() {
+
+        VBox section = new VBox(7);
+
+        Label title = new Label("Recent Reports");
+        title.setStyle(
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:9px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        reportsContainer = new VBox(5);
+        reportsContainer.setPadding(new Insets(7));
+        reportsContainer.setStyle(
+                "-fx-background-color:" + PANEL + ";" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:7;" +
+                "-fx-background-radius:7;"
+        );
+
+        section.getChildren().addAll(title, reportsContainer);
+        return section;
     }
 
     private void refreshReports() {
 
-        reportsContainer
-                .getChildren()
-                .clear();
+        allReports.clear();
 
         List<ReportModel> reports =
-                reportController.getByBuyerId(
-                        buyerId
-                );
-
-        int total =
-                reports == null
-                        ? 0
-                        : reports.size();
-
-        int pending = 0;
-        int resolved = 0;
+                reportController.getByBuyerId(buyerId);
 
         if (reports != null) {
-
-            for (ReportModel report :
-                    reports) {
-
-                if (report == null) {
-                    continue;
-                }
-
-                String status =
-                        safe(
-                                report.getStatus()
-                        );
-
-                if ("Pending".equalsIgnoreCase(
-                        status
-                )) {
-
-                    pending++;
-
-                } else if (
-                        "Resolved"
-                                .equalsIgnoreCase(
-                                        status
-                                )
-                ) {
-
-                    resolved++;
+            for (ReportModel report : reports) {
+                if (report != null) {
+                    allReports.add(report);
                 }
             }
         }
 
-        totalLabel.setText(
-                String.valueOf(total)
-        );
+        updateStatistics();
+        renderReports();
+    }
 
-        pendingLabel.setText(
-                String.valueOf(pending)
-        );
+    private void updateStatistics() {
 
-        resolvedLabel.setText(
-                String.valueOf(resolved)
-        );
+        int pending = 0;
+        int underReview = 0;
+        int resolved = 0;
+        int rejected = 0;
 
-        if (reports == null ||
-                reports.isEmpty()) {
+        for (ReportModel report : allReports) {
 
-            showEmptyState();
+            String status = safe(report.getStatus());
 
+            if ("Pending".equalsIgnoreCase(status)) {
+                pending++;
+            } else if (isUnderReview(status)) {
+                underReview++;
+            } else if ("Resolved".equalsIgnoreCase(status)) {
+                resolved++;
+            } else if ("Rejected".equalsIgnoreCase(status)) {
+                rejected++;
+            }
+        }
+
+        totalLabel.setText(String.valueOf(allReports.size()));
+        pendingLabel.setText(String.valueOf(pending));
+        reviewLabel.setText(String.valueOf(underReview));
+        resolvedLabel.setText(String.valueOf(resolved));
+        rejectedLabel.setText(String.valueOf(rejected));
+    }
+
+    private void renderReports() {
+
+        if (reportsContainer == null) {
             return;
         }
 
-        for (ReportModel report :
-                reports) {
+        reportsContainer.getChildren().clear();
 
-            if (report != null) {
+        String query = searchField == null
+                ? ""
+                : safe(searchField.getText()).trim().toLowerCase();
 
-                reportsContainer
-                        .getChildren()
-                        .add(
-                                createReportCard(
-                                        report
-                                )
-                        );
+        List<ReportModel> filtered = new ArrayList<>();
+
+        for (ReportModel report : allReports) {
+
+            if (!matchesFilter(report)) {
+                continue;
             }
+
+            if (!matchesSearch(report, query)) {
+                continue;
+            }
+
+            filtered.add(report);
+        }
+
+        if (filtered.isEmpty()) {
+            showEmptyState(query);
+            return;
+        }
+
+        for (ReportModel report : filtered) {
+            reportsContainer.getChildren().add(
+                    createReportRow(report)
+            );
         }
     }
 
-    private void showEmptyState() {
+    private boolean matchesFilter(ReportModel report) {
 
-        VBox empty =
-                new VBox(10);
+        if ("All Reports".equals(activeFilter)) {
+            return true;
+        }
 
-        empty.setAlignment(
-                Pos.CENTER
-        );
+        String status = safe(report.getStatus());
 
-        empty.setPadding(
-                new Insets(
-                        90,
-                        20,
-                        90,
-                        20
-                )
-        );
+        if ("Under Review".equals(activeFilter)) {
+            return isUnderReview(status);
+        }
 
-        Label icon =
-                new Label("⚑");
-
-        icon.setStyle(
-                "-fx-text-fill: " +
-                        LIGHT_PURPLE + ";" +
-                "-fx-font-size: 55px;"
-        );
-
-        Label title =
-                new Label(
-                        "No reports yet"
-                );
-
-        title.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 22px;" +
-                "-fx-font-weight: bold;"
-        );
-
-        Label description =
-                new Label(
-                        "Reports you submit will appear here."
-                );
-
-        description.setStyle(
-                "-fx-text-fill: " +
-                        MUTED + ";" +
-                "-fx-font-size: 14px;"
-        );
-
-        empty.getChildren().addAll(
-                icon,
-                title,
-                description
-        );
-
-        reportsContainer
-                .getChildren()
-                .add(empty);
+        return activeFilter.equalsIgnoreCase(status);
     }
 
-    private VBox createReportCard(
-            ReportModel report) {
+    private boolean matchesSearch(
+            ReportModel report,
+            String query) {
 
-        VBox card =
-                new VBox(14);
+        if (query.isBlank()) {
+            return true;
+        }
 
-        card.setPadding(
-                new Insets(18)
+        String searchable = (
+                safe(report.getReportId()) + " " +
+                safe(report.getTargetType()) + " " +
+                safe(report.getTargetId()) + " " +
+                safe(report.getReason()) + " " +
+                safe(report.getDescription()) + " " +
+                safe(report.getStatus())
+        ).toLowerCase();
+
+        return searchable.contains(query);
+    }
+
+    private boolean isUnderReview(String status) {
+        return "Under Review".equalsIgnoreCase(status)
+                || "In Review".equalsIgnoreCase(status)
+                || "Review".equalsIgnoreCase(status);
+    }
+
+    private void showEmptyState(String query) {
+
+        VBox empty = new VBox(4);
+        empty.setAlignment(Pos.CENTER);
+        empty.setPadding(new Insets(25, 10, 25, 10));
+
+        Label icon = new Label("⌕");
+        icon.setStyle(
+                "-fx-text-fill:" + LIGHT_PURPLE + ";" +
+                "-fx-font-size:20px;"
         );
 
-        card.setStyle(
-                "-fx-background-color: " +
-                        CARD + ";" +
-                "-fx-border-color: " +
-                        BORDER + ";" +
-                "-fx-border-width: 1.1;" +
-                "-fx-border-radius: 15;" +
-                "-fx-background-radius: 15;"
+        Label title = new Label(
+                query.isBlank()
+                        ? "No reports yet"
+                        : "No matching reports"
+        );
+        title.setStyle(
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:11px;" +
+                "-fx-font-weight:bold;"
         );
 
-        HBox top =
-                new HBox(12);
-
-        top.setAlignment(
-                Pos.CENTER_LEFT
+        Label text = new Label(
+                query.isBlank()
+                        ? "Reports you submit will appear here."
+                        : "Try a different search or filter."
+        );
+        text.setStyle(
+                "-fx-text-fill:" + MUTED + ";" +
+                "-fx-font-size:8px;"
         );
 
-        VBox reportInfo =
-                new VBox(4);
+        empty.getChildren().addAll(icon, title, text);
+        reportsContainer.getChildren().add(empty);
+    }
 
-        Label reportId =
-                new Label(
-                        safe(
-                                report.getReportId()
-                        )
-                );
+    private HBox createReportRow(ReportModel report) {
 
-        reportId.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 15px;" +
-                "-fx-font-weight: bold;"
+        HBox row = new HBox(10);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setPadding(new Insets(8, 9, 8, 9));
+        row.setStyle(reportRowStyle(false));
+
+        VBox iconBox = new VBox();
+        iconBox.setAlignment(Pos.CENTER);
+        iconBox.setPrefSize(23, 23);
+        iconBox.setMinSize(23, 23);
+        iconBox.setStyle(
+                "-fx-background-color:" + getReasonBackground(report.getReason()) + ";" +
+                "-fx-background-radius:5;"
         );
 
-        Label date =
-                new Label(
-                        formatDate(
-                                report.getCreatedAt()
-                        )
-                );
-
-        date.setStyle(
-                "-fx-text-fill: " +
-                        MUTED + ";" +
-                "-fx-font-size: 10px;"
+        Label icon = new Label(getReasonIcon(report.getReason()));
+        icon.setStyle(
+                "-fx-text-fill:" + getReasonColor(report.getReason()) + ";" +
+                "-fx-font-size:10px;"
         );
+        iconBox.getChildren().add(icon);
 
-        reportInfo.getChildren().addAll(
-                reportId,
-                date
+        VBox info = new VBox(2);
+        info.setMinWidth(140);
+
+        Label reason = new Label(
+                displayReason(report.getReason())
         );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        Label status =
-                new Label(
-                        safe(
-                                report.getStatus()
-                        )
-                );
-
-        status.setPadding(
-                new Insets(
-                        6,
-                        12,
-                        6,
-                        12
-                )
-        );
-
-        status.setStyle(
-                "-fx-background-color: " +
-                        getStatusColor(
-                                report.getStatus()
-                        ) +
-                        ";" +
-                "-fx-background-radius: 8;" +
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 10px;" +
-                "-fx-font-weight: bold;"
-        );
-
-        top.getChildren().addAll(
-                reportInfo,
-                spacer,
-                status
-        );
-
-        HBox targetRow =
-                new HBox(12);
-
-        Label targetType =
-                new Label(
-                        safe(
-                                report.getTargetType()
-                        )
-                );
-
-        targetType.setPadding(
-                new Insets(
-                        6,
-                        10,
-                        6,
-                        10
-                )
-        );
-
-        targetType.setStyle(
-                "-fx-background-color: #35274A;" +
-                "-fx-background-radius: 7;" +
-                "-fx-text-fill: " +
-                        LIGHT_PURPLE + ";" +
-                "-fx-font-size: 10px;"
-        );
-
-        Label targetId =
-                new Label(
-                        "Target: " +
-                                safe(
-                                        report.getTargetId()
-                                )
-                );
-
-        targetId.setStyle(
-                "-fx-text-fill: " +
-                        MUTED + ";" +
-                "-fx-font-size: 11px;"
-        );
-
-        targetRow.getChildren().addAll(
-                targetType,
-                targetId
-        );
-
-        Label reason =
-                new Label(
-                        safe(
-                                report.getReason()
-                        )
-                );
-
         reason.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 16px;" +
-                "-fx-font-weight: bold;"
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:8px;" +
+                "-fx-font-weight:bold;"
         );
 
-        Label description =
-                new Label(
-                        safe(
-                                report.getDescription()
-                        )
-                );
+        Label target = new Label(
+                safe(report.getTargetType()) +
+                (safe(report.getTargetId()).isBlank()
+                        ? ""
+                        : " • " + safe(report.getTargetId()))
+        );
+        target.setStyle(
+                "-fx-text-fill:" + MUTED + ";" +
+                "-fx-font-size:7px;"
+        );
 
-        description.setWrapText(true);
+        info.getChildren().addAll(reason, target);
 
+        Label description = new Label(
+                trimText(safe(report.getDescription()), 48)
+        );
+        description.setWrapText(false);
         description.setStyle(
-                "-fx-text-fill: " +
-                        MUTED + ";" +
-                "-fx-font-size: 12px;"
+                "-fx-text-fill:#C7BDCC;" +
+                "-fx-font-size:7px;"
+        );
+        description.setPrefWidth(150);
+        description.setMaxWidth(150);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        VBox dateBox = new VBox(2);
+        dateBox.setMinWidth(70);
+
+        Label date = new Label(
+                formatShortDate(report.getCreatedAt())
+        );
+        date.setStyle(
+                "-fx-text-fill:" + MUTED + ";" +
+                "-fx-font-size:7px;"
         );
 
-        HBox bottom =
-                new HBox();
-
-        bottom.setAlignment(
-                Pos.CENTER_LEFT
+        Label time = new Label(
+                formatShortTime(report.getCreatedAt())
+        );
+        time.setStyle(
+                "-fx-text-fill:#75687E;" +
+                "-fx-font-size:7px;"
         );
 
-        Label updated =
-                new Label(
-                        "Last updated: " +
-                                formatDate(
-                                        report.getUpdatedAt()
-                                )
-                );
+        dateBox.getChildren().addAll(date, time);
 
-        updated.setStyle(
-                "-fx-text-fill: " +
-                        MUTED + ";" +
-                "-fx-font-size: 10px;"
+        Label status = new Label(
+                displayStatus(report.getStatus())
+        );
+        status.setMinWidth(62);
+        status.setAlignment(Pos.CENTER);
+        status.setPadding(new Insets(4, 6, 4, 6));
+        status.setStyle(statusStyle(report.getStatus()));
+
+        Button details = new Button("View Details  →");
+        details.setPrefHeight(22);
+        details.setStyle(
+                "-fx-background-color:transparent;" +
+                "-fx-border-color:#6330AE;" +
+                "-fx-border-radius:4;" +
+                "-fx-background-radius:4;" +
+                "-fx-text-fill:" + LIGHT_PURPLE + ";" +
+                "-fx-font-size:7px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-cursor:hand;"
+        );
+        details.setOnAction(e -> showReportDetails(report));
+
+        row.getChildren().addAll(
+                iconBox,
+                info,
+                description,
+                spacer,
+                dateBox,
+                status,
+                details
         );
 
-        bottom.getChildren().add(
-                updated
+        row.setOnMouseEntered(e ->
+                row.setStyle(reportRowStyle(true))
         );
+        row.setOnMouseExited(e ->
+                row.setStyle(reportRowStyle(false))
+        );
+
+        return row;
+    }
+
+    private String reportRowStyle(boolean hover) {
+        return "-fx-background-color:" +
+                (hover ? "#1E1428" : "#17101F") + ";" +
+                "-fx-border-color:" +
+                (hover ? BORDER_ACTIVE : "#2A2034") + ";" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:6;" +
+                "-fx-background-radius:6;";
+    }
+
+    private void showReportDetails(ReportModel report) {
+
+        VBox card = new VBox(11);
+        card.setPadding(new Insets(18));
+        card.setMaxWidth(520);
+        card.setStyle(
+                "-fx-background-color:" + CARD + ";" +
+                "-fx-border-color:" + BORDER_ACTIVE + ";" +
+                "-fx-border-radius:10;" +
+                "-fx-background-radius:10;"
+        );
+
+        Label title = new Label("Report Details");
+        title.setStyle(
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:16px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        Label id = detailLabel(
+                "Report ID: " + safe(report.getReportId())
+        );
+        Label type = detailLabel(
+                "Target: " + safe(report.getTargetType()) +
+                "  " + safe(report.getTargetId())
+        );
+        Label reason = detailLabel(
+                "Reason: " + displayReason(report.getReason())
+        );
+        Label date = detailLabel(
+                "Submitted: " + formatDate(report.getCreatedAt())
+        );
+
+        Label status = new Label(
+                displayStatus(report.getStatus())
+        );
+        status.setPadding(new Insets(5, 10, 5, 10));
+        status.setStyle(statusStyle(report.getStatus()));
+
+        TextArea description = new TextArea(
+                safe(report.getDescription())
+        );
+        description.setEditable(false);
+        description.setWrapText(true);
+        description.setPrefRowCount(4);
+        description.setStyle(
+                "-fx-control-inner-background:#140C1C;" +
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:6;" +
+                "-fx-background-radius:6;"
+        );
+
+        Button close = new Button("Close");
+        close.setStyle(
+                "-fx-background-color:#2A1A38;" +
+                "-fx-border-color:" + BORDER_ACTIVE + ";" +
+                "-fx-border-radius:5;" +
+                "-fx-background-radius:5;" +
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:9px;" +
+                "-fx-cursor:hand;"
+        );
+
+        HBox footer = new HBox(close);
+        footer.setAlignment(Pos.CENTER_RIGHT);
 
         card.getChildren().addAll(
-                top,
-                targetRow,
-                reason,
-                description,
-                bottom
+                title, id, type, reason, date, status,
+                description, footer
         );
 
-        card.setOnMouseEntered(
-                e ->
-                        card.setStyle(
-                                "-fx-background-color: #201928;" +
-                                "-fx-border-color: #A05AE0;" +
-                                "-fx-border-width: 1.5;" +
-                                "-fx-border-radius: 15;" +
-                                "-fx-background-radius: 15;" +
-                                "-fx-effect: dropshadow(" +
-                                "gaussian, rgba(141,73,210,0.30)," +
-                                "15, 0, 0, 4);"
-                        )
-        );
+        showOverlay(card, close);
+    }
 
-        card.setOnMouseExited(
-                e ->
-                        card.setStyle(
-                                "-fx-background-color: " +
-                                        CARD + ";" +
-                                "-fx-border-color: " +
-                                        BORDER + ";" +
-                                "-fx-border-width: 1.1;" +
-                                "-fx-border-radius: 15;" +
-                                "-fx-background-radius: 15;"
-                        )
+    private Label detailLabel(String text) {
+        Label label = new Label(text);
+        label.setStyle(
+                "-fx-text-fill:" + MUTED + ";" +
+                "-fx-font-size:9px;"
         );
-
-        return card;
+        return label;
     }
 
     private void showSubmitForm() {
 
-        VBox form =
-                new VBox(14);
-
-        form.setPadding(
-                new Insets(22)
-        );
-
-        form.setMaxWidth(650);
-
+        VBox form = new VBox(14);
+        form.setPadding(new Insets(24));
+        form.setMaxWidth(560);
+        form.setMinWidth(520);
         form.setStyle(
-                "-fx-background-color: #191522;" +
-                "-fx-border-color: " +
-                        BORDER + ";" +
-                "-fx-border-radius: 16;" +
-                "-fx-background-radius: 16;"
+                "-fx-background-color:" + CARD + ";" +
+                "-fx-border-color:" + BORDER_ACTIVE + ";" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:14;" +
+                "-fx-background-radius:14;"
         );
 
-        Label title =
-                new Label(
-                        "Submit a Report"
-                );
+        HBox titleRow = new HBox();
+        titleRow.setAlignment(Pos.CENTER_LEFT);
 
+        VBox titleBox = new VBox(4);
+
+        Label title = new Label("Submit a Report");
         title.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 21px;" +
-                "-fx-font-weight: bold;"
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:20px;" +
+                "-fx-font-weight:bold;"
         );
 
-        TextField typeField =
-                createField(
-                        "Target Type"
-                );
+        Label subtitle = new Label(
+                "Tell us what went wrong. We will review your report."
+        );
+        subtitle.setStyle(
+                "-fx-text-fill:" + MUTED + ";" +
+                "-fx-font-size:10px;"
+        );
 
-        TextField targetField =
-                createField(
-                        "Target ID"
-                );
+        titleBox.getChildren().addAll(title, subtitle);
+        titleRow.getChildren().add(titleBox);
 
-        TextField reasonField =
-                createField(
-                        "Reason"
-                );
+        VBox targetSection = new VBox(6);
+        Label targetLabel = createFormLabel("What is this report about? *");
 
-        TextArea descriptionField =
-                new TextArea();
+        ComboBox<String> typeField = new ComboBox<>();
+        typeField.getItems().addAll(
+                "Auction",
+                "Item / Product",
+                "Seller / Dealer",
+                "Payment",
+                "Account",
+                "Other"
+        );
+        typeField.setPromptText("Select report type");
+        typeField.setMaxWidth(Double.MAX_VALUE);
+        styleComboBox(typeField);
 
+        Label targetHint = createHelpText(
+                "Choose the area where you experienced the problem."
+        );
+
+        targetSection.getChildren().addAll(
+                targetLabel, typeField, targetHint
+        );
+
+        VBox idSection = new VBox(6);
+        Label idLabel = createFormLabel("Related ID or reference *");
+        TextField targetField = createField(
+                "Example: AUC-12345, item ID, payment ID"
+        );
+        Label idHint = createHelpText(
+                "Enter the ID related to this issue so we can investigate it."
+        );
+        idSection.getChildren().addAll(idLabel, targetField, idHint);
+
+        VBox reasonSection = new VBox(6);
+        Label reasonLabel = createFormLabel("Reason for reporting *");
+
+        ComboBox<String> reasonField = new ComboBox<>();
+        reasonField.getItems().addAll(
+                "Auction Issue",
+                "Payment Issue",
+                "Wrong Product / Listing",
+                "Seller / Dealer Issue",
+                "Fraud or Suspicious Activity",
+                "Account Issue",
+                "Other"
+        );
+        reasonField.setPromptText("Select a reason");
+        reasonField.setMaxWidth(Double.MAX_VALUE);
+        styleComboBox(reasonField);
+
+        reasonSection.getChildren().addAll(reasonLabel, reasonField);
+
+        VBox descriptionSection = new VBox(6);
+        Label descriptionLabel = createFormLabel("Describe the issue *");
+
+        TextArea descriptionField = new TextArea();
         descriptionField.setPromptText(
-                "Describe the issue..."
+                "Explain what happened and include any useful details..."
         );
-
-        descriptionField.setPrefRowCount(4);
-
+        descriptionField.setPrefRowCount(5);
         descriptionField.setWrapText(true);
-
         descriptionField.setStyle(
-                "-fx-control-inner-background: #211A29;" +
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-prompt-text-fill: " +
-                        MUTED + ";" +
-                "-fx-border-color: " +
-                        BORDER + ";" +
-                "-fx-border-radius: 9;" +
-                "-fx-background-radius: 9;"
+                "-fx-control-inner-background:#140C1C;" +
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-prompt-text-fill:#75687E;" +
+                "-fx-font-size:10px;" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;"
         );
 
-        HBox buttons =
-                new HBox(10);
-
-        buttons.setAlignment(
-                Pos.CENTER_RIGHT
+        Label descriptionHint = createHelpText(
+                "Please provide enough information for the support team to understand the problem."
         );
 
-        Button cancel =
-                new Button(
-                        "Cancel"
-                );
-
-        cancel.setStyle(
-                "-fx-background-color: transparent;" +
-                "-fx-border-color: " +
-                        BORDER + ";" +
-                "-fx-border-radius: 9;" +
-                "-fx-text-fill: " +
-                        WHITE + ";"
+        descriptionSection.getChildren().addAll(
+                descriptionLabel, descriptionField, descriptionHint
         );
 
-        Button submit =
-                new Button(
-                        "Submit Report"
-                );
-
-        submit.setStyle(
-                "-fx-background-color: linear-gradient(" +
-                        "to right, #6C2AA9, #8D49D2);" +
-                "-fx-background-radius: 9;" +
-                "-fx-text-fill: white;" +
-                "-fx-font-weight: bold;"
-        );
-
-        Label message =
-                new Label();
-
+        Label message = new Label();
+        message.setWrapText(true);
         message.setStyle(
-                "-fx-text-fill: #FF6478;" +
-                "-fx-font-size: 11px;"
+                "-fx-text-fill:#FF8792;" +
+                "-fx-font-size:9px;" +
+                "-fx-font-weight:bold;"
         );
 
-        buttons.getChildren().addAll(
-                cancel,
-                submit
+        Button cancel = new Button("Cancel");
+        cancel.setPrefHeight(34);
+        cancel.setPadding(new Insets(0, 16, 0, 16));
+        cancel.setStyle(
+                "-fx-background-color:#1A1021;" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:7;" +
+                "-fx-background-radius:7;" +
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:10px;" +
+                "-fx-cursor:hand;"
         );
+
+        Button submit = new Button("Submit Report");
+        submit.setPrefHeight(34);
+        submit.setPadding(new Insets(0, 18, 0, 18));
+        submit.setStyle(
+                "-fx-background-color:linear-gradient(to right, #6330AE, #8B4DE2);" +
+                "-fx-background-radius:7;" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:10px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-cursor:hand;"
+        );
+
+        HBox buttons = new HBox(9, cancel, submit);
+        buttons.setAlignment(Pos.CENTER_RIGHT);
 
         form.getChildren().addAll(
-                title,
-                typeField,
-                targetField,
-                reasonField,
-                descriptionField,
+                titleRow,
+                targetSection,
+                idSection,
+                reasonSection,
+                descriptionSection,
                 message,
                 buttons
         );
 
-        StackPane overlay =
-                new StackPane();
+        StackPane overlay = createOverlay(form);
 
-        overlay.setStyle(
-                "-fx-background-color: rgba(0,0,0,0.65);"
-        );
+        cancel.setOnAction(e -> pageRoot.getChildren().remove(overlay));
 
-        StackPane.setAlignment(
-                form,
-                Pos.CENTER
-        );
+        submit.setOnAction(e -> {
 
-        overlay.getChildren().add(
-                form
-        );
+            message.setText("");
 
-        submit.setOnAction(
-                e -> {
+            if (buyerId == null || buyerId.isBlank()) {
+                message.setText("Your buyer session is missing. Please log in again and try once more.");
+                return;
+            }
 
-                    if (
-                            typeField.getText()
-                                    .isBlank() ||
-                            targetField.getText()
-                                    .isBlank() ||
-                            reasonField.getText()
-                                    .isBlank()
-                    ) {
+            if (typeField.getValue() == null) {
+                message.setText("Please select what your report is about.");
+                return;
+            }
 
-                        message.setText(
-                                "Please fill all required fields."
-                        );
+            if (targetField.getText() == null || targetField.getText().trim().isBlank()) {
+                message.setText("Please enter the related ID or reference.");
+                return;
+            }
 
-                        return;
-                    }
+            if (reasonField.getValue() == null) {
+                message.setText("Please select a reason for the report.");
+                return;
+            }
 
-                    boolean success =
-                            reportController.submitReport(
-                                    buyerId,
-                                    typeField.getText()
-                                            .trim(),
-                                    targetField.getText()
-                                            .trim(),
-                                    reasonField.getText()
-                                            .trim(),
-                                    descriptionField
-                                            .getText()
-                                            .trim()
-                            );
+            if (descriptionField.getText() == null || descriptionField.getText().trim().isBlank()) {
+                message.setText("Please describe the issue before submitting.");
+                return;
+            }
 
-                    if (success) {
+            boolean success = false;
 
-                        refreshReports();
-
-                        StackPane parent =
-                                (StackPane)
-                                        getContent()
-                                                .getParent();
-
-                        if (parent != null) {
-                            parent.getChildren()
-                                    .remove(
-                                            overlay
-                                    );
-                        }
-
-                    } else {
-
-                        message.setText(
-                                "Unable to submit report."
-                        );
-                    }
-                }
-        );
-
-        cancel.setOnAction(
-                e -> {
-
-                    StackPane parent =
-                            (StackPane)
-                                    getContent()
-                                            .getParent();
-
-                    if (parent != null) {
-
-                        parent.getChildren()
-                                .remove(
-                                        overlay
-                                );
-                    }
-                }
-        );
-
-        VBox wrapper =
-                getContent();
-
-        StackPane root =
-                new StackPane(
-                        wrapper,
-                        overlay
+            try {
+                success = reportController.submitReport(
+                        buyerId.trim(),
+                        typeField.getValue().trim(),
+                        targetField.getText().trim(),
+                        reasonField.getValue().trim(),
+                        descriptionField.getText().trim()
                 );
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
 
-        if (wrapper.getParent() instanceof Pane) {
+            if (success) {
+                pageRoot.getChildren().remove(overlay);
+                refreshReports();
+            } else {
+                message.setText(
+                        "We could not submit the report. Please check the related ID and try again."
+                );
+            }
+        });
 
-            Pane parent =
-                    (Pane)
-                            wrapper.getParent();
-
-            int index =
-                    parent.getChildren()
-                            .indexOf(wrapper);
-
-            parent.getChildren()
-                    .set(
-                            index,
-                            root
-                    );
-        }
+        pageRoot.getChildren().add(overlay);
     }
 
-    private TextField createField(
-            String prompt) {
+    private Label createFormLabel(String text) {
+        Label label = new Label(text);
+        label.setStyle(
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:10px;" +
+                "-fx-font-weight:bold;"
+        );
+        return label;
+    }
 
-        TextField field =
-                new TextField();
+    private Label createHelpText(String text) {
+        Label label = new Label(text);
+        label.setStyle(
+                "-fx-text-fill:#75687E;" +
+                "-fx-font-size:8px;"
+        );
+        return label;
+    }
 
-        field.setPromptText(
-                prompt
+    private void styleComboBox(ComboBox<String> comboBox) {
+        comboBox.setPrefHeight(36);
+        comboBox.setStyle(
+                "-fx-background-color:#140C1C;" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-font-size:10px;"
         );
 
-        field.setPrefHeight(42);
+        comboBox.setOnMouseEntered(e -> comboBox.setStyle(
+                "-fx-background-color:#1A1021;" +
+                "-fx-border-color:" + BORDER_ACTIVE + ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-font-size:10px;"
+        ));
 
+        comboBox.setOnMouseExited(e -> comboBox.setStyle(
+                "-fx-background-color:#140C1C;" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-font-size:10px;"
+        ));
+    }
+
+    private void showOverlay(Node content, Button closeButton) {
+        StackPane overlay = createOverlay(content);
+        closeButton.setOnAction(e -> pageRoot.getChildren().remove(overlay));
+        pageRoot.getChildren().add(overlay);
+    }
+
+    private StackPane createOverlay(Node content) {
+        StackPane overlay = new StackPane(content);
+        overlay.setStyle(
+                "-fx-background-color:rgba(0,0,0,0.72);"
+        );
+        return overlay;
+    }
+
+    private TextField createField(String prompt) {
+        TextField field = new TextField();
+        field.setPromptText(prompt);
+        field.setPrefHeight(34);
         field.setStyle(
-                "-fx-background-color: #211A29;" +
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-prompt-text-fill: " +
-                        MUTED + ";" +
-                "-fx-border-color: " +
-                        BORDER + ";" +
-                "-fx-border-radius: 9;" +
-                "-fx-background-radius: 9;"
+                "-fx-background-color:#140C1C;" +
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-prompt-text-fill:#75687E;" +
+                "-fx-font-size:9px;" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:6;" +
+                "-fx-background-radius:6;"
         );
-
         return field;
     }
 
-    private String getStatusColor(
-            String status) {
+    private String statusStyle(String status) {
 
-        if ("Pending".equalsIgnoreCase(
-                status
-        )) {
-
-            return "#70551F";
+        if ("Pending".equalsIgnoreCase(status)) {
+            return badgeStyle("#6B4C13", "#F1B43B");
         }
 
-        if ("Resolved".equalsIgnoreCase(
-                status
-        )) {
-
-            return "#28563E";
+        if (isUnderReview(safe(status))) {
+            return badgeStyle("#123B66", "#56A6FF");
         }
 
-        if ("Rejected".equalsIgnoreCase(
-                status
-        )) {
-
-            return "#71343D";
+        if ("Resolved".equalsIgnoreCase(status)) {
+            return badgeStyle("#164A32", "#66D596");
         }
 
-        return "#7136A0";
+        if ("Rejected".equalsIgnoreCase(status)) {
+            return badgeStyle("#5A1C28", "#FF7380");
+        }
+
+        return badgeStyle("#33223F", LIGHT_PURPLE);
     }
 
-    private String formatDate(
-            String value) {
+    private String badgeStyle(String background, String text) {
+        return "-fx-background-color:" + background + ";" +
+                "-fx-background-radius:4;" +
+                "-fx-text-fill:" + text + ";" +
+                "-fx-font-size:7px;" +
+                "-fx-font-weight:bold;";
+    }
 
-        if (value == null ||
-                value.isBlank()) {
-
-            return "N/A";
+    private String displayStatus(String status) {
+        if (isUnderReview(safe(status))) {
+            return "Under Review";
         }
+        return safe(status).isBlank() ? "Pending" : safe(status);
+    }
 
+    private String displayReason(String reason) {
+        return safe(reason).isBlank() ? "Report" : safe(reason);
+    }
+
+    private String getReasonIcon(String reason) {
+        String value = safe(reason).toLowerCase();
+        if (value.contains("payment") || value.contains("wallet")) return "▣";
+        if (value.contains("auction") || value.contains("bid")) return "◆";
+        if (value.contains("seller") || value.contains("user")) return "◉";
+        if (value.contains("fraud") || value.contains("suspicious")) return "!";
+        return "●";
+    }
+
+    private String getReasonColor(String reason) {
+        String value = safe(reason).toLowerCase();
+        if (value.contains("payment") || value.contains("wallet")) return "#F0C14B";
+        if (value.contains("auction") || value.contains("bid")) return "#59A9FF";
+        if (value.contains("seller") || value.contains("user")) return "#60D495";
+        if (value.contains("fraud") || value.contains("suspicious")) return "#FF6D7A";
+        return LIGHT_PURPLE;
+    }
+
+    private String getReasonBackground(String reason) {
+        String value = safe(reason).toLowerCase();
+        if (value.contains("payment") || value.contains("wallet")) return "#493716";
+        if (value.contains("auction") || value.contains("bid")) return "#173754";
+        if (value.contains("seller") || value.contains("user")) return "#153D2B";
+        if (value.contains("fraud") || value.contains("suspicious")) return "#4D1D2A";
+        return "#302040";
+    }
+
+    private String trimText(String value, int max) {
+        if (value == null || value.isBlank()) return "No description provided";
+        if (value.length() <= max) return value;
+        return value.substring(0, max - 3) + "...";
+    }
+
+    private String formatShortDate(String value) {
+        LocalDateTime date = parseDate(value);
+        if (date == null) return "N/A";
+        return date.format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
+    }
+
+    private String formatShortTime(String value) {
+        LocalDateTime date = parseDate(value);
+        if (date == null) return "";
+        return date.format(DateTimeFormatter.ofPattern("hh:mm a"));
+    }
+
+    private String formatDate(String value) {
+        LocalDateTime date = parseDate(value);
+        if (date == null) return safe(value).isBlank() ? "N/A" : value;
+        return date.format(
+                DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a")
+        );
+    }
+
+    private LocalDateTime parseDate(String value) {
+        if (value == null || value.isBlank()) return null;
         try {
-
-            LocalDateTime date =
-                    LocalDateTime.parse(
-                            value
-                    );
-
-            return date.format(
-                    DateTimeFormatter.ofPattern(
-                            "dd MMM yyyy, hh:mm a"
-                    )
-            );
-
+            return LocalDateTime.parse(value);
         } catch (Exception e) {
-
-            return value;
+            return null;
         }
     }
 
-    private String safe(
-            String value) {
-
-        return value == null
-                ? ""
-                : value;
+    private String safe(String value) {
+        return value == null ? "" : value;
     }
 }

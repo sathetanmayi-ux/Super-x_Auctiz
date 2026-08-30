@@ -159,4 +159,33 @@ public class BuyerModel {
     public void setUpdatedAt(String updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    // 1. Add field for profile image URL/URI
+private String profileImage;
+
+// 2. Add getter & setter for profileImage
+public String getProfileImage() {
+    return profileImage;
+}
+
+public void setProfileImage(String profileImage) {
+    this.profileImage = profileImage;
+}
+
+// 3. Add setters for editable fields (if not already present)
+public void setFullName1(String fullName) {
+    this.fullName = fullName;
+}
+
+public void setPhone1(String phone) {
+    this.phone = phone;
+}
+
+public void setCity1(String city) {
+    this.city = city;
+}
+
+public void setState1(String state) {
+    this.state = state;
+}
 }

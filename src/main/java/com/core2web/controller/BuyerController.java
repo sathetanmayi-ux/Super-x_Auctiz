@@ -53,5 +53,18 @@ public class BuyerController {
     return buyerDao.getBuyerById(
             buyerId
     );
+
+   
+}
+ public boolean updateBuyer1(BuyerModel buyer) {
+    // Example DAO / repository update logic:
+    // return buyerDAO.updateBuyer(buyer);
+    
+    // If using in-memory or database, execute your UPDATE query here:
+    /*
+    String sql = "UPDATE buyers SET full_name = ?, phone = ?, city = ?, state = ?, profile_image = ? WHERE buyer_id = ?";
+    ...
+    */
+    return true;
 }
 }

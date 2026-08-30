@@ -3,8 +3,8 @@ package com.core2web.view;
 import com.core2web.controller.LoginController;
 import com.core2web.controller.UserController;
 import com.core2web.model.UserModel;
-import com.core2web.view.buyer.BuyerHomePage;
-import com.core2web.view.admin.AdminHomePage;
+import com.core2web.view.Admin.AdminHomePage;
+import com.core2web.view.Buyer.BuyerHomePage;
 import com.core2web.view.dealer.DealerHomePage;
 
 import javafx.geometry.Insets;
