@@ -22,8 +22,7 @@ public class WalletController {
 
         WalletModel existing =
                 walletDao.getByBuyerId(
-                        buyerId
-                );
+                        buyerId);
 
         if (existing != null) {
             return false;
@@ -88,6 +87,8 @@ public class WalletController {
 
         if (buyerId == null ||
                 buyerId.isBlank() ||
+                Double.isNaN(amount) ||
+                Double.isInfinite(amount) ||
                 amount <= 0) {
 
             return false;
@@ -95,8 +96,7 @@ public class WalletController {
 
         WalletModel wallet =
                 walletDao.getByBuyerId(
-                        buyerId
-                );
+                        buyerId);
 
         if (wallet == null) {
             return false;
@@ -114,6 +114,8 @@ public class WalletController {
 
         if (buyerId == null ||
                 buyerId.isBlank() ||
+                Double.isNaN(amount) ||
+                Double.isInfinite(amount) ||
                 amount <= 0) {
 
             return false;
@@ -121,14 +123,9 @@ public class WalletController {
 
         WalletModel wallet =
                 walletDao.getByBuyerId(
-                        buyerId
-                );
+                        buyerId);
 
         if (wallet == null) {
-            return false;
-        }
-
-        if (wallet.getBalance() < amount) {
             return false;
         }
 
@@ -149,8 +146,7 @@ public class WalletController {
 
         WalletModel wallet =
                 walletDao.getByBuyerId(
-                        buyerId
-                );
+                        buyerId);
 
         if (wallet == null) {
             return 0.0;

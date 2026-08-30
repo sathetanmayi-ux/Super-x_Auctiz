@@ -90,6 +90,7 @@ public class WalletDao {
                         );
 
                 if (wallet != null) {
+
                     return wallet;
                 }
             }
@@ -124,41 +125,72 @@ public class WalletDao {
         return false;
     }
 
+    /*
+     * Adds money to wallet using a Firestore transaction.
+     */
     public boolean addBalance(
             String walletId,
             double amount) {
 
+        if (walletId == null ||
+                walletId.isBlank() ||
+                amount <= 0) {
+
+            return false;
+        }
+
         try {
 
-            WalletModel wallet =
-                    getWallet(walletId);
+            db.runTransaction(transaction -> {
 
-            if (wallet == null) {
-                return false;
-            }
+                DocumentSnapshot snapshot =
+                        transaction.get(
+                                db.collection("Wallets")
+                                        .document(walletId)
+                        ).get();
 
-            double newBalance =
-                    wallet.getBalance() + amount;
+                if (!snapshot.exists()) {
 
-            Map<String, Object> updates =
-                    new HashMap<>();
+                    throw new IllegalStateException(
+                            "Wallet does not exist"
+                    );
+                }
 
-            updates.put(
-                    "balance",
-                    newBalance
-            );
+                Double currentBalance =
+                        snapshot.getDouble("balance");
 
-            updates.put(
-                    "updatedAt",
-                    String.valueOf(
-                            System.currentTimeMillis()
-                    )
-            );
+                if (currentBalance == null) {
 
-            db.collection("Wallets")
-                    .document(walletId)
-                    .update(updates)
-                    .get();
+                    currentBalance = 0.0;
+                }
+
+                double newBalance =
+                        currentBalance + amount;
+
+                Map<String, Object> updates =
+                        new HashMap<>();
+
+                updates.put(
+                        "balance",
+                        newBalance
+                );
+
+                updates.put(
+                        "updatedAt",
+                        String.valueOf(
+                                System.currentTimeMillis()
+                        )
+                );
+
+                transaction.update(
+                        db.collection("Wallets")
+                                .document(walletId),
+                        updates
+                );
+
+                return null;
+
+            }).get();
 
             return true;
 
@@ -170,45 +202,79 @@ public class WalletDao {
         return false;
     }
 
+    /*
+     * Deducts money from wallet using a Firestore transaction.
+     */
     public boolean deductBalance(
             String walletId,
             double amount) {
 
+        if (walletId == null ||
+                walletId.isBlank() ||
+                amount <= 0) {
+
+            return false;
+        }
+
         try {
 
-            WalletModel wallet =
-                    getWallet(walletId);
+            db.runTransaction(transaction -> {
 
-            if (wallet == null) {
-                return false;
-            }
+                DocumentSnapshot snapshot =
+                        transaction.get(
+                                db.collection("Wallets")
+                                        .document(walletId)
+                        ).get();
 
-            if (wallet.getBalance() < amount) {
-                return false;
-            }
+                if (!snapshot.exists()) {
 
-            double newBalance =
-                    wallet.getBalance() - amount;
+                    throw new IllegalStateException(
+                            "Wallet does not exist"
+                    );
+                }
 
-            Map<String, Object> updates =
-                    new HashMap<>();
+                Double currentBalance =
+                        snapshot.getDouble("balance");
 
-            updates.put(
-                    "balance",
-                    newBalance
-            );
+                if (currentBalance == null) {
 
-            updates.put(
-                    "updatedAt",
-                    String.valueOf(
-                            System.currentTimeMillis()
-                    )
-            );
+                    currentBalance = 0.0;
+                }
 
-            db.collection("Wallets")
-                    .document(walletId)
-                    .update(updates)
-                    .get();
+                if (currentBalance < amount) {
+
+                    throw new IllegalStateException(
+                            "Insufficient wallet balance"
+                    );
+                }
+
+                double newBalance =
+                        currentBalance - amount;
+
+                Map<String, Object> updates =
+                        new HashMap<>();
+
+                updates.put(
+                        "balance",
+                        newBalance
+                );
+
+                updates.put(
+                        "updatedAt",
+                        String.valueOf(
+                                System.currentTimeMillis()
+                        )
+                );
+
+                transaction.update(
+                        db.collection("Wallets")
+                                .document(walletId),
+                        updates
+                );
+
+                return null;
+
+            }).get();
 
             return true;
 

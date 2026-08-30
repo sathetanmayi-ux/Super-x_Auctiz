@@ -1,166 +1,621 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <title>AUCTIZ Payment</title>
+
+    <title>Auctiz Payment</title>
+
+    <!-- Razorpay Checkout -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
     <style>
+
         body {
+            margin: 0;
             background: #18051F;
             color: white;
             font-family: Arial, sans-serif;
+
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
+
             height: 100vh;
-            margin: 0;
         }
 
-        .container {
+        .box {
+
+            width: 360px;
+
+            padding: 30px;
+
             text-align: center;
+
+            background: #0A0D18;
+
+            border: 1px solid #292338;
+
+            border-radius: 16px;
         }
 
-        h2 {
-            margin-bottom: 10px;
+        .logo {
+
+            font-size: 26px;
+
+            font-weight: bold;
+
+            color: #C084FC;
+
+            margin-bottom: 15px;
         }
 
-        p {
+        .message {
+
             color: #AAA6B8;
+
+            font-size: 13px;
         }
+
+        .loader {
+
+            width: 30px;
+
+            height: 30px;
+
+            margin: 20px auto;
+
+            border: 3px solid #292338;
+
+            border-top: 3px solid #7020D5;
+
+            border-radius: 50%;
+
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+
+        }
+
     </style>
 
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
+
 
 <body>
 
-<div class="container">
-    <h2>AUCTIZ Wallet</h2>
-    <p id="status">Loading secure payment...</p>
-</div>
+    <div class="box">
 
-<script>
+        <div class="logo">
+            Auctiz
+        </div>
 
-window.startCheckout = function(
-    keyId,
-    orderId,
-    amount,
-    buyerName
-) {
+        <div
+            class="message"
+            id="message">
 
-    if (typeof window.Razorpay !== "function") {
+            Loading secure payment...
 
-        document.getElementById("status").innerText =
-            "Loading Razorpay...";
+        </div>
 
-        setTimeout(function() {
+        <div
+            class="loader"
+            id="loader">
+        </div>
 
-            window.startCheckout(
-                keyId,
-                orderId,
-                amount,
-                buyerName
-            );
+    </div>
 
-        }, 500);
 
-        return;
-    }
+    <script>
 
-    document.getElementById("status").innerText =
-        "Opening secure Razorpay Checkout...";
+        /*
+         * =====================================================
+         * VARIABLES
+         * =====================================================
+         */
 
-    var options = {
+        let isRazorpayLoaded = false;
 
-        key: keyId,
+        let checkoutData = null;
 
-        amount: amount,
+        let checkoutOpened = false;
 
-        currency: "INR",
 
-        name: "AUCTIZ",
+        /*
+         * =====================================================
+         * JAVA -> JAVASCRIPT
+         *
+         * BuyerWallet.java calls this function.
+         * =====================================================
+         */
 
-        description: "Wallet Recharge",
+        function startCheckout(
+            keyId,
+            orderId,
+            amount,
+            buyerName) {
 
-        order_id: orderId,
+            /*
+             * Store payment information.
+             */
+            checkoutData = {
 
-        prefill: {
-            name: buyerName
-        },
+                keyId: keyId,
 
-        theme: {
-            color: "#7020D5"
-        },
+                orderId: orderId,
 
-        handler: function(response) {
+                amount: amount,
+
+                buyerName: buyerName
+
+            };
+
+
+            document.getElementById(
+                "message"
+            ).innerText =
+                "Preparing secure payment...";
+
+
+            /*
+             * Razorpay may already be loaded.
+             */
+            checkRazorpay();
+
+        }
+
+
+        /*
+         * =====================================================
+         * CHECK RAZORPAY
+         * =====================================================
+         */
+
+        function checkRazorpay() {
+
+            /*
+             * Prevent Razorpay from being opened
+             * more than once.
+             */
+            if (checkoutOpened) {
+
+                return;
+
+            }
+
+
+            /*
+             * Check whether the Razorpay JavaScript
+             * object is available.
+             */
+            if (typeof Razorpay !== "undefined") {
+
+                isRazorpayLoaded = true;
+
+
+                document.getElementById(
+                    "loader"
+                ).style.display =
+                    "none";
+
+
+                document.getElementById(
+                    "message"
+                ).innerText =
+                    "Opening Razorpay...";
+
+
+                /*
+                 * Only open when Java has supplied
+                 * the order information.
+                 */
+                if (checkoutData !== null) {
+
+                    openCheckout();
+
+                }
+
+                return;
+
+            }
+
+
+            /*
+             * Razorpay is still loading.
+             */
+            document.getElementById(
+                "message"
+            ).innerText =
+                "Loading secure payment...";
+
+        }
+
+
+        /*
+         * =====================================================
+         * WAIT FOR RAZORPAY
+         *
+         * JavaFX WebView can take some time to load
+         * checkout.js.
+         * =====================================================
+         */
+
+        setInterval(
+            checkRazorpay,
+            500
+        );
+
+
+        /*
+         * =====================================================
+         * OPEN RAZORPAY CHECKOUT
+         * =====================================================
+         */
+
+        function openCheckout() {
+
+            /*
+             * Safety checks.
+             */
+
+            if (checkoutData === null) {
+
+                return;
+
+            }
+
+
+            if (checkoutOpened) {
+
+                return;
+
+            }
+
+
+            if (!isRazorpayLoaded ||
+                typeof Razorpay === "undefined") {
+
+                return;
+
+            }
+
+
+            /*
+             * Mark checkout as opened BEFORE
+             * calling Razorpay.
+             *
+             * This prevents the interval from
+             * opening it repeatedly.
+             */
+            checkoutOpened = true;
+
+
+            const data =
+                checkoutData;
+
+
+            /*
+             * Validate payment information.
+             */
+
+            if (!data.keyId ||
+                !data.orderId ||
+                !data.amount) {
+
+                checkoutOpened = false;
+
+                sendFailure(
+                    "Invalid payment information."
+                );
+
+                return;
+
+            }
+
+
+            try {
+
+                /*
+                 * Razorpay configuration.
+                 */
+
+                const options = {
+
+                    key:
+                        data.keyId,
+
+                    amount:
+                        data.amount,
+
+                    currency:
+                        "INR",
+
+                    name:
+                        "Auctiz",
+
+                    description:
+                        "Wallet Recharge",
+
+                    order_id:
+                        data.orderId,
+
+
+                    /*
+                     * Buyer information.
+                     */
+
+                    prefill: {
+
+                        name:
+                            data.buyerName || ""
+
+                    },
+
+
+                    /*
+                     * Auctiz theme.
+                     */
+
+                    theme: {
+
+                        color:
+                            "#7020D5"
+
+                    },
+
+
+                    /*
+                     * SUCCESS
+                     */
+
+                    handler:
+                        function(response) {
+
+                            try {
+
+                                if (!response) {
+
+                                    sendFailure(
+                                        "Empty Razorpay response."
+                                    );
+
+                                    return;
+
+                                }
+
+
+                                const paymentId =
+                                    response
+                                        .razorpay_payment_id;
+
+                                const orderId =
+                                    response
+                                        .razorpay_order_id;
+
+                                const signature =
+                                    response
+                                        .razorpay_signature;
+
+
+                                /*
+                                 * Make sure all three
+                                 * Razorpay values exist.
+                                 */
+
+                                if (!paymentId ||
+                                    !orderId ||
+                                    !signature) {
+
+                                    sendFailure(
+                                        "Incomplete Razorpay payment response."
+                                    );
+
+                                    return;
+
+                                }
+
+
+                                /*
+                                 * Send payment information
+                                 * back to JavaFX.
+                                 */
+
+                                if (window.javaBridge) {
+
+                                    window.javaBridge
+                                        .paymentSuccess(
+
+                                            paymentId,
+
+                                            orderId,
+
+                                            signature
+
+                                        );
+
+                                }
+
+                            } catch (error) {
+
+                                sendFailure(
+                                    error.message ||
+                                    "Payment response error."
+                                );
+
+                            }
+
+                        },
+
+
+                    /*
+                     * USER CLOSES PAYMENT WINDOW
+                     */
+
+                    modal: {
+
+                        ondismiss:
+                            function() {
+
+                                checkoutOpened =
+                                    false;
+
+                                checkoutData =
+                                    null;
+
+
+                                if (window.javaBridge) {
+
+                                    window.javaBridge
+                                        .paymentCancelled();
+
+                                }
+
+                            }
+
+                    }
+
+                };
+
+
+                /*
+                 * Create Razorpay object.
+                 */
+
+                const razorpay =
+                    new Razorpay(
+                        options
+                    );
+
+
+                /*
+                 * PAYMENT FAILED
+                 */
+
+                razorpay.on(
+                    "payment.failed",
+
+                    function(response) {
+
+                        let message =
+                            "Payment failed.";
+
+
+                        if (response &&
+                            response.error &&
+                            response.error.description) {
+
+                            message =
+                                response
+                                    .error
+                                    .description;
+
+                        }
+
+
+                        checkoutOpened =
+                            false;
+
+
+                        checkoutData =
+                            null;
+
+
+                        if (window.javaBridge) {
+
+                            window.javaBridge
+                                .paymentFailed(
+                                    message
+                                );
+
+                        }
+
+                    }
+
+                );
+
+
+                /*
+                 * OPEN RAZORPAY
+                 *
+                 * IMPORTANT:
+                 * This is the ONLY place where
+                 * razorpay.open() is called.
+                 */
+
+                razorpay.open();
+
+
+                /*
+                 * Clear checkout data AFTER
+                 * opening the payment window.
+                 *
+                 * checkoutOpened remains true,
+                 * so the interval cannot open
+                 * another Razorpay window.
+                 */
+
+                checkoutData =
+                    null;
+
+
+            } catch (error) {
+
+                checkoutOpened =
+                    false;
+
+                checkoutData =
+                    null;
+
+
+                sendFailure(
+                    error.message ||
+                    "Unable to open Razorpay."
+                );
+
+            }
+
+        }
+
+
+        /*
+         * =====================================================
+         * PAYMENT FAILURE
+         * =====================================================
+         */
+
+        function sendFailure(
+            message) {
+
+            checkoutOpened =
+                false;
+
+            checkoutData =
+                null;
+
 
             if (window.javaBridge) {
 
-                window.javaBridge.paymentSuccess(
-                    response.razorpay_payment_id,
-                    response.razorpay_order_id,
-                    response.razorpay_signature
-                );
-            }
-        },
-
-        modal: {
-
-            ondismiss: function() {
-
-                if (window.javaBridge) {
-
-                    window.javaBridge.paymentCancelled();
-                }
-            }
-        }
-    };
-
-    try {
-
-        var razorpay =
-            new window.Razorpay(options);
-
-        razorpay.on(
-            "payment.failed",
-            function(response) {
-
-                var message =
-                    "Payment failed.";
-
-                if (
-                    response &&
-                    response.error &&
-                    response.error.description
-                ) {
-
-                    message =
-                        response.error.description;
-                }
-
-                if (window.javaBridge) {
-
-                    window.javaBridge.paymentFailed(
+                window.javaBridge
+                    .paymentFailed(
                         message
                     );
-                }
+
             }
-        );
 
-        razorpay.open();
-
-    } catch (error) {
-
-        if (window.javaBridge) {
-
-            window.javaBridge.paymentFailed(
-                String(error)
-            );
         }
-    }
-};
 
-</script>
+    </script>
 
 </body>
+
 </html>

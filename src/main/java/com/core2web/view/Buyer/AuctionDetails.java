@@ -73,10 +73,7 @@ public class AuctionDetails {
         this.user = user;
     }
 
-    // =========================================================
-    // SCENE
-    // =========================================================
-
+   
     public Scene getScene() {
 
         auction =
@@ -103,16 +100,11 @@ public class AuctionDetails {
             return null;
         }
 
-        /*
-         * Synchronize Scheduled -> Live -> Completed.
-         */
+      
         auctionController.synchronizeStatus(
                 auctionId
         );
 
-        /*
-         * Fetch latest version after synchronization.
-         */
         AuctionModel updated =
                 auctionController.getAuction(
                         auctionId
@@ -123,9 +115,7 @@ public class AuctionDetails {
             auction = updated;
         }
 
-        /*
-         * Check approval again after fetching latest data.
-         */
+      
         if (!"Approved".equalsIgnoreCase(
                 auction.getVerificationStatus())) {
 
@@ -182,10 +172,7 @@ public class AuctionDetails {
         );
     }
 
-    // =========================================================
-    // TOP BAR
-    // =========================================================
-
+   
     private HBox createTopBar() {
 
         HBox top =
@@ -271,10 +258,7 @@ public class AuctionDetails {
         return top;
     }
 
-    // =========================================================
-    // MAIN CONTENT
-    // =========================================================
-
+  
     private VBox createContent() {
 
         VBox content =
@@ -368,10 +352,7 @@ public class AuctionDetails {
         return content;
     }
 
-    // =========================================================
-    // LEFT SECTION
-    // =========================================================
-
+   
     private VBox createLeftSection() {
 
         VBox box =

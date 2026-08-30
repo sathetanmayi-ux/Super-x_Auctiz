@@ -344,19 +344,7 @@ public class Auctions {
                 TableView.CONSTRAINED_RESIZE_POLICY
         );
 
-        /*
-         * IMPORTANT:
-         *
-         * imageUrls is List<String>, not String.
-         *
-         * Therefore this column MUST use:
-         *
-         * TableColumn<AuctionModel, List<String>>
-         *
-         * Otherwise JavaFX can throw:
-         *
-         * ArrayList cannot be cast to String
-         */
+       
 
         TableColumn<AuctionModel, List<String>> image =
                 new TableColumn<>(

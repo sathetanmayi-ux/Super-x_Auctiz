@@ -211,40 +211,40 @@ public class AuctionDao {
     }
 
     public boolean updateVerificationStatus(
-        String auctionId,
-        String verificationStatus) {
+            String auctionId,
+            String verificationStatus) {
 
-    try {
+        try {
 
-        Map<String, Object> updates =
-                new HashMap<>();
+            Map<String, Object> updates =
+                    new HashMap<>();
 
-        updates.put(
-                "verificationStatus",
-                verificationStatus
-        );
+            updates.put(
+                    "verificationStatus",
+                    verificationStatus
+            );
 
-        updates.put(
-                "updatedAt",
-                String.valueOf(
-                        System.currentTimeMillis()
-                )
-        );
+            updates.put(
+                    "updatedAt",
+                    String.valueOf(
+                            System.currentTimeMillis()
+                    )
+            );
 
-        db.collection("Auctions")
-                .document(auctionId)
-                .update(updates)
-                .get();
+            db.collection("Auctions")
+                    .document(auctionId)
+                    .update(updates)
+                    .get();
 
-        return true;
+            return true;
 
-    } catch (Exception e) {
+        } catch (Exception e) {
 
-        e.printStackTrace();
+            e.printStackTrace();
+        }
+
+        return false;
     }
-
-    return false;
-}
 
     public boolean updateCurrentBid(
             String auctionId,
@@ -317,6 +317,47 @@ public class AuctionDao {
             updates.put(
                     "winningAmount",
                     winningAmount
+            );
+
+            updates.put(
+                    "paymentStatus",
+                    "PENDING"
+            );
+
+            updates.put(
+                    "updatedAt",
+                    String.valueOf(
+                            System.currentTimeMillis()
+                    )
+            );
+
+            db.collection("Auctions")
+                    .document(auctionId)
+                    .update(updates)
+                    .get();
+
+            return true;
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public boolean updatePaymentStatus(
+            String auctionId,
+            String paymentStatus) {
+
+        try {
+
+            Map<String, Object> updates =
+                    new HashMap<>();
+
+            updates.put(
+                    "paymentStatus",
+                    paymentStatus
             );
 
             updates.put(

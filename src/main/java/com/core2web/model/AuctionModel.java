@@ -32,7 +32,9 @@ public class AuctionModel {
 
     private String winnerId;
     private String winningAmount;
-    
+    private String paymentStatus;
+   
+
     private String createdAt;
     private String updatedAt;
     private String verificationStatus;
@@ -227,6 +229,12 @@ public class AuctionModel {
             String status) {
 
         this.status = status;
+    }
+     public String getPaymentStatus() {
+        return paymentStatus;
+    }
+    public void setPaymentStatus(String paymentStatus) {
+        this.paymentStatus = paymentStatus;
     }
 
     public String getWinnerId() {

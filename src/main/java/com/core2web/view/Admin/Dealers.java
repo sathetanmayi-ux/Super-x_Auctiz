@@ -251,7 +251,7 @@ public class Dealers {
 
         alert.showAndWait().ifPresent(result -> {
             if (result == ButtonType.OK) {
-                boolean deleted = dealerController.deleteDealer(selected.getEmail());
+                boolean deleted = dealerController.deleteDealer(selected.getDealerId());
 
                 if (deleted) {
                     loadDealers();

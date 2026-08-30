@@ -14,7 +14,8 @@ import com.google.cloud.firestore.QuerySnapshot;
 
 public class PaymentDao {
 
-    private final Firestore db = FireBaseAuth.getFireStore();
+    private final Firestore db =
+            FireBaseAuth.getFireStore();
 
     public boolean addPayment(
             PaymentModel payment) {
@@ -42,11 +43,13 @@ public class PaymentDao {
 
         try {
 
-            ApiFuture<DocumentSnapshot> future = db.collection("Payments")
-                    .document(paymentId)
-                    .get();
+            ApiFuture<DocumentSnapshot> future =
+                    db.collection("Payments")
+                        .document(paymentId)
+                        .get();
 
-            DocumentSnapshot snapshot = future.get();
+            DocumentSnapshot snapshot =
+                    future.get();
 
             if (snapshot.exists()) {
 
@@ -97,7 +100,8 @@ public class PaymentDao {
             String field,
             String value) {
 
-        List<PaymentModel> payments = new ArrayList<>();
+        List<PaymentModel> payments =
+                new ArrayList<>();
 
         try {
 
@@ -105,24 +109,29 @@ public class PaymentDao {
 
             if (field == null) {
 
-                future = db.collection("Payments")
-                        .get();
+                future =
+                        db.collection("Payments")
+                                .get();
 
             } else {
 
-                future = db.collection("Payments")
-                        .whereEqualTo(
-                                field,
-                                value)
-                        .get();
+                future =
+                        db.collection("Payments")
+                                .whereEqualTo(
+                                        field,
+                                        value)
+                                .get();
             }
 
-            QuerySnapshot snapshot = future.get();
+            QuerySnapshot snapshot =
+                    future.get();
 
-            for (DocumentSnapshot document : snapshot.getDocuments()) {
+            for (DocumentSnapshot document :
+                    snapshot.getDocuments()) {
 
-                PaymentModel payment = document.toObject(
-                        PaymentModel.class);
+                PaymentModel payment =
+                        document.toObject(
+                                PaymentModel.class);
 
                 if (payment != null) {
 
@@ -165,7 +174,8 @@ public class PaymentDao {
 
         try {
 
-            Map<String, Object> updates = new HashMap<>();
+            Map<String, Object> updates =
+                    new HashMap<>();
 
             updates.put(
                     "status",
@@ -196,21 +206,26 @@ public class PaymentDao {
 
         try {
 
-            ApiFuture<QuerySnapshot> future = db.collection("Payments")
-                    .whereEqualTo(
-                            "razorpayOrderId",
-                            razorpayOrderId)
-                    .limit(1)
-                    .get();
+            ApiFuture<QuerySnapshot> future =
+                    db.collection("Payments")
+                            .whereEqualTo(
+                                    "razorpayOrderId",
+                                    razorpayOrderId)
+                            .limit(1)
+                            .get();
 
-            QuerySnapshot snapshot = future.get();
+            QuerySnapshot snapshot =
+                    future.get();
 
-            for (DocumentSnapshot document : snapshot.getDocuments()) {
+            for (DocumentSnapshot document :
+                    snapshot.getDocuments()) {
 
-                PaymentModel payment = document.toObject(
-                        PaymentModel.class);
+                PaymentModel payment =
+                        document.toObject(
+                                PaymentModel.class);
 
                 if (payment != null) {
+
                     return payment;
                 }
             }
@@ -228,21 +243,26 @@ public class PaymentDao {
 
         try {
 
-            ApiFuture<QuerySnapshot> future = db.collection("Payments")
-                    .whereEqualTo(
-                            "razorpayPaymentId",
-                            razorpayPaymentId)
-                    .limit(1)
-                    .get();
+            ApiFuture<QuerySnapshot> future =
+                    db.collection("Payments")
+                            .whereEqualTo(
+                                    "razorpayPaymentId",
+                                    razorpayPaymentId)
+                            .limit(1)
+                            .get();
 
-            QuerySnapshot snapshot = future.get();
+            QuerySnapshot snapshot =
+                    future.get();
 
-            for (DocumentSnapshot document : snapshot.getDocuments()) {
+            for (DocumentSnapshot document :
+                    snapshot.getDocuments()) {
 
-                PaymentModel payment = document.toObject(
-                        PaymentModel.class);
+                PaymentModel payment =
+                        document.toObject(
+                                PaymentModel.class);
 
                 if (payment != null) {
+
                     return payment;
                 }
             }
@@ -253,5 +273,47 @@ public class PaymentDao {
         }
 
         return null;
+    }
+
+    public boolean completeRazorpayPayment(
+            String paymentId,
+            String razorpayPaymentId,
+            String razorpaySignature) {
+
+        try {
+
+            Map<String, Object> updates =
+                    new HashMap<>();
+
+            updates.put(
+                    "razorpayPaymentId",
+                    razorpayPaymentId);
+
+            updates.put(
+                    "razorpaySignature",
+                    razorpaySignature);
+
+            updates.put(
+                    "status",
+                    "SUCCESS");
+
+            updates.put(
+                    "updatedAt",
+                    String.valueOf(
+                            System.currentTimeMillis()));
+
+            db.collection("Payments")
+                    .document(paymentId)
+                    .update(updates)
+                    .get();
+
+            return true;
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return false;
     }
 }
