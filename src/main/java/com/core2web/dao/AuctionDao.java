@@ -20,12 +20,17 @@ public class AuctionDao {
     public boolean addAuction(
             AuctionModel auction) {
 
+        if (auction == null ||
+                auction.getAuctionId() == null ||
+                auction.getAuctionId().isBlank()) {
+
+            return false;
+        }
+
         try {
 
             db.collection("Auctions")
-                    .document(
-                            auction.getAuctionId()
-                    )
+                    .document(auction.getAuctionId())
                     .create(auction)
                     .get();
 
@@ -41,6 +46,12 @@ public class AuctionDao {
 
     public AuctionModel getAuction(
             String auctionId) {
+
+        if (auctionId == null ||
+                auctionId.isBlank()) {
+
+            return null;
+        }
 
         try {
 
@@ -78,6 +89,12 @@ public class AuctionDao {
     public List<AuctionModel> getByDealerId(
             String dealerId) {
 
+        if (dealerId == null ||
+                dealerId.isBlank()) {
+
+            return new ArrayList<>();
+        }
+
         return getByField(
                 "dealerId",
                 dealerId
@@ -86,6 +103,12 @@ public class AuctionDao {
 
     public List<AuctionModel> getByStatus(
             String status) {
+
+        if (status == null ||
+                status.isBlank()) {
+
+            return new ArrayList<>();
+        }
 
         return getByField(
                 "status",
@@ -149,9 +172,115 @@ public class AuctionDao {
     public boolean updateAuction(
             AuctionModel auction) {
 
+        if (auction == null ||
+                auction.getAuctionId() == null ||
+                auction.getAuctionId().isBlank()) {
+
+            return false;
+        }
+
         try {
 
-            auction.setUpdatedAt(
+            Map<String, Object> updates =
+                    new HashMap<>();
+
+            updates.put(
+                    "dealerId",
+                    auction.getDealerId()
+            );
+
+            updates.put(
+                    "auctionType",
+                    auction.getAuctionType()
+            );
+
+            updates.put(
+                    "assetName",
+                    auction.getAssetName()
+            );
+
+            updates.put(
+                    "category",
+                    auction.getCategory()
+            );
+
+            updates.put(
+                    "description",
+                    auction.getDescription()
+            );
+
+            updates.put(
+                    "startingPrice",
+                    auction.getStartingPrice()
+            );
+
+            updates.put(
+                    "currentBid",
+                    auction.getCurrentBid()
+            );
+
+            updates.put(
+                    "startTime",
+                    auction.getStartTime()
+            );
+
+            updates.put(
+                    "endTime",
+                    auction.getEndTime()
+            );
+
+            updates.put(
+                    "city",
+                    auction.getCity()
+            );
+
+            updates.put(
+                    "state",
+                    auction.getState()
+            );
+
+            updates.put(
+                    "imageUrls",
+                    auction.getImageUrls()
+            );
+
+            updates.put(
+                    "highestBidderId",
+                    auction.getHighestBidderId()
+            );
+
+            updates.put(
+                    "bidCount",
+                    auction.getBidCount()
+            );
+
+            updates.put(
+                    "status",
+                    auction.getStatus()
+            );
+
+            updates.put(
+                    "winnerId",
+                    auction.getWinnerId()
+            );
+
+            updates.put(
+                    "winningAmount",
+                    auction.getWinningAmount()
+            );
+
+            updates.put(
+                    "paymentStatus",
+                    auction.getPaymentStatus()
+            );
+
+            updates.put(
+                    "verificationStatus",
+                    auction.getVerificationStatus()
+            );
+
+            updates.put(
+                    "updatedAt",
                     String.valueOf(
                             System.currentTimeMillis()
                     )
@@ -161,7 +290,7 @@ public class AuctionDao {
                     .document(
                             auction.getAuctionId()
                     )
-                    .set(auction)
+                    .update(updates)
                     .get();
 
             return true;
@@ -177,6 +306,14 @@ public class AuctionDao {
     public boolean updateStatus(
             String auctionId,
             String status) {
+
+        if (auctionId == null ||
+                auctionId.isBlank() ||
+                status == null ||
+                status.isBlank()) {
+
+            return false;
+        }
 
         try {
 
@@ -213,6 +350,14 @@ public class AuctionDao {
     public boolean updateVerificationStatus(
             String auctionId,
             String verificationStatus) {
+
+        if (auctionId == null ||
+                auctionId.isBlank() ||
+                verificationStatus == null ||
+                verificationStatus.isBlank()) {
+
+            return false;
+        }
 
         try {
 
@@ -251,6 +396,12 @@ public class AuctionDao {
             String currentBid,
             int bidCount,
             String highestBidderId) {
+
+        if (auctionId == null ||
+                auctionId.isBlank()) {
+
+            return false;
+        }
 
         try {
 
@@ -298,6 +449,12 @@ public class AuctionDao {
             String auctionId,
             String winnerId,
             String winningAmount) {
+
+        if (auctionId == null ||
+                auctionId.isBlank()) {
+
+            return false;
+        }
 
         try {
 
@@ -350,6 +507,14 @@ public class AuctionDao {
             String auctionId,
             String paymentStatus) {
 
+        if (auctionId == null ||
+                auctionId.isBlank() ||
+                paymentStatus == null ||
+                paymentStatus.isBlank()) {
+
+            return false;
+        }
+
         try {
 
             Map<String, Object> updates =
@@ -384,6 +549,12 @@ public class AuctionDao {
 
     public boolean deleteAuction(
             String auctionId) {
+
+        if (auctionId == null ||
+                auctionId.isBlank()) {
+
+            return false;
+        }
 
         try {
 

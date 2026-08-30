@@ -1,6 +1,5 @@
 package com.core2web.model;
 
-
 import java.util.List;
 
 public class AuctionModel {
@@ -33,42 +32,51 @@ public class AuctionModel {
     private String winnerId;
     private String winningAmount;
     private String paymentStatus;
-   
 
     private String createdAt;
     private String updatedAt;
     private String verificationStatus;
 
-
-
     public AuctionModel() {
-}
+    }
+
     public AuctionModel(
 
-        
-     String auctionId, String dealerId,String auctionType, String assetName, String category,  String description, String startingPrice, String currentBid, String startTime,String endTime,String city,String state,  List<String>imageUrls, String highestBidderId, int bidCount,String status,String winnerId,String winningAmount,String createdAt,String updatedAt,String verificationStatus)
-    {
-        this.auctionId=auctionId;
-        this.dealerId=dealerId;
-        this.auctionId=auctionId;
-        this.assetName=assetName;
-        this.category=category;
-        this.description=description;
-        this.startingPrice=startingPrice;
-        this.currentBid=currentBid;
-        this.startTime=startTime;
-        this.endTime=endTime;
-        this.city=city;
-        this.state=state;
-        this.imageUrls=imageUrls;
-        this.highestBidderId=highestBidderId;
-        this.bidCount=bidCount;
-        this.status=status;
-        this.winnerId=winnerId;
-        this.winnerId=winnerId;
-        this.createdAt=createdAt;
-        this.updatedAt=updatedAt;
-        this.verificationStatus=verificationStatus;
+            String auctionId, String dealerId, String auctionType, String assetName, String category,
+            String description, String startingPrice, String currentBid, String startTime, String endTime, String city,
+            String state, List<String> imageUrls, String highestBidderId, int bidCount, String status, String winnerId,
+            String winningAmount, String createdAt, String updatedAt, String verificationStatus) {
+        this.auctionId = auctionId;
+        this.dealerId = dealerId;
+        this.auctionType = auctionType;
+
+        this.assetName = assetName;
+        this.category = category;
+        this.description = description;
+
+        this.startingPrice = startingPrice;
+        this.currentBid = currentBid;
+
+        this.startTime = startTime;
+        this.endTime = endTime;
+
+        this.city = city;
+        this.state = state;
+
+        this.imageUrls = imageUrls;
+
+        this.highestBidderId = highestBidderId;
+        this.bidCount = bidCount;
+
+        this.status = status;
+
+        this.winnerId = winnerId;
+        this.winningAmount = winningAmount;
+
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+
+        this.verificationStatus = verificationStatus;
     }
 
     public String getAuctionId() {
@@ -230,9 +238,11 @@ public class AuctionModel {
 
         this.status = status;
     }
-     public String getPaymentStatus() {
+
+    public String getPaymentStatus() {
         return paymentStatus;
     }
+
     public void setPaymentStatus(String paymentStatus) {
         this.paymentStatus = paymentStatus;
     }
@@ -278,13 +288,13 @@ public class AuctionModel {
     }
 
     public String getVerificationStatus() {
-    return verificationStatus;
-}
+        return verificationStatus;
+    }
 
-public void setVerificationStatus(
-        String verificationStatus) {
+    public void setVerificationStatus(
+            String verificationStatus) {
 
-    this.verificationStatus = verificationStatus;
-}
+        this.verificationStatus = verificationStatus;
+    }
 
 }

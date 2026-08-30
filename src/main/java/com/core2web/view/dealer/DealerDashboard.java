@@ -12,7 +12,6 @@ import com.core2web.model.ListingModel;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -21,14 +20,25 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.stage.Stage;
+import javafx.scene.layout.BorderPane;
 
+/**
+ * Dealer Dashboard
+ *
+ * UI is kept according to the existing dealer design.
+ *
+ * Backend data comes from:
+ * DealerController
+ * ListingsController
+ * AuctionController
+ */
 public class DealerDashboard {
 
-    private final String DARK = "#18051F";
+    private static final String DARK = "#18051F";
 
     private final DealerController dealerController =
             new DealerController();
@@ -54,11 +64,19 @@ public class DealerDashboard {
     private VBox activityList;
 
 
+    // =====================================================
+    // CONSTRUCTOR
+    // =====================================================
+
     public DealerDashboard(String dealerId) {
 
         this.dealerId = dealerId;
     }
 
+
+    // =====================================================
+    // DASHBOARD SCENE
+    // =====================================================
 
     public StackPane getDashboardScene() {
 
@@ -66,7 +84,8 @@ public class DealerDashboard {
                 new StackPane();
 
         root.setStyle(
-                "-fx-background-color: " + DARK + ";"
+                "-fx-background-color: " +
+                DARK + ";"
         );
 
 
@@ -78,13 +97,14 @@ public class DealerDashboard {
         );
 
         mainContent.setStyle(
-                "-fx-background-color: " + DARK + ";"
+                "-fx-background-color: " +
+                DARK + ";"
         );
 
 
-        // =========================
+        // =================================================
         // REFRESH BUTTON
-        // =========================
+        // =================================================
 
         Button refresh =
                 new Button("⟳  Refresh");
@@ -92,17 +112,15 @@ public class DealerDashboard {
         refresh.setPrefHeight(44);
 
         refresh.setPadding(
-                new Insets(0, 20, 0, 20)
+                new Insets(
+                        0,
+                        20,
+                        0,
+                        20
+                )
         );
 
-        refresh.setStyle(
-                "-fx-background-color: #8B4DE8;" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 10;" +
-                "-fx-cursor: hand;" +
-                "-fx-font-weight: bold;" +
-                "-fx-font-size: 13px;"
-        );
+        setRefreshNormalStyle(refresh);
 
 
         refresh.setOnMouseEntered(
@@ -126,14 +144,7 @@ public class DealerDashboard {
         refresh.setOnMouseExited(
                 e -> {
 
-                    refresh.setStyle(
-                            "-fx-background-color: #8B4DE8;" +
-                            "-fx-text-fill: white;" +
-                            "-fx-background-radius: 10;" +
-                            "-fx-cursor: hand;" +
-                            "-fx-font-weight: bold;" +
-                            "-fx-font-size: 13px;"
-                    );
+                    setRefreshNormalStyle(refresh);
 
                     refresh.setScaleX(1);
                     refresh.setScaleY(1);
@@ -146,9 +157,9 @@ public class DealerDashboard {
         );
 
 
-        // =========================
+        // =================================================
         // STATISTICS GRID
-        // =========================
+        // =================================================
 
         statistics =
                 new GridPane();
@@ -161,9 +172,9 @@ public class DealerDashboard {
                 createHeader(refresh);
 
 
-        // =========================
+        // =================================================
         // MAIN CONTENT
-        // =========================
+        // =================================================
 
         mainContent.getChildren().addAll(
                 header,
@@ -189,21 +200,62 @@ public class DealerDashboard {
                 "-fx-border-color: transparent;"
         );
 
-        // =========================
-        // CUSTOM SCROLLBAR STYLING
-        // =========================
-        String scrollbarCss = 
-                ".scroll-pane > .viewport { -fx-background-color: transparent; }" +
-                ".scroll-pane .scroll-bar:vertical { -fx-background-color: transparent; -fx-pref-width: 8px; }" +
-                ".scroll-pane .scroll-bar:vertical .track { -fx-background-color: #211526; -fx-background-radius: 4px; }" +
-                ".scroll-pane .scroll-bar:vertical .thumb { -fx-background-color: #5B2D70; -fx-background-radius: 4px; }" +
-                ".scroll-pane .scroll-bar:vertical .thumb:hover { -fx-background-color: #8B4DE8; }" +
-                ".scroll-pane .scroll-bar:vertical .increment-button, " +
-                ".scroll-pane .scroll-bar:vertical .decrement-button { -fx-pref-height: 0px; -fx-padding: 0px; -fx-background-color: transparent; }" +
-                ".scroll-pane .scroll-bar:vertical .increment-arrow, " +
-                ".scroll-pane .scroll-bar:vertical .decrement-arrow { -fx-shape: \"\"; -fx-padding: 0px; }";
 
-        scrollPane.getStylesheets().add("data:text/css," + scrollbarCss.replace(" ", "%20"));
+        // =================================================
+        // CUSTOM SCROLLBAR
+        // =================================================
+
+        String scrollbarCss =
+                ".scroll-pane > .viewport {" +
+                "-fx-background-color: transparent;" +
+                "}" +
+
+                ".scroll-pane .scroll-bar:vertical {" +
+                "-fx-background-color: transparent;" +
+                "-fx-pref-width: 8px;" +
+                "}" +
+
+                ".scroll-pane .scroll-bar:vertical .track {" +
+                "-fx-background-color: #211526;" +
+                "-fx-background-radius: 4px;" +
+                "}" +
+
+                ".scroll-pane .scroll-bar:vertical .thumb {" +
+                "-fx-background-color: #5B2D70;" +
+                "-fx-background-radius: 4px;" +
+                "}" +
+
+                ".scroll-pane .scroll-bar:vertical .thumb:hover {" +
+                "-fx-background-color: #8B4DE8;" +
+                "}" +
+
+                ".scroll-pane .scroll-bar:vertical " +
+                ".increment-button, " +
+
+                ".scroll-pane .scroll-bar:vertical " +
+                ".decrement-button {" +
+                "-fx-pref-height: 0px;" +
+                "-fx-padding: 0px;" +
+                "-fx-background-color: transparent;" +
+                "}" +
+
+                ".scroll-pane .scroll-bar:vertical " +
+                ".increment-arrow, " +
+
+                ".scroll-pane .scroll-bar:vertical " +
+                ".decrement-arrow {" +
+                "-fx-shape: \"\";" +
+                "-fx-padding: 0px;" +
+                "}";
+
+
+        scrollPane.getStylesheets().add(
+                "data:text/css," +
+                scrollbarCss.replace(
+                        " ",
+                        "%20"
+                )
+        );
 
 
         root.getChildren().add(
@@ -211,21 +263,46 @@ public class DealerDashboard {
         );
 
 
+        // =================================================
+        // LOAD BACKEND DATA
+        // =================================================
+
         loadDashboardData();
+
 
         return root;
     }
 
 
-    // =========================
+    // =====================================================
+    // REFRESH BUTTON STYLE
+    // =====================================================
+
+    private void setRefreshNormalStyle(
+            Button refresh) {
+
+        refresh.setStyle(
+                "-fx-background-color: #8B4DE8;" +
+                "-fx-text-fill: white;" +
+                "-fx-background-radius: 10;" +
+                "-fx-cursor: hand;" +
+                "-fx-font-weight: bold;" +
+                "-fx-font-size: 13px;"
+        );
+    }
+
+
+    // =====================================================
     // HEADER
-    // =========================
+    // =====================================================
 
     private HBox createHeader(
             Button refresh) {
 
         Label title =
-                new Label("Dealer Dashboard");
+                new Label(
+                        "Dealer Dashboard"
+                );
 
         title.setStyle(
                 "-fx-text-fill: #F4F1F7;" +
@@ -236,6 +313,7 @@ public class DealerDashboard {
 
         String name =
                 "Dealer";
+
 
         if (dealer != null &&
                 dealer.getBusinessName() != null &&
@@ -289,34 +367,72 @@ public class DealerDashboard {
     }
 
 
-    // =========================
+    // =====================================================
     // LOAD DASHBOARD DATA
-    // =========================
+    // =====================================================
 
     private void loadDashboardData() {
 
-        dealer =
-                dealerController.getDealer(
-                        dealerId
-                );
+        // -----------------------------------------------
+        // LOAD DEALER
+        // -----------------------------------------------
+
+        if (dealerId == null ||
+                dealerId.isBlank()) {
+
+            dealer = null;
+
+        } else {
+
+            dealer =
+                    dealerController.getDealer(
+                            dealerId
+                    );
+        }
 
 
-        listings =
-                listingsController.getByDealerId(
-                        dealerId
-                );
+        // -----------------------------------------------
+        // LOAD LISTINGS
+        // -----------------------------------------------
 
+        if (dealerId == null ||
+                dealerId.isBlank()) {
 
-        auctions =
-                auctionController.getByDealerId(
-                        dealerId
-                );
+            listings =
+                    new ArrayList<>();
+
+        } else {
+
+            listings =
+                    listingsController.getByDealerId(
+                            dealerId
+                    );
+        }
 
 
         if (listings == null) {
 
             listings =
                     new ArrayList<>();
+        }
+
+
+        // -----------------------------------------------
+        // LOAD AUCTIONS
+        // -----------------------------------------------
+
+        if (dealerId == null ||
+                dealerId.isBlank()) {
+
+            auctions =
+                    new ArrayList<>();
+
+        } else {
+
+            auctions =
+                    auctionController.getByDealerId(
+                            dealerId
+                    );
         }
 
 
@@ -327,46 +443,164 @@ public class DealerDashboard {
         }
 
 
+        // -----------------------------------------------
+        // SYNCHRONIZE AUCTION STATUS
+        // -----------------------------------------------
+
+        synchronizeAuctionStatuses();
+
+
+        // -----------------------------------------------
+        // RELOAD AUCTIONS
+        //
+        // Important:
+        // synchronizeStatus() updates Firestore.
+        // Therefore reload the objects so dashboard
+        // uses the latest status.
+        // -----------------------------------------------
+
+        if (dealerId != null &&
+                !dealerId.isBlank()) {
+
+            auctions =
+                    auctionController.getByDealerId(
+                            dealerId
+                    );
+        }
+
+
+        if (auctions == null) {
+
+            auctions =
+                    new ArrayList<>();
+        }
+
+
+        // -----------------------------------------------
+        // UPDATE UI
+        // -----------------------------------------------
+
         updateDashboard();
     }
 
 
-    // =========================
+    // =====================================================
+    // SYNCHRONIZE AUCTIONS
+    // =====================================================
+
+    private void synchronizeAuctionStatuses() {
+
+        if (auctions == null ||
+                auctions.isEmpty()) {
+
+            return;
+        }
+
+
+        for (AuctionModel auction :
+                auctions) {
+
+            if (auction == null) {
+                continue;
+            }
+
+
+            String auctionId =
+                    auction.getAuctionId();
+
+
+            if (auctionId == null ||
+                    auctionId.isBlank()) {
+
+                continue;
+            }
+
+
+            try {
+
+                auctionController
+                        .synchronizeStatus(
+                                auctionId
+                        );
+
+            } catch (Exception e) {
+
+                System.out.println(
+                        "Unable to synchronize auction: "
+                        + auctionId
+                );
+
+                e.printStackTrace();
+            }
+        }
+    }
+
+
+    // =====================================================
     // UPDATE DASHBOARD
-    // =========================
+    // =====================================================
 
     private void updateDashboard() {
 
-        statistics.getChildren().clear();
+        if (statistics == null) {
+            return;
+        }
 
+
+        statistics
+                .getChildren()
+                .clear();
+
+
+        // =================================================
+        // LISTING STATISTICS
+        // =================================================
 
         int totalListings =
                 listings.size();
+
 
         int activeListings =
                 countListingStatus(
                         "Active"
                 );
 
-        int activeAuctions =
+
+        // =================================================
+        // AUCTION STATISTICS
+        // =================================================
+
+        int liveAuctions =
                 countAuctionStatus(
-                        "Active"
+                        "Live"
                 );
+
 
         int completedAuctions =
                 countAuctionStatus(
                         "Completed"
                 );
 
+
+        // =================================================
+        // OTHER STATISTICS
+        // =================================================
+
         int totalBids =
                 countTotalBids();
+
 
         int totalViews =
                 countTotalViews();
 
+
         int totalSales =
                 completedAuctions;
 
+
+        // =================================================
+        // DEALER RATING
+        // =================================================
 
         String rating =
                 "0.0";
@@ -382,9 +616,9 @@ public class DealerDashboard {
         }
 
 
-        // =========================
+        // =================================================
         // FIRST ROW
-        // =========================
+        // =================================================
 
         statistics.add(
                 createStatCard(
@@ -422,7 +656,7 @@ public class DealerDashboard {
                 createStatCard(
                         "Live Auctions",
                         String.valueOf(
-                                activeAuctions
+                                liveAuctions
                         ),
                         "Currently running",
                         "⚒",
@@ -450,9 +684,9 @@ public class DealerDashboard {
         );
 
 
-        // =========================
+        // =================================================
         // SECOND ROW
-        // =========================
+        // =================================================
 
         statistics.add(
                 createStatCard(
@@ -516,9 +750,9 @@ public class DealerDashboard {
         );
 
 
-        // =========================
-        // UPDATE RECENT ACTIVITY
-        // =========================
+        // =================================================
+        // RECENT ACTIVITY
+        // =================================================
 
         updateRecentActivity();
     }
@@ -600,10 +834,8 @@ public class DealerDashboard {
         );
 
 
-        // SPACE BETWEEN TITLE AND VIEW ALL
-
-        StackPane spacer =
-                new StackPane();
+        Region spacer =
+                new Region();
 
         HBox.setHgrow(
                 spacer,
@@ -658,9 +890,9 @@ public class DealerDashboard {
     }
 
 
-    // =========================
+    // =====================================================
     // UPDATE RECENT ACTIVITY
-    // =========================
+    // =====================================================
 
     private void updateRecentActivity() {
 
@@ -669,12 +901,14 @@ public class DealerDashboard {
         }
 
 
-        activityList.getChildren().clear();
+        activityList
+                .getChildren()
+                .clear();
 
 
-        int activeAuctions =
+        int liveAuctions =
                 countAuctionStatus(
-                        "Active"
+                        "Live"
                 );
 
 
@@ -692,9 +926,9 @@ public class DealerDashboard {
                 listings.size();
 
 
-        // =========================
+        // =================================================
         // BIDDING ACTIVITY
-        // =========================
+        // =================================================
 
         if (totalBids > 0) {
 
@@ -711,19 +945,21 @@ public class DealerDashboard {
         }
 
 
-        // =========================
+        // =================================================
         // LIVE AUCTIONS
-        // =========================
+        // =================================================
 
-        if (activeAuctions > 0 &&
-                activityList.getChildren().size() < 3) {
+        if (liveAuctions > 0 &&
+                activityList
+                        .getChildren()
+                        .size() < 3) {
 
             activityList.getChildren().add(
                     createActivityRow(
                             "⚒",
                             "#F5A13A",
                             "Live auctions",
-                            activeAuctions +
+                            liveAuctions +
                             " auction(s) currently running",
                             "Live"
                     )
@@ -731,12 +967,14 @@ public class DealerDashboard {
         }
 
 
-        // =========================
+        // =================================================
         // COMPLETED AUCTIONS
-        // =========================
+        // =================================================
 
         if (completedAuctions > 0 &&
-                activityList.getChildren().size() < 3) {
+                activityList
+                        .getChildren()
+                        .size() < 3) {
 
             activityList.getChildren().add(
                     createActivityRow(
@@ -751,12 +989,14 @@ public class DealerDashboard {
         }
 
 
-        // =========================
+        // =================================================
         // INVENTORY
-        // =========================
+        // =================================================
 
         if (totalListings > 0 &&
-                activityList.getChildren().size() < 3) {
+                activityList
+                        .getChildren()
+                        .size() < 3) {
 
             activityList.getChildren().add(
                     createActivityRow(
@@ -771,9 +1011,9 @@ public class DealerDashboard {
         }
 
 
-        // =========================
+        // =================================================
         // EMPTY STATE
-        // =========================
+        // =================================================
 
         if (activityList
                 .getChildren()
@@ -790,6 +1030,7 @@ public class DealerDashboard {
                     "-fx-padding: 15 0 15 0;"
             );
 
+
             activityList
                     .getChildren()
                     .add(
@@ -799,9 +1040,9 @@ public class DealerDashboard {
     }
 
 
-    // =========================
+    // =====================================================
     // ACTIVITY ROW
-    // =========================
+    // =====================================================
 
     private HBox createActivityRow(
             String icon,
@@ -809,7 +1050,6 @@ public class DealerDashboard {
             String title,
             String description,
             String status) {
-
 
         Label iconLabel =
                 new Label(icon);
@@ -906,6 +1146,7 @@ public class DealerDashboard {
         row.setAlignment(
                 Pos.CENTER_LEFT
         );
+
 
         row.setPadding(
                 new Insets(
@@ -1004,15 +1245,18 @@ public class DealerDashboard {
         int totalBids =
                 countTotalBids();
 
-        int activeAuctions =
+
+        int liveAuctions =
                 countAuctionStatus(
-                        "Active"
+                        "Live"
                 );
+
 
         int completedAuctions =
                 countAuctionStatus(
                         "Completed"
                 );
+
 
         int totalListings =
                 listings.size();
@@ -1037,14 +1281,14 @@ public class DealerDashboard {
         }
 
 
-        if (activeAuctions > 0) {
+        if (liveAuctions > 0) {
 
             allActivities.getChildren().add(
                     createActivityRow(
                             "⚒",
                             "#F5A13A",
                             "Live auctions",
-                            activeAuctions +
+                            liveAuctions +
                             " auction(s) currently running",
                             "Live"
                     )
@@ -1097,6 +1341,7 @@ public class DealerDashboard {
                     "-fx-padding: 20 0 20 0;"
             );
 
+
             allActivities
                     .getChildren()
                     .add(
@@ -1140,20 +1385,22 @@ public class DealerDashboard {
         );
 
 
-        Stage stage =
-                new Stage();
+        javafx.stage.Stage stage =
+                new javafx.stage.Stage();
+
 
         stage.setTitle(
                 "Recent Activity"
         );
 
 
-        Scene scene =
-                new Scene(
+        javafx.scene.Scene scene =
+                new javafx.scene.Scene(
                         content,
                         540,
                         430
                 );
+
 
         stage.setScene(
                 scene
@@ -1169,14 +1416,19 @@ public class DealerDashboard {
     }
 
 
-    // =========================
+    // =====================================================
     // COUNT LISTING STATUS
-    // =========================
+    // =====================================================
 
     private int countListingStatus(
             String status) {
 
         int count = 0;
+
+
+        if (listings == null) {
+            return 0;
+        }
 
 
         for (ListingModel listing :
@@ -1187,9 +1439,10 @@ public class DealerDashboard {
             }
 
 
-            if (status.equalsIgnoreCase(
-                    listing.getStatus()
-            )) {
+            if (status != null &&
+                    status.equalsIgnoreCase(
+                            listing.getStatus()
+                    )) {
 
                 count++;
             }
@@ -1200,14 +1453,19 @@ public class DealerDashboard {
     }
 
 
-    // =========================
+    // =====================================================
     // COUNT AUCTION STATUS
-    // =========================
+    // =====================================================
 
     private int countAuctionStatus(
             String status) {
 
         int count = 0;
+
+
+        if (auctions == null) {
+            return 0;
+        }
 
 
         for (AuctionModel auction :
@@ -1218,9 +1476,10 @@ public class DealerDashboard {
             }
 
 
-            if (status.equalsIgnoreCase(
-                    auction.getStatus()
-            )) {
+            if (status != null &&
+                    status.equalsIgnoreCase(
+                            auction.getStatus()
+                    )) {
 
                 count++;
             }
@@ -1231,13 +1490,18 @@ public class DealerDashboard {
     }
 
 
-    // =========================
+    // =====================================================
     // COUNT TOTAL BIDS
-    // =========================
+    // =====================================================
 
     private int countTotalBids() {
 
         int count = 0;
+
+
+        if (auctions == null) {
+            return 0;
+        }
 
 
         for (AuctionModel auction :
@@ -1255,13 +1519,18 @@ public class DealerDashboard {
     }
 
 
-    // =========================
+    // =====================================================
     // COUNT TOTAL VIEWS
-    // =========================
+    // =====================================================
 
     private int countTotalViews() {
 
         int count = 0;
+
+
+        if (listings == null) {
+            return 0;
+        }
 
 
         for (ListingModel listing :
@@ -1290,7 +1559,6 @@ public class DealerDashboard {
             String icon,
             String accentColor,
             String borderColor) {
-
 
         Label iconLabel =
                 new Label(icon);
@@ -1400,6 +1668,7 @@ public class DealerDashboard {
                 Pos.CENTER_LEFT
         );
 
+
         card.setPadding(
                 new Insets(
                         18,
@@ -1409,6 +1678,7 @@ public class DealerDashboard {
                 )
         );
 
+
         card.setMinHeight(
                 144
         );
@@ -1416,6 +1686,7 @@ public class DealerDashboard {
         card.setPrefHeight(
                 144
         );
+
 
         card.setStyle(
                 "-fx-background-color: #211526;" +
@@ -1432,10 +1703,12 @@ public class DealerDashboard {
                 Priority.ALWAYS
         );
 
+
         GridPane.setHgrow(
                 card,
                 Priority.ALWAYS
         );
+
 
         GridPane.setFillWidth(
                 card,
@@ -1443,9 +1716,9 @@ public class DealerDashboard {
         );
 
 
-        // =========================
+        // =================================================
         // NORMAL SHADOW
-        // =========================
+        // =================================================
 
         DropShadow normalShadow =
                 new DropShadow();
@@ -1467,14 +1740,15 @@ public class DealerDashboard {
                 )
         );
 
+
         card.setEffect(
                 normalShadow
         );
 
 
-        // =========================
+        // =================================================
         // HOVER EFFECT
-        // =========================
+        // =================================================
 
         card.addEventHandler(
                 MouseEvent.MOUSE_ENTERED,
@@ -1513,6 +1787,7 @@ public class DealerDashboard {
                             )
                     );
 
+
                     card.setEffect(
                             hoverShadow
                     );
@@ -1547,6 +1822,7 @@ public class DealerDashboard {
                     card.setScaleY(
                             1
                     );
+
 
                     card.setEffect(
                             normalShadow

@@ -11,7 +11,7 @@ public class DealerController {
             new DealerDao();
 
     public boolean addDealer(
-             String dealerId,
+            String dealerId,
             String businessName,
             String ownerName,
             String businessType,
@@ -27,20 +27,60 @@ public class DealerController {
             int totalReviews,
             String createdAt,
             String updatedAt) {
-                DealerModel dealer = new DealerModel(dealerId,businessName,ownerName,businessName,gstNumber,email,phone,address,city,state,pincode,verificationStatus,rating,totalReviews,createdAt,updatedAt);
 
-        return dealerDao.addDealer(dealer);
+        if (dealerId == null ||
+                dealerId.isBlank()) {
+
+            return false;
+        }
+
+        DealerModel dealer =
+                new DealerModel(
+                        dealerId,
+                        businessName,
+                        ownerName,
+                        businessType,
+                        gstNumber,
+                        email,
+                        phone,
+                        address,
+                        city,
+                        state,
+                        pincode,
+                        verificationStatus,
+                        rating,
+                        totalReviews,
+                        createdAt,
+                        updatedAt);
+
+        return dealerDao.addDealer(
+                dealer);
     }
 
     public DealerModel getDealer(
-            String buyerId) {
+            String dealerId) {
 
-        return dealerDao.getDealer(buyerId);
+        if (dealerId == null ||
+                dealerId.isBlank()) {
+
+            return null;
+        }
+
+        return dealerDao.getDealer(
+                dealerId);
     }
 
-    public DealerModel getDealerByEmail(String email){
+    public DealerModel getDealerByEmail(
+            String email) {
 
-        return dealerDao.getDealerByEmail(email);
+        if (email == null ||
+                email.isBlank()) {
+
+            return null;
+        }
+
+        return dealerDao.getDealerByEmail(
+                email);
     }
 
     public List<DealerModel> getAllDealers() {
@@ -51,24 +91,41 @@ public class DealerController {
     public boolean updateDealer(
             DealerModel dealer) {
 
-        return dealerDao.updateDealer(dealer);
+        if (dealer == null) {
+            return false;
+        }
+
+        return dealerDao.updateDealer(
+                dealer);
     }
 
     public boolean updateVerificationStatus(
             String dealerId,
             String status) {
 
+        if (dealerId == null ||
+                dealerId.isBlank() ||
+                status == null ||
+                status.isBlank()) {
+
+            return false;
+        }
+
         return dealerDao.updateVerificationStatus(
                 dealerId,
-                status
-        );
+                status);
     }
 
     public boolean deleteDealer(
             String dealerId) {
 
+        if (dealerId == null ||
+                dealerId.isBlank()) {
+
+            return false;
+        }
+
         return dealerDao.deleteDealer(
-                dealerId
-        );
+                dealerId);
     }
 }
