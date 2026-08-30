@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.core2web.config.FireBaseAuth;
-import com.core2web.model.BuyerModel;
 import com.core2web.model.DealerModel;
 import com.google.api.core.ApiFuture;
 import com.google.cloud.firestore.DocumentSnapshot;
@@ -21,11 +20,19 @@ public class DealerDao {
     public boolean addDealer(
             DealerModel dealer) {
 
+        if (dealer == null ||
+                dealer.getDealerId() == null ||
+                dealer.getDealerId().isBlank()) {
+
+            return false;
+        }
+
         try {
 
             db.collection("Dealers")
                     .document(dealer.getDealerId())
-                    .create(dealer);
+                    .create(dealer)
+                    .get();
 
             return true;
 
@@ -37,66 +44,81 @@ public class DealerDao {
         return false;
     }
 
-    public DealerModel getDealer(String dealerId) {
+    public DealerModel getDealer(
+            String dealerId) {
 
-    try {
+        if (dealerId == null ||
+                dealerId.isBlank()) {
 
-        ApiFuture<DocumentSnapshot> future =
-                db.collection("Dealers").document(dealerId).get();
-
-        DocumentSnapshot snapshot =
-                future.get();
-
-        if (snapshot.exists()) {
-
-           
-
-            return snapshot.toObject(
-                    DealerModel.class
-            );
+            return null;
         }
 
-    } catch (Exception e) {
+        try {
 
-        e.printStackTrace();
+            ApiFuture<DocumentSnapshot> future =
+                    db.collection("Dealers")
+                            .document(dealerId)
+                            .get();
+
+            DocumentSnapshot snapshot =
+                    future.get();
+
+            if (snapshot.exists()) {
+
+                return snapshot.toObject(
+                        DealerModel.class);
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return null;
     }
 
-    return null;
-}
-  public DealerModel getDealerByEmail(
+    public DealerModel getDealerByEmail(
             String email) {
 
-       try {
+        if (email == null ||
+                email.isBlank()) {
 
-        ApiFuture<QuerySnapshot> future =
-                db.collection("Dealers")
-                        .whereEqualTo(
-                                "email",
-                                email
-                        )
-                        .get();
-
-        QuerySnapshot snapshot =
-                future.get();
-
-        if (!snapshot.isEmpty()) {
-
-            DocumentSnapshot document =
-                    snapshot.getDocuments()
-                            .get(0);
-
-            return document.toObject(
-                    DealerModel.class
-            );
+            return null;
         }
 
-    } catch (Exception e) {
+        try {
 
-        e.printStackTrace();
+            ApiFuture<QuerySnapshot> future =
+                    db.collection("Dealers")
+                            .whereEqualTo(
+                                    "email",
+                                    email)
+                            .limit(1)
+                            .get();
+
+            QuerySnapshot snapshot =
+                    future.get();
+
+            for (DocumentSnapshot document :
+                    snapshot.getDocuments()) {
+
+                DealerModel dealer =
+                        document.toObject(
+                                DealerModel.class);
+
+                if (dealer != null) {
+                    return dealer;
+                }
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return null;
     }
 
-    return null;
-    }
     public List<DealerModel> getAllDealers() {
 
         List<DealerModel> dealers =
@@ -111,13 +133,12 @@ public class DealerDao {
             QuerySnapshot snapshot =
                     future.get();
 
-            for (DocumentSnapshot doc :
+            for (DocumentSnapshot document :
                     snapshot.getDocuments()) {
 
                 DealerModel dealer =
-                        doc.toObject(
-                                DealerModel.class
-                        );
+                        document.toObject(
+                                DealerModel.class);
 
                 if (dealer != null) {
 
@@ -136,6 +157,13 @@ public class DealerDao {
     public boolean updateDealer(
             DealerModel dealer) {
 
+        if (dealer == null ||
+                dealer.getDealerId() == null ||
+                dealer.getDealerId().isBlank()) {
+
+            return false;
+        }
+
         try {
 
             Map<String, Object> updates =
@@ -143,63 +171,56 @@ public class DealerDao {
 
             updates.put(
                     "businessName",
-                    dealer.getBusinessName()
-            );
+                    dealer.getBusinessName());
 
             updates.put(
                     "ownerName",
-                    dealer.getOwnerName()
-            );
+                    dealer.getOwnerName());
 
             updates.put(
                     "businessType",
-                    dealer.getBusinessType()
-            );
+                    dealer.getBusinessType());
 
             updates.put(
                     "gstNumber",
-                    dealer.getGstNumber()
-            );
+                    dealer.getGstNumber());
 
             updates.put(
                     "email",
-                    dealer.getEmail()
-            );
+                    dealer.getEmail());
 
             updates.put(
                     "phone",
-                    dealer.getPhone()
-            );
+                    dealer.getPhone());
 
             updates.put(
                     "address",
-                    dealer.getAddress()
-            );
+                    dealer.getAddress());
 
             updates.put(
                     "city",
-                    dealer.getCity()
-            );
+                    dealer.getCity());
 
             updates.put(
                     "state",
-                    dealer.getState()
-            );
+                    dealer.getState());
 
             updates.put(
                     "pincode",
-                    dealer.getPincode()
-            );
+                    dealer.getPincode());
+
+            updates.put(
+                    "profileImagePath",
+                    dealer.getProfileImagePath());
 
             updates.put(
                     "updatedAt",
                     String.valueOf(
-                            System.currentTimeMillis()
-                    )
-            );
+                            System.currentTimeMillis()));
 
             db.collection("Dealers")
-                    .document(dealer.getDealerId())
+                    .document(
+                            dealer.getDealerId())
                     .update(updates)
                     .get();
 
@@ -217,6 +238,14 @@ public class DealerDao {
             String dealerId,
             String status) {
 
+        if (dealerId == null ||
+                dealerId.isBlank() ||
+                status == null ||
+                status.isBlank()) {
+
+            return false;
+        }
+
         try {
 
             Map<String, Object> updates =
@@ -224,15 +253,12 @@ public class DealerDao {
 
             updates.put(
                     "verificationStatus",
-                    status
-            );
+                    status);
 
             updates.put(
                     "updatedAt",
                     String.valueOf(
-                            System.currentTimeMillis()
-                    )
-            );
+                            System.currentTimeMillis()));
 
             db.collection("Dealers")
                     .document(dealerId)
@@ -251,6 +277,12 @@ public class DealerDao {
 
     public boolean deleteDealer(
             String dealerId) {
+
+        if (dealerId == null ||
+                dealerId.isBlank()) {
+
+            return false;
+        }
 
         try {
 

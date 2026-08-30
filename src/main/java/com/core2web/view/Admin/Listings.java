@@ -836,6 +836,7 @@ image.setCellFactory(
                                 boolean success =
                                         listingsController
                                                 .deleteListing(
+                                                        selected.getDealerId(),
                                                         selected.getListingId()
                                                 );
 
