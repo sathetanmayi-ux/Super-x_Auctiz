@@ -11,6 +11,8 @@ public class PaymentModel {
 
     private String paymentType;
     private String paymentMethod;
+    private String razorpaySignature;
+  
 
     private String razorpayOrderId;
     private String razorpayPaymentId;
@@ -32,6 +34,7 @@ public class PaymentModel {
             String paymentMethod,
             String razorpayOrderId,
             String razorpayPaymentId,
+            String razorpaySignature,
             String status,
             String createdAt,
             String updatedAt) {
@@ -44,6 +47,7 @@ public class PaymentModel {
         this.paymentMethod = paymentMethod;
         this.razorpayOrderId = razorpayOrderId;
         this.razorpayPaymentId = razorpayPaymentId;
+        this.razorpaySignature=razorpaySignature;
         this.status = status;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -157,5 +161,12 @@ public class PaymentModel {
             String updatedAt) {
 
         this.updatedAt = updatedAt;
+    }
+      public String getRazorpaySignature() {
+        return razorpaySignature;
+    }
+    
+    public void setRazorpaySignature(String razorpaySignature) {
+        this.razorpaySignature = razorpaySignature;
     }
 }

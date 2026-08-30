@@ -1,4 +1,4 @@
-package com.core2web.view.Buyer;
+package com.core2web.view.buyer;
 
 import java.util.ArrayList;
 import java.util.Comparator;

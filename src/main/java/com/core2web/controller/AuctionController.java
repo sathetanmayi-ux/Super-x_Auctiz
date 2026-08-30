@@ -1,6 +1,7 @@
 package com.core2web.controller;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -96,7 +97,7 @@ public class AuctionController {
         }
 
        
-      public boolean synchronizeStatus(String auctionId) {
+    public boolean synchronizeStatus(String auctionId) {
 
     AuctionModel auction =
             auctionDao.getAuction(auctionId);
@@ -105,13 +106,23 @@ public class AuctionController {
         return false;
     }
 
+   
+    if (!"Approved".equalsIgnoreCase(
+            auction.getVerificationStatus())) {
+
+        return false;
+    }
+
+
     if ("Completed".equalsIgnoreCase(
             auction.getStatus())) {
+
         return false;
     }
 
     if ("Cancelled".equalsIgnoreCase(
             auction.getStatus())) {
+
         return false;
     }
 
@@ -130,7 +141,7 @@ public class AuctionController {
 
             System.out.println(
                     "Invalid auction time for: "
-                    + auctionId
+                            + auctionId
             );
 
             return false;
@@ -145,6 +156,7 @@ public class AuctionController {
         LocalDateTime now =
                 LocalDateTime.now();
 
+       
         if (now.isBefore(start)) {
 
             if (!"Scheduled".equalsIgnoreCase(
@@ -159,6 +171,7 @@ public class AuctionController {
             return true;
         }
 
+      
         if (now.isBefore(end)) {
 
             if (!"Live".equalsIgnoreCase(
@@ -173,6 +186,7 @@ public class AuctionController {
             return true;
         }
 
+       
         if (!"Completed".equalsIgnoreCase(
                 auction.getStatus())) {
 
@@ -181,7 +195,9 @@ public class AuctionController {
             );
         }
 
-    } catch (Exception e) {
+        return true;
+
+    } catch (DateTimeParseException e) {
 
         System.out.println(
                 "Invalid date/time for auction: "
@@ -199,9 +215,13 @@ public class AuctionController {
         );
 
         return false;
-    }
 
-    return false;
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        return false;
+    }
 }
 
         public boolean updateStatus(

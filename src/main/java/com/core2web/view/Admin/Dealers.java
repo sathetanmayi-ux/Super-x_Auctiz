@@ -1,4 +1,4 @@
-package com.core2web.view.Admin;
+package com.core2web.view.admin;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -251,7 +251,7 @@ public class Dealers {
 
         alert.showAndWait().ifPresent(result -> {
             if (result == ButtonType.OK) {
-                boolean deleted = dealerController.deleteDealer(selected.getEmail());
+                boolean deleted = dealerController.deleteDealer(selected.getDealerId());
 
                 if (deleted) {
                     loadDealers();

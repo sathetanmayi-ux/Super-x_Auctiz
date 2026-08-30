@@ -74,9 +74,9 @@ public class DealerAnalytics {
         StackPane root = new StackPane();
         root.setStyle("-fx-background-color: " + BG_MAIN + ";");
 
-        // Dynamic Neon & Glassmorphic CSS Engine with Dark ScrollBar Styling
+       
         root.getStylesheets().add("data:text/css," +
-            /* Modern Dark ScrollBar */
+          
             ".scroll-pane { -fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent; }" +
             ".scroll-pane > .viewport { -fx-background-color: transparent; }" +
             ".scroll-bar:vertical { -fx-background-color: transparent; -fx-pref-width: 8px; -fx-padding: 0; }" +
@@ -87,7 +87,7 @@ public class DealerAnalytics {
             ".scroll-bar:vertical .increment-button, .scroll-bar:vertical .decrement-button { -fx-background-color: transparent; -fx-padding: 0; -fx-pref-height: 0; }" +
             ".scroll-bar:vertical .increment-arrow, .scroll-bar:vertical .decrement-arrow { -fx-shape: ' '; -fx-padding: 0; }" +
 
-            /* Dropdown Popup */
+           
             ".combo-box-popup .list-view { -fx-background-color: #0B0E22; -fx-background-insets: 0; -fx-padding: 6px; -fx-background-radius: 8px; -fx-border-color: #1F2542; -fx-border-radius: 8px; }" +
             ".combo-box-popup .list-cell { -fx-background-color: transparent; -fx-text-fill: #CBD5E1; -fx-padding: 8 14; -fx-font-size: 12px; }" +
             ".combo-box-popup .list-cell:filled:hover { -fx-background-color: #1A1F3C; -fx-text-fill: #A824FF; -fx-background-radius: 6px; }" +
@@ -95,7 +95,7 @@ public class DealerAnalytics {
             ".combo-box .arrow-button { -fx-background-color: transparent; }" +
             ".combo-box .arrow { -fx-background-color: #7E869E; }" +
 
-            /* Chart Styling */
+            
             ".chart { -fx-padding: 0; }" +
             ".chart-plot-background { -fx-background-color: transparent; }" +
             ".chart-vertical-grid-lines { -fx-stroke: transparent; }" +

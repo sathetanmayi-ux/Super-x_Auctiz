@@ -1,4 +1,4 @@
-package com.core2web.view.Buyer;
+package com.core2web.view.buyer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,10 +34,7 @@ import javafx.scene.shape.Rectangle;
 
 public class BuyerHomePage {
 
-    // =========================================================
-    // COLORS
-    // =========================================================
-
+   
     private static final String BG = "#18051F";
     private static final String DARK = "#0A0D18";
     private static final String CARD = "#111524";
@@ -53,19 +50,13 @@ public class BuyerHomePage {
     private static final String RED = "#FF6478";
 
 
-    // =========================================================
-    // USER
-    // =========================================================
-
+   
     private final UserModel user;
 
     private final BuyerModel buyerModel;
 
 
-    // =========================================================
-    // CONTROLLERS
-    // =========================================================
-
+   
     private final BuyerController buyerController =
             new BuyerController();
 
@@ -76,10 +67,7 @@ public class BuyerHomePage {
             new ListingsController();
 
 
-    // =========================================================
-    // UI COMPONENTS
-    // =========================================================
-
+   
     private final TextField searchField =
             new TextField();
 
@@ -90,20 +78,13 @@ public class BuyerHomePage {
             new FlowPane();
 
 
-    // =========================================================
-    // DATA
-    // =========================================================
-
+    
     private List<AuctionModel> allAuctions =
             new ArrayList<>();
 
     private List<ListingModel> allListings =
             new ArrayList<>();
 
-
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
 
     public BuyerHomePage(UserModel user) {
 
@@ -116,10 +97,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // MAIN SCENE
-    // =========================================================
-
+   
     public Scene getScene() {
 
         BorderPane root =
@@ -132,20 +110,20 @@ public class BuyerHomePage {
         );
 
 
-        // TOP BAR
+        
 
         root.setTop(
                 createTopBar()
         );
 
 
-        // CONTENT
+       
 
         VBox content =
                 createContent();
 
 
-        // SCROLL
+        
 
         ScrollPane scroll =
                 new ScrollPane(
@@ -181,7 +159,7 @@ public class BuyerHomePage {
         root.setCenter(scroll);
 
 
-        // LOAD DATA
+       
 
         loadData();
 
@@ -194,9 +172,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // TOP BAR
-    // =========================================================
+   
 
     private HBox createTopBar() {
 
@@ -234,7 +210,7 @@ public class BuyerHomePage {
         );
 
 
-        // LOGO
+       
 
         Label logo =
                 new Label(
@@ -260,7 +236,7 @@ public class BuyerHomePage {
         );
 
 
-        // HOME
+        
 
         Label home =
                 new Label(
@@ -276,7 +252,7 @@ public class BuyerHomePage {
         );
 
 
-        // SPACER
+       
 
         Region spacer =
                 new Region();
@@ -287,7 +263,7 @@ public class BuyerHomePage {
         );
 
 
-        // WISHLIST
+      
 
         Button wishlist =
                 topButton(
@@ -299,7 +275,7 @@ public class BuyerHomePage {
         );
 
 
-        // PROFILE
+       
 
         Button profile =
                 topButton(
@@ -324,9 +300,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // TOP BUTTON
-    // =========================================================
+   
 
     private Button topButton(
             String text) {
@@ -368,9 +342,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // WISHLIST
-    // =========================================================
+   
 
     private void openWishlist() {
 
@@ -413,9 +385,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // PROFILE
-    // =========================================================
+
 
     private void openProfile() {
 
@@ -433,10 +403,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // CONTENT
-    // =========================================================
-
+ 
     private VBox createContent() {
 
         VBox content =
@@ -460,7 +427,7 @@ public class BuyerHomePage {
         );
 
 
-        // WELCOME
+      
 
         VBox welcome =
                 new VBox(
@@ -501,13 +468,13 @@ public class BuyerHomePage {
         );
 
 
-        // SEARCH
+       
 
         HBox searchBox =
                 createSearchBox();
 
 
-        // AUCTIONS
+      
 
         Label auctionTitle =
                 sectionTitle(
@@ -528,7 +495,7 @@ public class BuyerHomePage {
         );
 
 
-        // LISTINGS
+      
 
         Label listingTitle =
                 sectionTitle(
@@ -563,10 +530,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // SEARCH BOX
-    // =========================================================
-
+  
     private HBox createSearchBox() {
 
         HBox box =
@@ -651,10 +615,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // SECTION TITLE
-    // =========================================================
-
+   
     private Label sectionTitle(
             String text) {
 
@@ -676,16 +637,10 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // LOAD DATA
-    // =========================================================
-
+   
     private void loadData() {
 
-        // -----------------------------------------------------
-        // AUCTIONS
-        // -----------------------------------------------------
-
+      
         allAuctions =
                 new ArrayList<>();
 
@@ -705,7 +660,7 @@ public class BuyerHomePage {
                 }
 
 
-                // ONLY APPROVED AUCTIONS
+               
 
                 if (!"Approved".equalsIgnoreCase(
                         auction.getVerificationStatus())) {
@@ -714,7 +669,7 @@ public class BuyerHomePage {
                 }
 
 
-                // UPDATE SCHEDULED -> LIVE -> COMPLETED
+              
 
                 auctionController
                         .synchronizeStatus(
@@ -733,7 +688,7 @@ public class BuyerHomePage {
                 }
 
 
-                // ONLY UPCOMING AND LIVE
+              
 
                 if ("Scheduled".equalsIgnoreCase(
                         updated.getStatus())
@@ -749,10 +704,7 @@ public class BuyerHomePage {
         }
 
 
-        // -----------------------------------------------------
-        // LISTINGS
-        // -----------------------------------------------------
-
+      
         allListings =
                 new ArrayList<>();
 
@@ -774,7 +726,6 @@ public class BuyerHomePage {
                 }
 
 
-                // ONLY APPROVED LISTINGS
 
                 if (!"Approved".equalsIgnoreCase(
                         listing.getVerificationStatus())) {
@@ -790,10 +741,7 @@ public class BuyerHomePage {
         }
 
 
-        // -----------------------------------------------------
-        // DISPLAY
-        // -----------------------------------------------------
-
+      
         displayAuctions(
                 allAuctions
         );
@@ -804,10 +752,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // SEARCH
-    // =========================================================
-
+ 
     private void performSearch() {
 
         String search =
@@ -873,10 +818,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // MATCH AUCTION
-    // =========================================================
-
+ 
     private boolean matchesAuction(
             AuctionModel auction,
             String search) {
@@ -902,10 +844,6 @@ public class BuyerHomePage {
         );
     }
 
-
-    // =========================================================
-    // MATCH LISTING
-    // =========================================================
 
     private boolean matchesListing(
             ListingModel listing,
@@ -933,10 +871,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // CONTAINS
-    // =========================================================
-
+  
     private boolean contains(
             String value,
             String search) {
@@ -951,10 +886,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // DISPLAY AUCTIONS
-    // =========================================================
-
+  
     private void displayAuctions(
             List<AuctionModel> auctions) {
 
@@ -992,10 +924,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // DISPLAY LISTINGS
-    // =========================================================
-
+ 
     private void displayListings(
             List<ListingModel> listings) {
 
@@ -1033,10 +962,7 @@ public class BuyerHomePage {
     }
 
 
-    // =========================================================
-    // AUCTION CARD
-    // =========================================================
-
+   
     private VBox createAuctionCard(
             AuctionModel auction) {
 

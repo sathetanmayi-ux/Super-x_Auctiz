@@ -1,4 +1,4 @@
-package com.core2web.view.Buyer;
+package com.core2web.view.buyer;
 
 import com.core2web.controller.BuyerController;
 import com.core2web.controller.UserController;

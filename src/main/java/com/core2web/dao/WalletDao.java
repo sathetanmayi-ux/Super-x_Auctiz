@@ -1,5 +1,6 @@
 package com.core2web.dao;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -90,6 +91,7 @@ public class WalletDao {
                         );
 
                 if (wallet != null) {
+
                     return wallet;
                 }
             }
@@ -124,91 +126,231 @@ public class WalletDao {
         return false;
     }
 
-    public boolean addBalance(
-            String walletId,
-            double amount) {
+   
+   public boolean addBalance(
+        String walletId,
+        double amount) {
 
-        try {
+    System.out.println();
+    System.out.println("==========================================");
+    System.out.println("ADDING MONEY TO WALLET");
+    System.out.println("==========================================");
 
-            WalletModel wallet =
-                    getWallet(walletId);
+    System.out.println(
+            "Wallet ID : " + walletId);
 
-            if (wallet == null) {
-                return false;
-            }
+    System.out.println(
+            "Amount    : ₹" + amount);
 
-            double newBalance =
-                    wallet.getBalance() + amount;
+    if (walletId == null ||
+            walletId.isBlank()) {
 
-            Map<String, Object> updates =
-                    new HashMap<>();
-
-            updates.put(
-                    "balance",
-                    newBalance
-            );
-
-            updates.put(
-                    "updatedAt",
-                    String.valueOf(
-                            System.currentTimeMillis()
-                    )
-            );
-
-            db.collection("Wallets")
-                    .document(walletId)
-                    .update(updates)
-                    .get();
-
-            return true;
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
-        }
+        System.out.println(
+                "ERROR: Wallet ID is null or blank.");
 
         return false;
     }
 
+    if (Double.isNaN(amount) ||
+            Double.isInfinite(amount) ||
+            amount <= 0) {
+
+        System.out.println(
+                "ERROR: Invalid amount.");
+
+        return false;
+    }
+
+    try {
+
+        DocumentSnapshot snapshot =
+                db.collection("Wallets")
+                        .document(walletId)
+                        .get()
+                        .get();
+
+        if (!snapshot.exists()) {
+
+            System.out.println(
+                    "ERROR: Wallet document does not exist.");
+
+            return false;
+        }
+
+        System.out.println(
+                "Wallet document found.");
+
+        System.out.println(
+                "Wallet Data : "
+                        + snapshot.getData());
+
+        /*
+         * IMPORTANT:
+         *
+         * Do NOT use:
+         *
+         * snapshot.get("balance", Number.class)
+         *
+         * Firestore does not support Number.class
+         * for this operation.
+         */
+
+        Object balanceObject =
+                snapshot.get("balance");
+
+        double currentBalance = 0.0;
+
+        if (balanceObject instanceof Number) {
+
+            currentBalance =
+                    ((Number) balanceObject)
+                            .doubleValue();
+
+        } else if (balanceObject != null) {
+
+            try {
+
+                currentBalance =
+                        Double.parseDouble(
+                                balanceObject.toString());
+
+            } catch (NumberFormatException e) {
+
+                System.out.println(
+                        "ERROR: Invalid balance value in Firestore: "
+                                + balanceObject);
+
+                return false;
+            }
+        }
+
+        System.out.println(
+                "Current Balance : ₹"
+                        + currentBalance);
+
+        double newBalance =
+                currentBalance + amount;
+
+        System.out.println(
+                "New Balance     : ₹"
+                        + newBalance);
+
+        Map<String, Object> updates =
+                new HashMap<>();
+
+        updates.put(
+                "balance",
+                newBalance);
+
+        updates.put(
+                "updatedAt",
+                LocalDateTime.now().toString());
+
+        db.collection("Wallets")
+                .document(walletId)
+                .update(updates)
+                .get();
+
+        System.out.println(
+                "Wallet balance updated successfully.");
+
+        System.out.println(
+                "==========================================");
+
+        return true;
+
+    } catch (Exception e) {
+
+        System.out.println();
+        System.out.println(
+                "ERROR WHILE UPDATING WALLET");
+
+        System.out.println(
+                "Wallet ID : " + walletId);
+
+        System.out.println(
+                "Amount    : ₹" + amount);
+
+        e.printStackTrace();
+
+        System.out.println(
+                "==========================================");
+
+        return false;
+    }
+}
+
+  
     public boolean deductBalance(
             String walletId,
             double amount) {
 
+        if (walletId == null ||
+                walletId.isBlank() ||
+                amount <= 0) {
+
+            return false;
+        }
+
         try {
 
-            WalletModel wallet =
-                    getWallet(walletId);
+            db.runTransaction(transaction -> {
 
-            if (wallet == null) {
-                return false;
-            }
+                DocumentSnapshot snapshot =
+                        transaction.get(
+                                db.collection("Wallets")
+                                        .document(walletId)
+                        ).get();
 
-            if (wallet.getBalance() < amount) {
-                return false;
-            }
+                if (!snapshot.exists()) {
 
-            double newBalance =
-                    wallet.getBalance() - amount;
+                    throw new IllegalStateException(
+                            "Wallet does not exist"
+                    );
+                }
 
-            Map<String, Object> updates =
-                    new HashMap<>();
+                Double currentBalance =
+                        snapshot.getDouble("balance");
 
-            updates.put(
-                    "balance",
-                    newBalance
-            );
+                if (currentBalance == null) {
 
-            updates.put(
-                    "updatedAt",
-                    String.valueOf(
-                            System.currentTimeMillis()
-                    )
-            );
+                    currentBalance = 0.0;
+                }
 
-            db.collection("Wallets")
-                    .document(walletId)
-                    .update(updates)
-                    .get();
+                if (currentBalance < amount) {
+
+                    throw new IllegalStateException(
+                            "Insufficient wallet balance"
+                    );
+                }
+
+                double newBalance =
+                        currentBalance - amount;
+
+                Map<String, Object> updates =
+                        new HashMap<>();
+
+                updates.put(
+                        "balance",
+                        newBalance
+                );
+
+                updates.put(
+                        "updatedAt",
+                        String.valueOf(
+                                System.currentTimeMillis()
+                        )
+                );
+
+                transaction.update(
+                        db.collection("Wallets")
+                                .document(walletId),
+                        updates
+                );
+
+                return null;
+
+            }).get();
 
             return true;
 

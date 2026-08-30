@@ -1,4 +1,4 @@
-package com.core2web.view.Buyer;
+package com.core2web.view.buyer;
 
 import java.util.Map;
 
@@ -64,9 +64,7 @@ public class ListingDetails {
 
     public Scene getScene() {
 
-        /*
-         * Always fetch the latest listing from Firestore.
-         */
+      
         listing =
                 listingsController.getByListingId(
                         listingId
@@ -81,10 +79,8 @@ public class ListingDetails {
             return null;
         }
 
-        /*
-         * Only approved listings should be visible
-         * to buyers.
-         */
+        
+       
         if (!"Approved".equalsIgnoreCase(
                 listing.getVerificationStatus())) {
 
@@ -95,9 +91,6 @@ public class ListingDetails {
             return null;
         }
 
-        /*
-         * Only active listings should be displayed.
-         */
         if (!"Active".equalsIgnoreCase(
                 listing.getStatus())) {
 
@@ -874,9 +867,7 @@ public class ListingDetails {
 
     private void handleBuy() {
 
-        /*
-         * Re-fetch before starting the purchase process.
-         */
+      
         ListingModel latest =
                 listingsController.getByListingId(
                         listingId
@@ -913,12 +904,7 @@ public class ListingDetails {
             return;
         }
 
-        /*
-         * Payment integration will be connected here.
-         *
-         * For now we only confirm that the listing
-         * is available for purchase.
-         */
+      
         Alert alert =
                 new Alert(
                         Alert.AlertType.INFORMATION
@@ -942,10 +928,7 @@ public class ListingDetails {
         alert.showAndWait();
     }
 
-    // =========================================================
-    // BACK
-    // =========================================================
-
+  
     private void goBack() {
 
         if (user == null) {
@@ -974,10 +957,6 @@ public class ListingDetails {
                     );
         }
     }
-
-    // =========================================================
-    // HELPERS
-    // =========================================================
 
     private Label detailLabel(
             String title,

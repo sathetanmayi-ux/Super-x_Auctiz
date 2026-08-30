@@ -9,9 +9,10 @@ public class BuyerController {
 
     private final BuyerDao buyerDao =
             new BuyerDao();
-
+    private final WalletController walletController = new WalletController();
     public boolean addBuyer(
             String fullName,String buyerId,String email,String phone,String status,String address,String city,String state,String pincode,List<String> preferredCategories,List<String> watchlistIds,int totalPurchases,String createdAt,String updatedAt) {
+                walletController.createWallet(buyerId);
                 BuyerModel buyer = new BuyerModel(fullName,buyerId,email,phone,status,address,city,state,pincode,preferredCategories,watchlistIds,totalPurchases,createdAt,updatedAt);
         return buyerDao.addBuyer(buyer);
     }
