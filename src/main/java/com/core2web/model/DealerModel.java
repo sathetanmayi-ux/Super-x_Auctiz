@@ -3,28 +3,22 @@ package com.core2web.model;
 public class DealerModel {
 
     private String dealerId;
-
     private String businessName;
     private String ownerName;
-
     private String businessType;
     private String gstNumber;
-
     private String email;
     private String phone;
-
     private String address;
     private String city;
     private String state;
     private String pincode;
-
     private String verificationStatus;
-
     private double rating;
     private int totalReviews;
-
     private String createdAt;
     private String updatedAt;
+    private String profileImagePath;
 
     public DealerModel() {
     }
@@ -192,15 +186,12 @@ public class DealerModel {
     public void setUpdatedAt(String updatedAt) {
         this.updatedAt = updatedAt;
     }
-  
-private String profileImagePath;
 
+    public String getProfileImagePath() {
+        return profileImagePath;
+    }
 
-public String getProfileImagePath() {
-    return profileImagePath;
-}
-
-public void setProfileImagePath(String profileImagePath) {
-    this.profileImagePath = profileImagePath;
-}
+    public void setProfileImagePath(String profileImagePath) {
+        this.profileImagePath = profileImagePath;
+    }
 }

@@ -20,20 +20,29 @@ public class ListingDao {
     public boolean addListing(
             ListingModel listing) {
 
+        if (listing == null ||
+                listing.getListingId() == null ||
+                listing.getListingId().isBlank()) {
+
+            return false;
+        }
+
         try {
 
             db.collection("Listings")
-                    .document(listing.getListingId())
-                    .create(listing);
+                    .document(
+                            listing.getListingId()
+                    )
+                    .create(listing)
+                    .get();
 
             return true;
 
         } catch (Exception e) {
 
             e.printStackTrace();
+            return false;
         }
-
-        return false;
     }
 
     public List<ListingModel> getAllListings() {
@@ -59,7 +68,6 @@ public class ListingDao {
                         );
 
                 if (listing != null) {
-
                     listings.add(listing);
                 }
             }
@@ -75,15 +83,19 @@ public class ListingDao {
     public ListingModel getByListingId(
             String listingId) {
 
+        if (listingId == null ||
+                listingId.isBlank()) {
+
+            return null;
+        }
+
         try {
 
-            ApiFuture<DocumentSnapshot> future =
+            DocumentSnapshot snapshot =
                     db.collection("Listings")
                             .document(listingId)
+                            .get()
                             .get();
-
-            DocumentSnapshot snapshot =
-                    future.get();
 
             if (snapshot.exists()) {
 
@@ -143,18 +155,24 @@ public class ListingDao {
         List<ListingModel> listings =
                 new ArrayList<>();
 
+        if (field == null ||
+                field.isBlank() ||
+                value == null ||
+                value.isBlank()) {
+
+            return listings;
+        }
+
         try {
 
-            ApiFuture<QuerySnapshot> future =
+            QuerySnapshot snapshots =
                     db.collection("Listings")
                             .whereEqualTo(
                                     field,
                                     value
                             )
+                            .get()
                             .get();
-
-            QuerySnapshot snapshots =
-                    future.get();
 
             for (DocumentSnapshot snapshot :
                     snapshots.getDocuments()) {
@@ -165,7 +183,6 @@ public class ListingDao {
                         );
 
                 if (listing != null) {
-
                     listings.add(listing);
                 }
             }
@@ -181,6 +198,13 @@ public class ListingDao {
     public boolean updateListing(
             ListingModel listing) {
 
+        if (listing == null ||
+                listing.getListingId() == null ||
+                listing.getListingId().isBlank()) {
+
+            return false;
+        }
+
         try {
 
             db.collection("Listings")
@@ -195,13 +219,18 @@ public class ListingDao {
         } catch (Exception e) {
 
             e.printStackTrace();
+            return false;
         }
-
-        return false;
     }
 
     public boolean deleteListing(
             String listingId) {
+
+        if (listingId == null ||
+                listingId.isBlank()) {
+
+            return false;
+        }
 
         try {
 
@@ -215,14 +244,21 @@ public class ListingDao {
         } catch (Exception e) {
 
             e.printStackTrace();
+            return false;
         }
-
-        return false;
     }
 
     public boolean updateStatus(
             String listingId,
             String status) {
+
+        if (listingId == null ||
+                listingId.isBlank() ||
+                status == null ||
+                status.isBlank()) {
+
+            return false;
+        }
 
         try {
 
@@ -251,49 +287,62 @@ public class ListingDao {
         } catch (Exception e) {
 
             e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean updateVerificationStatus(
+            String listingId,
+            String verificationStatus) {
+
+        if (listingId == null ||
+                listingId.isBlank() ||
+                verificationStatus == null ||
+                verificationStatus.isBlank()) {
+
+            return false;
         }
 
-        return false;
+        try {
+
+            Map<String, Object> updates =
+                    new HashMap<>();
+
+            updates.put(
+                    "verificationStatus",
+                    verificationStatus
+            );
+
+            updates.put(
+                    "updatedAt",
+                    String.valueOf(
+                            System.currentTimeMillis()
+                    )
+            );
+
+            db.collection("Listings")
+                    .document(listingId)
+                    .update(updates)
+                    .get();
+
+            return true;
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+            return false;
+        }
     }
-     public boolean updateVerificationStatus(
-        String listingId,
-        String verificationStatus) {
-
-    try {
-
-        Map<String, Object> updates =
-                new HashMap<>();
-
-        updates.put(
-                "verificationStatus",
-                verificationStatus
-        );
-
-        updates.put(
-                "updatedAt",
-                String.valueOf(
-                        System.currentTimeMillis()
-                )
-        );
-
-        db.collection("Listings")
-                .document(listingId)
-                .update(updates)
-                .get();
-
-        return true;
-
-    } catch (Exception e) {
-
-        e.printStackTrace();
-    }
-
-    return false;
-}
 
     public boolean updateImages(
             String listingId,
             List<String> imageUrls) {
+
+        if (listingId == null ||
+                listingId.isBlank()) {
+
+            return false;
+        }
 
         try {
 
@@ -302,7 +351,9 @@ public class ListingDao {
 
             updates.put(
                     "imageUrls",
-                    imageUrls
+                    imageUrls != null
+                            ? imageUrls
+                            : new ArrayList<>()
             );
 
             updates.put(
@@ -322,14 +373,19 @@ public class ListingDao {
         } catch (Exception e) {
 
             e.printStackTrace();
+            return false;
         }
-
-        return false;
     }
 
     public boolean updateSpecifications(
             String listingId,
             Map<String, String> specifications) {
+
+        if (listingId == null ||
+                listingId.isBlank()) {
+
+            return false;
+        }
 
         try {
 
@@ -338,7 +394,9 @@ public class ListingDao {
 
             updates.put(
                     "specifications",
-                    specifications
+                    specifications != null
+                            ? specifications
+                            : new HashMap<>()
             );
 
             updates.put(
@@ -358,8 +416,7 @@ public class ListingDao {
         } catch (Exception e) {
 
             e.printStackTrace();
+            return false;
         }
-
-        return false;
     }
 }
