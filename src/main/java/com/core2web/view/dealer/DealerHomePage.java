@@ -222,7 +222,7 @@ private final String PURPLE = "#3A0750";
         title.setFill(Color.WHITE);
         title.setStyle("-fx-font-size: 20px;" + "-fx-font-weight: bold;" + "-fx-letter-spacing: 3px;");
 
-        Text subtitle = new Text("Admin Panel");
+        Text subtitle = new Text("Dealer Panel");
         subtitle.setFill(Color.web("#A855F7"));
         subtitle.setStyle("-fx-font-size: 14px;");
 

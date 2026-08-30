@@ -12,14 +12,19 @@ import com.core2web.model.ListingModel;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.Stage;
 
 public class DealerDashboard {
 
@@ -46,10 +51,14 @@ public class DealerDashboard {
 
     private GridPane statistics;
 
+    private VBox activityList;
+
+
     public DealerDashboard(String dealerId) {
 
         this.dealerId = dealerId;
     }
+
 
     public StackPane getDashboardScene() {
 
@@ -59,6 +68,7 @@ public class DealerDashboard {
         root.setStyle(
                 "-fx-background-color: " + DARK + ";"
         );
+
 
         VBox mainContent =
                 new VBox(18);
@@ -71,46 +81,103 @@ public class DealerDashboard {
                 "-fx-background-color: " + DARK + ";"
         );
 
-        Button refresh =
-                new Button("Refresh");
 
-        refresh.setPrefHeight(40);
+        // =========================
+        // REFRESH BUTTON
+        // =========================
+
+        Button refresh =
+                new Button("⟳  Refresh");
+
+        refresh.setPrefHeight(44);
 
         refresh.setPadding(
-                new Insets(0, 15, 0, 15)
+                new Insets(0, 20, 0, 20)
         );
 
         refresh.setStyle(
-                "-fx-background-color: #7020D5;" +
+                "-fx-background-color: #8B4DE8;" +
                 "-fx-text-fill: white;" +
-                "-fx-background-radius: 7;" +
+                "-fx-background-radius: 10;" +
                 "-fx-cursor: hand;" +
-                "-fx-font-weight: bold;"
+                "-fx-font-weight: bold;" +
+                "-fx-font-size: 13px;"
         );
+
+
+        refresh.setOnMouseEntered(
+                e -> {
+
+                    refresh.setStyle(
+                            "-fx-background-color: #9B62F0;" +
+                            "-fx-text-fill: white;" +
+                            "-fx-background-radius: 10;" +
+                            "-fx-cursor: hand;" +
+                            "-fx-font-weight: bold;" +
+                            "-fx-font-size: 13px;"
+                    );
+
+                    refresh.setScaleX(1.03);
+                    refresh.setScaleY(1.03);
+                }
+        );
+
+
+        refresh.setOnMouseExited(
+                e -> {
+
+                    refresh.setStyle(
+                            "-fx-background-color: #8B4DE8;" +
+                            "-fx-text-fill: white;" +
+                            "-fx-background-radius: 10;" +
+                            "-fx-cursor: hand;" +
+                            "-fx-font-weight: bold;" +
+                            "-fx-font-size: 13px;"
+                    );
+
+                    refresh.setScaleX(1);
+                    refresh.setScaleY(1);
+                }
+        );
+
 
         refresh.setOnAction(
                 e -> loadDashboardData()
         );
 
+
+        // =========================
+        // STATISTICS GRID
+        // =========================
+
         statistics =
                 new GridPane();
 
-        statistics.setHgap(15);
-        statistics.setVgap(15);
+        statistics.setHgap(14);
+        statistics.setVgap(14);
+
 
         HBox header =
                 createHeader(refresh);
 
+
+        // =========================
+        // MAIN CONTENT
+        // =========================
+
         mainContent.getChildren().addAll(
                 header,
-                statistics
+                statistics,
+                createRecentActivitySection()
         );
+
 
         ScrollPane scrollPane =
                 new ScrollPane(mainContent);
 
         scrollPane.setFitToWidth(true);
-        scrollPane.setFitToHeight(true);
+
+        scrollPane.setFitToHeight(false);
 
         scrollPane.setHbarPolicy(
                 ScrollPane.ScrollBarPolicy.NEVER
@@ -122,12 +189,37 @@ public class DealerDashboard {
                 "-fx-border-color: transparent;"
         );
 
-        root.getChildren().add(scrollPane);
+        // =========================
+        // CUSTOM SCROLLBAR STYLING
+        // =========================
+        String scrollbarCss = 
+                ".scroll-pane > .viewport { -fx-background-color: transparent; }" +
+                ".scroll-pane .scroll-bar:vertical { -fx-background-color: transparent; -fx-pref-width: 8px; }" +
+                ".scroll-pane .scroll-bar:vertical .track { -fx-background-color: #211526; -fx-background-radius: 4px; }" +
+                ".scroll-pane .scroll-bar:vertical .thumb { -fx-background-color: #5B2D70; -fx-background-radius: 4px; }" +
+                ".scroll-pane .scroll-bar:vertical .thumb:hover { -fx-background-color: #8B4DE8; }" +
+                ".scroll-pane .scroll-bar:vertical .increment-button, " +
+                ".scroll-pane .scroll-bar:vertical .decrement-button { -fx-pref-height: 0px; -fx-padding: 0px; -fx-background-color: transparent; }" +
+                ".scroll-pane .scroll-bar:vertical .increment-arrow, " +
+                ".scroll-pane .scroll-bar:vertical .decrement-arrow { -fx-shape: \"\"; -fx-padding: 0px; }";
+
+        scrollPane.getStylesheets().add("data:text/css," + scrollbarCss.replace(" ", "%20"));
+
+
+        root.getChildren().add(
+                scrollPane
+        );
+
 
         loadDashboardData();
 
         return root;
     }
+
+
+    // =========================
+    // HEADER
+    // =========================
 
     private HBox createHeader(
             Button refresh) {
@@ -136,12 +228,14 @@ public class DealerDashboard {
                 new Label("Dealer Dashboard");
 
         title.setStyle(
-                "-fx-text-fill: white;" +
+                "-fx-text-fill: #F4F1F7;" +
                 "-fx-font-size: 25px;" +
                 "-fx-font-weight: bold;"
         );
 
-        String name = "Dealer";
+
+        String name =
+                "Dealer";
 
         if (dealer != null &&
                 dealer.getBusinessName() != null &&
@@ -151,27 +245,33 @@ public class DealerDashboard {
                     dealer.getBusinessName();
         }
 
+
         Label subtitle =
                 new Label(
-                        "Welcome, " + name
+                        "Welcome back, " +
+                        name +
+                        " 👋"
                 );
 
         subtitle.setStyle(
-                "-fx-text-fill: #AAA6B8;" +
-                "-fx-font-size: 12px;"
+                "-fx-text-fill: #B8AEBF;" +
+                "-fx-font-size: 13px;"
         );
+
 
         VBox heading =
                 new VBox(
-                        4,
+                        5,
                         title,
                         subtitle
                 );
+
 
         HBox.setHgrow(
                 heading,
                 Priority.ALWAYS
         );
+
 
         HBox header =
                 new HBox(
@@ -184,8 +284,14 @@ public class DealerDashboard {
                 Pos.CENTER_LEFT
         );
 
+
         return header;
     }
+
+
+    // =========================
+    // LOAD DASHBOARD DATA
+    // =========================
 
     private void loadDashboardData() {
 
@@ -194,15 +300,18 @@ public class DealerDashboard {
                         dealerId
                 );
 
+
         listings =
                 listingsController.getByDealerId(
                         dealerId
                 );
 
+
         auctions =
                 auctionController.getByDealerId(
                         dealerId
                 );
+
 
         if (listings == null) {
 
@@ -210,30 +319,44 @@ public class DealerDashboard {
                     new ArrayList<>();
         }
 
+
         if (auctions == null) {
 
             auctions =
                     new ArrayList<>();
         }
 
+
         updateDashboard();
     }
+
+
+    // =========================
+    // UPDATE DASHBOARD
+    // =========================
 
     private void updateDashboard() {
 
         statistics.getChildren().clear();
 
+
         int totalListings =
                 listings.size();
 
         int activeListings =
-                countListingStatus("Active");
+                countListingStatus(
+                        "Active"
+                );
 
         int activeAuctions =
-                countAuctionStatus("Active");
+                countAuctionStatus(
+                        "Active"
+                );
 
         int completedAuctions =
-                countAuctionStatus("Completed");
+                countAuctionStatus(
+                        "Completed"
+                );
 
         int totalBids =
                 countTotalBids();
@@ -244,8 +367,10 @@ public class DealerDashboard {
         int totalSales =
                 completedAuctions;
 
+
         String rating =
                 "0.0";
+
 
         if (dealer != null) {
 
@@ -256,17 +381,26 @@ public class DealerDashboard {
                     );
         }
 
+
+        // =========================
+        // FIRST ROW
+        // =========================
+
         statistics.add(
                 createStatCard(
-                        "Inventory",
+                        "Total Inventory",
                         String.valueOf(
                                 totalListings
                         ),
-                        "Total Listings"
+                        "Total listed items",
+                        "▣",
+                        "#A86BE8",
+                        "#5A317D"
                 ),
                 0,
                 0
         );
+
 
         statistics.add(
                 createStatCard(
@@ -274,87 +408,776 @@ public class DealerDashboard {
                         String.valueOf(
                                 activeListings
                         ),
-                        "Currently Active"
+                        "Currently active",
+                        "📋",
+                        "#64D69A",
+                        "#356C52"
                 ),
                 1,
                 0
         );
 
+
         statistics.add(
                 createStatCard(
-                        "Active Auctions",
+                        "Live Auctions",
                         String.valueOf(
                                 activeAuctions
                         ),
-                        "Live Auctions"
+                        "Currently running",
+                        "⚒",
+                        "#F5A13A",
+                        "#714719"
                 ),
                 2,
                 0
         );
 
+
         statistics.add(
                 createStatCard(
-                        "Sold",
+                        "Sold Items",
                         String.valueOf(
                                 totalSales
                         ),
-                        "Completed Auctions"
+                        "Completed auctions",
+                        "♜",
+                        "#64A7E8",
+                        "#31567C"
                 ),
                 3,
                 0
         );
 
+
+        // =========================
+        // SECOND ROW
+        // =========================
+
         statistics.add(
                 createStatCard(
-                        "Bids",
+                        "Total Bids",
                         String.valueOf(
                                 totalBids
                         ),
-                        "Total Bids"
+                        "Across all auctions",
+                        "♟",
+                        "#EF6CA7",
+                        "#74334F"
                 ),
                 0,
                 1
         );
 
+
         statistics.add(
                 createStatCard(
-                        "Views",
+                        "Total Views",
                         String.valueOf(
                                 totalViews
                         ),
-                        "Total Listing Views"
+                        "Total engagement",
+                        "⊙",
+                        "#B083ED",
+                        "#573B78"
                 ),
                 1,
                 1
         );
 
+
         statistics.add(
                 createStatCard(
-                        "Rating",
+                        "Dealer Rating",
                         rating,
-                        "Dealer Rating"
+                        "Customer rating",
+                        "★",
+                        "#F6BE55",
+                        "#73572A"
                 ),
                 2,
                 1
         );
 
+
         statistics.add(
                 createStatCard(
-                        "Sales",
+                        "Completed Sales",
                         String.valueOf(
                                 totalSales
                         ),
-                        "Completed Sales"
+                        "Successful sales",
+                        "₹",
+                        "#62D6D3",
+                        "#326D6C"
                 ),
                 3,
                 1
         );
+
+
+        // =========================
+        // UPDATE RECENT ACTIVITY
+        // =========================
+
+        updateRecentActivity();
     }
+
+
+    // =====================================================
+    // RECENT ACTIVITY SECTION
+    // =====================================================
+
+    private VBox createRecentActivitySection() {
+
+        Label title =
+                new Label(
+                        "Recent Activity"
+                );
+
+        title.setStyle(
+                "-fx-text-fill: #F4F1F7;" +
+                "-fx-font-size: 19px;" +
+                "-fx-font-weight: bold;"
+        );
+
+
+        Button viewAll =
+                new Button(
+                        "View All  →"
+                );
+
+        viewAll.setStyle(
+                "-fx-background-color: transparent;" +
+                "-fx-text-fill: #B77BFF;" +
+                "-fx-font-size: 12px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-cursor: hand;" +
+                "-fx-padding: 6 10 6 10;"
+        );
+
+
+        viewAll.setOnMouseEntered(
+                e -> viewAll.setStyle(
+                        "-fx-background-color: #2B1B34;" +
+                        "-fx-text-fill: #D2AFFF;" +
+                        "-fx-background-radius: 7;" +
+                        "-fx-font-size: 12px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-cursor: hand;" +
+                        "-fx-padding: 6 10 6 10;"
+                )
+        );
+
+
+        viewAll.setOnMouseExited(
+                e -> viewAll.setStyle(
+                        "-fx-background-color: transparent;" +
+                        "-fx-text-fill: #B77BFF;" +
+                        "-fx-font-size: 12px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-cursor: hand;" +
+                        "-fx-padding: 6 10 6 10;"
+                )
+        );
+
+
+        viewAll.setOnAction(
+                e -> showAllActivities()
+        );
+
+
+        HBox header =
+                new HBox();
+
+        header.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+
+        header.getChildren().add(
+                title
+        );
+
+
+        // SPACE BETWEEN TITLE AND VIEW ALL
+
+        StackPane spacer =
+                new StackPane();
+
+        HBox.setHgrow(
+                spacer,
+                Priority.ALWAYS
+        );
+
+
+        header.getChildren().add(
+                spacer
+        );
+
+
+        header.getChildren().add(
+                viewAll
+        );
+
+
+        activityList =
+                new VBox(6);
+
+
+        VBox section =
+                new VBox(
+                        16,
+                        header,
+                        activityList
+                );
+
+        section.setPadding(
+                new Insets(
+                        22,
+                        22,
+                        20,
+                        22
+                )
+        );
+
+        section.setMinHeight(
+                190
+        );
+
+        section.setStyle(
+                "-fx-background-color: #211526;" +
+                "-fx-background-radius: 14;" +
+                "-fx-border-color: #5B2D70;" +
+                "-fx-border-width: 1;" +
+                "-fx-border-radius: 14;"
+        );
+
+
+        return section;
+    }
+
+
+    // =========================
+    // UPDATE RECENT ACTIVITY
+    // =========================
+
+    private void updateRecentActivity() {
+
+        if (activityList == null) {
+            return;
+        }
+
+
+        activityList.getChildren().clear();
+
+
+        int activeAuctions =
+                countAuctionStatus(
+                        "Active"
+                );
+
+
+        int completedAuctions =
+                countAuctionStatus(
+                        "Completed"
+                );
+
+
+        int totalBids =
+                countTotalBids();
+
+
+        int totalListings =
+                listings.size();
+
+
+        // =========================
+        // BIDDING ACTIVITY
+        // =========================
+
+        if (totalBids > 0) {
+
+            activityList.getChildren().add(
+                    createActivityRow(
+                            "♟",
+                            "#EF6CA7",
+                            "Bidding activity",
+                            totalBids +
+                            " total bids received",
+                            "Bids"
+                    )
+            );
+        }
+
+
+        // =========================
+        // LIVE AUCTIONS
+        // =========================
+
+        if (activeAuctions > 0 &&
+                activityList.getChildren().size() < 3) {
+
+            activityList.getChildren().add(
+                    createActivityRow(
+                            "⚒",
+                            "#F5A13A",
+                            "Live auctions",
+                            activeAuctions +
+                            " auction(s) currently running",
+                            "Live"
+                    )
+            );
+        }
+
+
+        // =========================
+        // COMPLETED AUCTIONS
+        // =========================
+
+        if (completedAuctions > 0 &&
+                activityList.getChildren().size() < 3) {
+
+            activityList.getChildren().add(
+                    createActivityRow(
+                            "✓",
+                            "#64D69A",
+                            "Auction completed",
+                            completedAuctions +
+                            " successful auction(s)",
+                            "Completed"
+                    )
+            );
+        }
+
+
+        // =========================
+        // INVENTORY
+        // =========================
+
+        if (totalListings > 0 &&
+                activityList.getChildren().size() < 3) {
+
+            activityList.getChildren().add(
+                    createActivityRow(
+                            "▣",
+                            "#A86BE8",
+                            "Inventory activity",
+                            totalListings +
+                            " listing(s) in inventory",
+                            "Inventory"
+                    )
+            );
+        }
+
+
+        // =========================
+        // EMPTY STATE
+        // =========================
+
+        if (activityList
+                .getChildren()
+                .isEmpty()) {
+
+            Label empty =
+                    new Label(
+                            "No recent activity yet"
+                    );
+
+            empty.setStyle(
+                    "-fx-text-fill: #9B94A2;" +
+                    "-fx-font-size: 13px;" +
+                    "-fx-padding: 15 0 15 0;"
+            );
+
+            activityList
+                    .getChildren()
+                    .add(
+                            empty
+                    );
+        }
+    }
+
+
+    // =========================
+    // ACTIVITY ROW
+    // =========================
+
+    private HBox createActivityRow(
+            String icon,
+            String accentColor,
+            String title,
+            String description,
+            String status) {
+
+
+        Label iconLabel =
+                new Label(icon);
+
+        iconLabel.setStyle(
+                "-fx-text-fill: " +
+                accentColor +
+                ";" +
+                "-fx-font-size: 18px;" +
+                "-fx-font-weight: bold;"
+        );
+
+
+        StackPane iconBox =
+                new StackPane(
+                        iconLabel
+                );
+
+        iconBox.setMinSize(
+                42,
+                42
+        );
+
+        iconBox.setPrefSize(
+                42,
+                42
+        );
+
+        iconBox.setMaxSize(
+                42,
+                42
+        );
+
+        iconBox.setStyle(
+                "-fx-background-color: #2A2130;" +
+                "-fx-background-radius: 10;"
+        );
+
+
+        Label titleLabel =
+                new Label(title);
+
+        titleLabel.setStyle(
+                "-fx-text-fill: #F1EDF3;" +
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: bold;"
+        );
+
+
+        Label descriptionLabel =
+                new Label(description);
+
+        descriptionLabel.setStyle(
+                "-fx-text-fill: #AAA3B0;" +
+                "-fx-font-size: 11px;"
+        );
+
+
+        VBox textBox =
+                new VBox(
+                        3,
+                        titleLabel,
+                        descriptionLabel
+                );
+
+
+        Label statusLabel =
+                new Label(status);
+
+        statusLabel.setStyle(
+                "-fx-text-fill: " +
+                accentColor +
+                ";" +
+                "-fx-font-size: 11px;" +
+                "-fx-font-weight: bold;"
+        );
+
+
+        HBox row =
+                new HBox(
+                        13,
+                        iconBox,
+                        textBox,
+                        statusLabel
+                );
+
+
+        HBox.setHgrow(
+                textBox,
+                Priority.ALWAYS
+        );
+
+
+        row.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        row.setPadding(
+                new Insets(
+                        11,
+                        10,
+                        11,
+                        10
+                )
+        );
+
+
+        String normalStyle =
+                "-fx-background-color: transparent;" +
+                "-fx-background-radius: 9;" +
+                "-fx-cursor: hand;";
+
+
+        String hoverStyle =
+                "-fx-background-color: #2A1B31;" +
+                "-fx-background-radius: 9;" +
+                "-fx-cursor: hand;";
+
+
+        row.setStyle(
+                normalStyle
+        );
+
+
+        row.setOnMouseEntered(
+                e -> {
+
+                    row.setStyle(
+                            hoverStyle
+                    );
+
+                    row.setTranslateX(
+                            3
+                    );
+                }
+        );
+
+
+        row.setOnMouseExited(
+                e -> {
+
+                    row.setStyle(
+                            normalStyle
+                    );
+
+                    row.setTranslateX(
+                            0
+                    );
+                }
+        );
+
+
+        return row;
+    }
+
+
+    // =====================================================
+    // VIEW ALL ACTIVITIES
+    // =====================================================
+
+    private void showAllActivities() {
+
+        VBox content =
+                new VBox(10);
+
+        content.setPadding(
+                new Insets(22)
+        );
+
+        content.setStyle(
+                "-fx-background-color: #18051F;"
+        );
+
+
+        Label title =
+                new Label(
+                        "All Activity"
+                );
+
+        title.setStyle(
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 22px;" +
+                "-fx-font-weight: bold;"
+        );
+
+
+        content.getChildren().add(
+                title
+        );
+
+
+        int totalBids =
+                countTotalBids();
+
+        int activeAuctions =
+                countAuctionStatus(
+                        "Active"
+                );
+
+        int completedAuctions =
+                countAuctionStatus(
+                        "Completed"
+                );
+
+        int totalListings =
+                listings.size();
+
+
+        VBox allActivities =
+                new VBox(6);
+
+
+        if (totalBids > 0) {
+
+            allActivities.getChildren().add(
+                    createActivityRow(
+                            "♟",
+                            "#EF6CA7",
+                            "Bidding activity",
+                            totalBids +
+                            " total bids received",
+                            "Bids"
+                    )
+            );
+        }
+
+
+        if (activeAuctions > 0) {
+
+            allActivities.getChildren().add(
+                    createActivityRow(
+                            "⚒",
+                            "#F5A13A",
+                            "Live auctions",
+                            activeAuctions +
+                            " auction(s) currently running",
+                            "Live"
+                    )
+            );
+        }
+
+
+        if (completedAuctions > 0) {
+
+            allActivities.getChildren().add(
+                    createActivityRow(
+                            "✓",
+                            "#64D69A",
+                            "Completed auctions",
+                            completedAuctions +
+                            " successful auction(s)",
+                            "Completed"
+                    )
+            );
+        }
+
+
+        if (totalListings > 0) {
+
+            allActivities.getChildren().add(
+                    createActivityRow(
+                            "▣",
+                            "#A86BE8",
+                            "Inventory",
+                            totalListings +
+                            " listing(s) currently available",
+                            "Inventory"
+                    )
+            );
+        }
+
+
+        if (allActivities
+                .getChildren()
+                .isEmpty()) {
+
+            Label empty =
+                    new Label(
+                            "No activity available yet"
+                    );
+
+            empty.setStyle(
+                    "-fx-text-fill: #9B94A2;" +
+                    "-fx-font-size: 13px;" +
+                    "-fx-padding: 20 0 20 0;"
+            );
+
+            allActivities
+                    .getChildren()
+                    .add(
+                            empty
+                    );
+        }
+
+
+        content.getChildren().add(
+                allActivities
+        );
+
+
+        Button close =
+                new Button(
+                        "Close"
+                );
+
+        close.setStyle(
+                "-fx-background-color: #8B4DE8;" +
+                "-fx-text-fill: white;" +
+                "-fx-background-radius: 8;" +
+                "-fx-font-weight: bold;" +
+                "-fx-cursor: hand;" +
+                "-fx-padding: 8 20 8 20;"
+        );
+
+
+        HBox buttonBox =
+                new HBox(
+                        close
+                );
+
+        buttonBox.setAlignment(
+                Pos.CENTER_RIGHT
+        );
+
+
+        content.getChildren().add(
+                buttonBox
+        );
+
+
+        Stage stage =
+                new Stage();
+
+        stage.setTitle(
+                "Recent Activity"
+        );
+
+
+        Scene scene =
+                new Scene(
+                        content,
+                        540,
+                        430
+                );
+
+        stage.setScene(
+                scene
+        );
+
+
+        close.setOnAction(
+                e -> stage.close()
+        );
+
+
+        stage.show();
+    }
+
+
+    // =========================
+    // COUNT LISTING STATUS
+    // =========================
 
     private int countListingStatus(
             String status) {
 
         int count = 0;
+
 
         for (ListingModel listing :
                 listings) {
@@ -362,6 +1185,7 @@ public class DealerDashboard {
             if (listing == null) {
                 continue;
             }
+
 
             if (status.equalsIgnoreCase(
                     listing.getStatus()
@@ -371,13 +1195,20 @@ public class DealerDashboard {
             }
         }
 
+
         return count;
     }
+
+
+    // =========================
+    // COUNT AUCTION STATUS
+    // =========================
 
     private int countAuctionStatus(
             String status) {
 
         int count = 0;
+
 
         for (AuctionModel auction :
                 auctions) {
@@ -385,6 +1216,7 @@ public class DealerDashboard {
             if (auction == null) {
                 continue;
             }
+
 
             if (status.equalsIgnoreCase(
                     auction.getStatus()
@@ -394,12 +1226,19 @@ public class DealerDashboard {
             }
         }
 
+
         return count;
     }
+
+
+    // =========================
+    // COUNT TOTAL BIDS
+    // =========================
 
     private int countTotalBids() {
 
         int count = 0;
+
 
         for (AuctionModel auction :
                 auctions) {
@@ -411,12 +1250,19 @@ public class DealerDashboard {
             }
         }
 
+
         return count;
     }
+
+
+    // =========================
+    // COUNT TOTAL VIEWS
+    // =========================
 
     private int countTotalViews() {
 
         int count = 0;
+
 
         for (ListingModel listing :
                 listings) {
@@ -428,64 +1274,296 @@ public class DealerDashboard {
             }
         }
 
+
         return count;
     }
+
+
+    // =====================================================
+    // STATISTICS CARD
+    // =====================================================
 
     private VBox createStatCard(
             String title,
             String value,
-            String subtitle) {
+            String subtitle,
+            String icon,
+            String accentColor,
+            String borderColor) {
+
+
+        Label iconLabel =
+                new Label(icon);
+
+        iconLabel.setStyle(
+                "-fx-text-fill: " +
+                accentColor +
+                ";" +
+                "-fx-font-size: 25px;" +
+                "-fx-font-weight: bold;"
+        );
+
+
+        StackPane iconBox =
+                new StackPane(
+                        iconLabel
+                );
+
+        iconBox.setMinSize(
+                82,
+                82
+        );
+
+        iconBox.setPrefSize(
+                82,
+                82
+        );
+
+        iconBox.setMaxSize(
+                82,
+                82
+        );
+
+        iconBox.setStyle(
+                "-fx-background-color: #2A2130;" +
+                "-fx-background-radius: 16;" +
+                "-fx-border-color: " +
+                borderColor +
+                ";" +
+                "-fx-border-width: 1.5;" +
+                "-fx-border-radius: 16;"
+        );
+
 
         Label titleLabel =
                 new Label(title);
 
         titleLabel.setStyle(
-                "-fx-text-fill: #AAA6B8;" +
-                "-fx-font-size: 12px;"
+                "-fx-text-fill: #E8E2EA;" +
+                "-fx-font-size: 15px;" +
+                "-fx-font-weight: bold;"
         );
+
 
         Label valueLabel =
                 new Label(value);
 
         valueLabel.setStyle(
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 28px;" +
+                "-fx-text-fill: #F7F4F8;" +
+                "-fx-font-size: 32px;" +
                 "-fx-font-weight: bold;"
         );
+
 
         Label subtitleLabel =
                 new Label(subtitle);
 
         subtitleLabel.setStyle(
-                "-fx-text-fill: #C05CFF;" +
-                "-fx-font-size: 10px;"
+                "-fx-text-fill: " +
+                accentColor +
+                ";" +
+                "-fx-font-size: 11px;"
         );
 
-        VBox card =
+
+        VBox textContent =
                 new VBox(
-                        6,
+                        7,
                         titleLabel,
                         valueLabel,
                         subtitleLabel
                 );
 
-        card.setPadding(
-                new Insets(18)
+        textContent.setAlignment(
+                Pos.CENTER_LEFT
         );
 
-        card.setPrefHeight(120);
+
+        HBox content =
+                new HBox(
+                        18,
+                        iconBox,
+                        textContent
+                );
+
+        content.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+
+        VBox card =
+                new VBox(
+                        content
+                );
+
+        card.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        card.setPadding(
+                new Insets(
+                        18,
+                        20,
+                        18,
+                        20
+                )
+        );
+
+        card.setMinHeight(
+                144
+        );
+
+        card.setPrefHeight(
+                144
+        );
 
         card.setStyle(
-                "-fx-background-color: #0A0D18;" +
-                "-fx-background-radius: 10;" +
-                "-fx-border-color: #292338;" +
-                "-fx-border-radius: 10;"
+                "-fx-background-color: #211526;" +
+                "-fx-background-radius: 12;" +
+                "-fx-border-color: #5B2D70;" +
+                "-fx-border-width: 1;" +
+                "-fx-border-radius: 12;" +
+                "-fx-cursor: hand;"
+        );
+
+
+        HBox.setHgrow(
+                textContent,
+                Priority.ALWAYS
         );
 
         GridPane.setHgrow(
                 card,
                 Priority.ALWAYS
         );
+
+        GridPane.setFillWidth(
+                card,
+                true
+        );
+
+
+        // =========================
+        // NORMAL SHADOW
+        // =========================
+
+        DropShadow normalShadow =
+                new DropShadow();
+
+        normalShadow.setRadius(
+                8
+        );
+
+        normalShadow.setOffsetY(
+                2
+        );
+
+        normalShadow.setColor(
+                Color.rgb(
+                        0,
+                        0,
+                        0,
+                        0.20
+                )
+        );
+
+        card.setEffect(
+                normalShadow
+        );
+
+
+        // =========================
+        // HOVER EFFECT
+        // =========================
+
+        card.addEventHandler(
+                MouseEvent.MOUSE_ENTERED,
+                e -> {
+
+                    card.setTranslateY(
+                            -5
+                    );
+
+                    card.setScaleX(
+                            1.015
+                    );
+
+                    card.setScaleY(
+                            1.015
+                    );
+
+
+                    DropShadow hoverShadow =
+                            new DropShadow();
+
+                    hoverShadow.setRadius(
+                            20
+                    );
+
+                    hoverShadow.setOffsetY(
+                            8
+                    );
+
+                    hoverShadow.setColor(
+                            Color.rgb(
+                                    122,
+                                    49,
+                                    165,
+                                    0.40
+                            )
+                    );
+
+                    card.setEffect(
+                            hoverShadow
+                    );
+
+
+                    card.setStyle(
+                            "-fx-background-color: #291B30;" +
+                            "-fx-background-radius: 12;" +
+                            "-fx-border-color: " +
+                            accentColor +
+                            ";" +
+                            "-fx-border-width: 1.5;" +
+                            "-fx-border-radius: 12;" +
+                            "-fx-cursor: hand;"
+                    );
+                }
+        );
+
+
+        card.addEventHandler(
+                MouseEvent.MOUSE_EXITED,
+                e -> {
+
+                    card.setTranslateY(
+                            0
+                    );
+
+                    card.setScaleX(
+                            1
+                    );
+
+                    card.setScaleY(
+                            1
+                    );
+
+                    card.setEffect(
+                            normalShadow
+                    );
+
+
+                    card.setStyle(
+                            "-fx-background-color: #211526;" +
+                            "-fx-background-radius: 12;" +
+                            "-fx-border-color: #5B2D70;" +
+                            "-fx-border-width: 1;" +
+                            "-fx-border-radius: 12;" +
+                            "-fx-cursor: hand;"
+                    );
+                }
+        );
+
 
         return card;
     }

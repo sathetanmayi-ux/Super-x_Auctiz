@@ -19,6 +19,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
@@ -26,6 +27,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -143,8 +145,9 @@ public class DealerInventory {
         cardsContainer.setHgap(15);
         cardsContainer.setVgap(15);
 
+        // Cards moved a little bit down
         cardsContainer.setPadding(
-                new Insets(5)
+                new Insets(18, 5, 5, 5)
         );
 
         ScrollPane cardScroll =
@@ -255,12 +258,23 @@ public class DealerInventory {
                 new Insets(12)
         );
 
-        card.setStyle(
+        String normalStyle =
                 "-fx-background-color:" + CARD + ";" +
                 "-fx-background-radius:12;" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-radius:12;"
-        );
+                "-fx-border-color:#493052;" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:12;" +
+                "-fx-cursor:hand;";
+
+        String hoverStyle =
+                "-fx-background-color:#211526;" +
+                "-fx-background-radius:12;" +
+                "-fx-border-color:#8B4DE8;" +
+                "-fx-border-width:1.2;" +
+                "-fx-border-radius:12;" +
+                "-fx-cursor:hand;";
+
+        card.setStyle(normalStyle);
 
         StackPane imageContainer =
                 createImagePreview(
@@ -405,6 +419,76 @@ public class DealerInventory {
                 status,
                 listingId,
                 actions
+        );
+
+        // ===============================
+        // NORMAL CARD SHADOW
+        // ===============================
+
+        DropShadow normalShadow =
+                new DropShadow();
+
+        normalShadow.setRadius(6);
+
+        normalShadow.setOffsetY(2);
+
+        normalShadow.setColor(
+                Color.rgb(
+                        0,
+                        0,
+                        0,
+                        0.18
+                )
+        );
+
+        card.setEffect(normalShadow);
+
+        // ===============================
+        // CARD HOVER EFFECT
+        // ===============================
+
+        card.setOnMouseEntered(
+                e -> {
+
+                    // Small upward movement
+                    card.setTranslateY(-4);
+
+                    // Purple border
+                    card.setStyle(hoverStyle);
+
+                    // Soft shadow
+                    DropShadow hoverShadow =
+                            new DropShadow();
+
+                    hoverShadow.setRadius(14);
+
+                    hoverShadow.setOffsetY(6);
+
+                    hoverShadow.setColor(
+                            Color.rgb(
+                                    120,
+                                    65,
+                                    160,
+                                    0.28
+                            )
+                    );
+
+                    card.setEffect(hoverShadow);
+                }
+        );
+
+        card.setOnMouseExited(
+                e -> {
+
+                    // Return to original position
+                    card.setTranslateY(0);
+
+                    // Restore style
+                    card.setStyle(normalStyle);
+
+                    // Restore shadow
+                    card.setEffect(normalShadow);
+                }
         );
 
         return card;
@@ -618,12 +702,6 @@ public class DealerInventory {
                         return;
                     }
 
-                    /*
-                     * ==========================================
-                     * CLOUDINARY IMAGE UPLOAD
-                     * ==========================================
-                     */
-
                     List<String> imageUrls =
                             new ArrayList<>();
 
@@ -635,12 +713,6 @@ public class DealerInventory {
                                         selectedImages
                                 );
 
-                        /*
-                         * If user selected images but one/all
-                         * uploads failed, don't save listing
-                         * with incomplete image data.
-                         */
-
                         if (imageUrls.size()
                                 != selectedImages.size()) {
 
@@ -651,13 +723,6 @@ public class DealerInventory {
                             return;
                         }
                     }
-
-                    /*
-                     * During update:
-                     *
-                     * If no new image is selected,
-                     * preserve the existing Cloudinary URLs.
-                     */
 
                     if (!addMode &&
                             imageUrls.isEmpty() &&
@@ -747,7 +812,8 @@ public class DealerInventory {
                                         : "Unable to update listing."
                         );
                     }
-                });
+                }
+        );
 
         stage.show();
     }
@@ -972,10 +1038,6 @@ public class DealerInventory {
                 "-fx-font-size:11px;"
         );
 
-        /*
-         * Show existing image count during update.
-         */
-
         if (listing != null &&
                 listing.getImageUrls() != null &&
                 !listing.getImageUrls().isEmpty()) {
@@ -1037,12 +1099,6 @@ public class DealerInventory {
                 selected
         );
     }
-
-    /*
-     * ==========================================================
-     * UPLOAD IMAGES TO CLOUDINARY
-     * ==========================================================
-     */
 
     private List<String> uploadImagesToCloudinary(
             List<File> files) {
