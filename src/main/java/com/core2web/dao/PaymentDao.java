@@ -17,10 +17,61 @@ public class PaymentDao {
     private final Firestore db =
             FireBaseAuth.getFireStore();
 
+
+   
     public boolean addPayment(
             PaymentModel payment) {
 
+        if (payment == null ||
+                payment.getPaymentId() == null ||
+                payment.getPaymentId().isBlank()) {
+
+            System.out.println(
+                    "PaymentDao: Invalid payment.");
+
+            return false;
+        }
+
         try {
+
+            System.out.println();
+            System.out.println(
+                    "==========================================");
+
+            System.out.println(
+                    "ADDING PAYMENT TO FIRESTORE");
+
+            System.out.println(
+                    "Internal Payment ID : "
+                            + payment.getPaymentId());
+
+            System.out.println(
+                    "Buyer ID : "
+                            + payment.getBuyerId());
+
+            System.out.println(
+                    "Amount : ₹"
+                            + payment.getAmount());
+
+            System.out.println(
+                    "Payment Type : "
+                            + payment.getPaymentType());
+
+            System.out.println(
+                    "Payment Method : "
+                            + payment.getPaymentMethod());
+
+            System.out.println(
+                    "Razorpay Order ID : "
+                            + payment.getRazorpayOrderId());
+
+            System.out.println(
+                    "Status : "
+                            + payment.getStatus());
+
+            System.out.println(
+                    "==========================================");
+
 
             db.collection("Payments")
                     .document(
@@ -28,25 +79,40 @@ public class PaymentDao {
                     .create(payment)
                     .get();
 
+
+            System.out.println(
+                    "Payment added successfully.");
+
             return true;
 
         } catch (Exception e) {
 
-            e.printStackTrace();
-        }
+            System.out.println(
+                    "ERROR: Unable to add payment.");
 
-        return false;
+            e.printStackTrace();
+
+            return false;
+        }
     }
 
+
+   
     public PaymentModel getPayment(
             String paymentId) {
+
+        if (paymentId == null ||
+                paymentId.isBlank()) {
+
+            return null;
+        }
 
         try {
 
             ApiFuture<DocumentSnapshot> future =
                     db.collection("Payments")
-                        .document(paymentId)
-                        .get();
+                            .document(paymentId)
+                            .get();
 
             DocumentSnapshot snapshot =
                     future.get();
@@ -59,12 +125,17 @@ public class PaymentDao {
 
         } catch (Exception e) {
 
+            System.out.println(
+                    "ERROR: Unable to get payment.");
+
             e.printStackTrace();
         }
 
         return null;
     }
 
+
+  
     public List<PaymentModel> getAllPayments() {
 
         return getByField(
@@ -72,30 +143,55 @@ public class PaymentDao {
                 null);
     }
 
+
+   
     public List<PaymentModel> getByBuyerId(
             String buyerId) {
+
+        if (buyerId == null ||
+                buyerId.isBlank()) {
+
+            return new ArrayList<>();
+        }
 
         return getByField(
                 "buyerId",
                 buyerId);
     }
 
+
     public List<PaymentModel> getByAuctionId(
             String auctionId) {
+
+        if (auctionId == null ||
+                auctionId.isBlank()) {
+
+            return new ArrayList<>();
+        }
 
         return getByField(
                 "auctionId",
                 auctionId);
     }
 
+
+   
     public List<PaymentModel> getByStatus(
             String status) {
+
+        if (status == null ||
+                status.isBlank()) {
+
+            return new ArrayList<>();
+        }
 
         return getByField(
                 "status",
                 status);
     }
 
+
+ 
     private List<PaymentModel> getByField(
             String field,
             String value) {
@@ -141,14 +237,26 @@ public class PaymentDao {
 
         } catch (Exception e) {
 
+            System.out.println(
+                    "ERROR: Unable to fetch payments.");
+
             e.printStackTrace();
         }
 
         return payments;
     }
 
+
+ 
     public boolean updatePayment(
             PaymentModel payment) {
+
+        if (payment == null ||
+                payment.getPaymentId() == null ||
+                payment.getPaymentId().isBlank()) {
+
+            return false;
+        }
 
         try {
 
@@ -162,15 +270,28 @@ public class PaymentDao {
 
         } catch (Exception e) {
 
-            e.printStackTrace();
-        }
+            System.out.println(
+                    "ERROR: Unable to update payment.");
 
-        return false;
+            e.printStackTrace();
+
+            return false;
+        }
     }
+
+
 
     public boolean updateStatus(
             String paymentId,
             String status) {
+
+        if (paymentId == null ||
+                paymentId.isBlank() ||
+                status == null ||
+                status.isBlank()) {
+
+            return false;
+        }
 
         try {
 
@@ -191,18 +312,33 @@ public class PaymentDao {
                     .update(updates)
                     .get();
 
+            System.out.println(
+                    "Payment status updated: "
+                            + status);
+
             return true;
 
         } catch (Exception e) {
 
-            e.printStackTrace();
-        }
+            System.out.println(
+                    "ERROR: Unable to update payment status.");
 
-        return false;
+            e.printStackTrace();
+
+            return false;
+        }
     }
 
+
+  
     public PaymentModel getByRazorpayOrderId(
             String razorpayOrderId) {
+
+        if (razorpayOrderId == null ||
+                razorpayOrderId.isBlank()) {
+
+            return null;
+        }
 
         try {
 
@@ -232,14 +368,25 @@ public class PaymentDao {
 
         } catch (Exception e) {
 
+            System.out.println(
+                    "ERROR: Unable to find payment by Order ID.");
+
             e.printStackTrace();
         }
 
         return null;
     }
 
+
+ 
     public PaymentModel getByRazorpayPaymentId(
             String razorpayPaymentId) {
+
+        if (razorpayPaymentId == null ||
+                razorpayPaymentId.isBlank()) {
+
+            return null;
+        }
 
         try {
 
@@ -269,18 +416,54 @@ public class PaymentDao {
 
         } catch (Exception e) {
 
+            System.out.println(
+                    "ERROR: Unable to find payment by Razorpay Payment ID.");
+
             e.printStackTrace();
         }
 
         return null;
     }
 
+
+ 
     public boolean completeRazorpayPayment(
             String paymentId,
             String razorpayPaymentId,
             String razorpaySignature) {
 
+        if (paymentId == null ||
+                paymentId.isBlank()) {
+
+            return false;
+        }
+
+        if (razorpayPaymentId == null ||
+                razorpayPaymentId.isBlank()) {
+
+            return false;
+        }
+
         try {
+
+            System.out.println();
+            System.out.println(
+                    "==========================================");
+
+            System.out.println(
+                    "UPDATING PAYMENT IN FIRESTORE");
+
+            System.out.println(
+                    "Internal Payment ID : "
+                            + paymentId);
+
+            System.out.println(
+                    "Razorpay Payment ID : "
+                            + razorpayPaymentId);
+
+            System.out.println(
+                    "==========================================");
+
 
             Map<String, Object> updates =
                     new HashMap<>();
@@ -291,7 +474,9 @@ public class PaymentDao {
 
             updates.put(
                     "razorpaySignature",
-                    razorpaySignature);
+                    razorpaySignature == null
+                            ? ""
+                            : razorpaySignature);
 
             updates.put(
                     "status",
@@ -302,18 +487,33 @@ public class PaymentDao {
                     String.valueOf(
                             System.currentTimeMillis()));
 
+
             db.collection("Payments")
                     .document(paymentId)
                     .update(updates)
                     .get();
 
+
+            System.out.println(
+                    "Firestore payment updated successfully.");
+
+            System.out.println(
+                    "Status : SUCCESS");
+
+            System.out.println(
+                    "Razorpay Payment ID : "
+                            + razorpayPaymentId);
+
             return true;
 
         } catch (Exception e) {
 
-            e.printStackTrace();
-        }
+            System.out.println(
+                    "ERROR: Unable to complete Razorpay payment.");
 
-        return false;
+            e.printStackTrace();
+
+            return false;
+        }
     }
 }

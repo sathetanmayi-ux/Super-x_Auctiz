@@ -1,5 +1,6 @@
 package com.core2web.dao;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -125,86 +126,161 @@ public class WalletDao {
         return false;
     }
 
-    /*
-     * Adds money to wallet using a Firestore transaction.
-     */
-    public boolean addBalance(
-            String walletId,
-            double amount) {
+   
+   public boolean addBalance(
+        String walletId,
+        double amount) {
 
-        if (walletId == null ||
-                walletId.isBlank() ||
-                amount <= 0) {
+    System.out.println();
+    System.out.println("==========================================");
+    System.out.println("ADDING MONEY TO WALLET");
+    System.out.println("==========================================");
 
-            return false;
-        }
+    System.out.println(
+            "Wallet ID : " + walletId);
 
-        try {
+    System.out.println(
+            "Amount    : ₹" + amount);
 
-            db.runTransaction(transaction -> {
+    if (walletId == null ||
+            walletId.isBlank()) {
 
-                DocumentSnapshot snapshot =
-                        transaction.get(
-                                db.collection("Wallets")
-                                        .document(walletId)
-                        ).get();
-
-                if (!snapshot.exists()) {
-
-                    throw new IllegalStateException(
-                            "Wallet does not exist"
-                    );
-                }
-
-                Double currentBalance =
-                        snapshot.getDouble("balance");
-
-                if (currentBalance == null) {
-
-                    currentBalance = 0.0;
-                }
-
-                double newBalance =
-                        currentBalance + amount;
-
-                Map<String, Object> updates =
-                        new HashMap<>();
-
-                updates.put(
-                        "balance",
-                        newBalance
-                );
-
-                updates.put(
-                        "updatedAt",
-                        String.valueOf(
-                                System.currentTimeMillis()
-                        )
-                );
-
-                transaction.update(
-                        db.collection("Wallets")
-                                .document(walletId),
-                        updates
-                );
-
-                return null;
-
-            }).get();
-
-            return true;
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
-        }
+        System.out.println(
+                "ERROR: Wallet ID is null or blank.");
 
         return false;
     }
 
-    /*
-     * Deducts money from wallet using a Firestore transaction.
-     */
+    if (Double.isNaN(amount) ||
+            Double.isInfinite(amount) ||
+            amount <= 0) {
+
+        System.out.println(
+                "ERROR: Invalid amount.");
+
+        return false;
+    }
+
+    try {
+
+        DocumentSnapshot snapshot =
+                db.collection("Wallets")
+                        .document(walletId)
+                        .get()
+                        .get();
+
+        if (!snapshot.exists()) {
+
+            System.out.println(
+                    "ERROR: Wallet document does not exist.");
+
+            return false;
+        }
+
+        System.out.println(
+                "Wallet document found.");
+
+        System.out.println(
+                "Wallet Data : "
+                        + snapshot.getData());
+
+        /*
+         * IMPORTANT:
+         *
+         * Do NOT use:
+         *
+         * snapshot.get("balance", Number.class)
+         *
+         * Firestore does not support Number.class
+         * for this operation.
+         */
+
+        Object balanceObject =
+                snapshot.get("balance");
+
+        double currentBalance = 0.0;
+
+        if (balanceObject instanceof Number) {
+
+            currentBalance =
+                    ((Number) balanceObject)
+                            .doubleValue();
+
+        } else if (balanceObject != null) {
+
+            try {
+
+                currentBalance =
+                        Double.parseDouble(
+                                balanceObject.toString());
+
+            } catch (NumberFormatException e) {
+
+                System.out.println(
+                        "ERROR: Invalid balance value in Firestore: "
+                                + balanceObject);
+
+                return false;
+            }
+        }
+
+        System.out.println(
+                "Current Balance : ₹"
+                        + currentBalance);
+
+        double newBalance =
+                currentBalance + amount;
+
+        System.out.println(
+                "New Balance     : ₹"
+                        + newBalance);
+
+        Map<String, Object> updates =
+                new HashMap<>();
+
+        updates.put(
+                "balance",
+                newBalance);
+
+        updates.put(
+                "updatedAt",
+                LocalDateTime.now().toString());
+
+        db.collection("Wallets")
+                .document(walletId)
+                .update(updates)
+                .get();
+
+        System.out.println(
+                "Wallet balance updated successfully.");
+
+        System.out.println(
+                "==========================================");
+
+        return true;
+
+    } catch (Exception e) {
+
+        System.out.println();
+        System.out.println(
+                "ERROR WHILE UPDATING WALLET");
+
+        System.out.println(
+                "Wallet ID : " + walletId);
+
+        System.out.println(
+                "Amount    : ₹" + amount);
+
+        e.printStackTrace();
+
+        System.out.println(
+                "==========================================");
+
+        return false;
+    }
+}
+
+  
     public boolean deductBalance(
             String walletId,
             double amount) {

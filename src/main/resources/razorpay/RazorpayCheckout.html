@@ -118,11 +118,7 @@
 
     <script>
 
-        /*
-         * =====================================================
-         * VARIABLES
-         * =====================================================
-         */
+      
 
         let isRazorpayLoaded = false;
 
@@ -131,13 +127,6 @@
         let checkoutOpened = false;
 
 
-        /*
-         * =====================================================
-         * JAVA -> JAVASCRIPT
-         *
-         * BuyerWallet.java calls this function.
-         * =====================================================
-         */
 
         function startCheckout(
             keyId,
@@ -145,9 +134,7 @@
             amount,
             buyerName) {
 
-            /*
-             * Store payment information.
-             */
+           
             checkoutData = {
 
                 keyId: keyId,
@@ -167,26 +154,16 @@
                 "Preparing secure payment...";
 
 
-            /*
-             * Razorpay may already be loaded.
-             */
+           
             checkRazorpay();
 
         }
 
 
-        /*
-         * =====================================================
-         * CHECK RAZORPAY
-         * =====================================================
-         */
-
+     
         function checkRazorpay() {
 
-            /*
-             * Prevent Razorpay from being opened
-             * more than once.
-             */
+       
             if (checkoutOpened) {
 
                 return;
@@ -194,10 +171,7 @@
             }
 
 
-            /*
-             * Check whether the Razorpay JavaScript
-             * object is available.
-             */
+          
             if (typeof Razorpay !== "undefined") {
 
                 isRazorpayLoaded = true;
@@ -215,10 +189,7 @@
                     "Opening Razorpay...";
 
 
-                /*
-                 * Only open when Java has supplied
-                 * the order information.
-                 */
+             
                 if (checkoutData !== null) {
 
                     openCheckout();
@@ -230,9 +201,7 @@
             }
 
 
-            /*
-             * Razorpay is still loading.
-             */
+          
             document.getElementById(
                 "message"
             ).innerText =
@@ -241,32 +210,16 @@
         }
 
 
-        /*
-         * =====================================================
-         * WAIT FOR RAZORPAY
-         *
-         * JavaFX WebView can take some time to load
-         * checkout.js.
-         * =====================================================
-         */
-
+    
         setInterval(
             checkRazorpay,
             500
         );
 
 
-        /*
-         * =====================================================
-         * OPEN RAZORPAY CHECKOUT
-         * =====================================================
-         */
-
+     
         function openCheckout() {
 
-            /*
-             * Safety checks.
-             */
 
             if (checkoutData === null) {
 
@@ -290,13 +243,7 @@
             }
 
 
-            /*
-             * Mark checkout as opened BEFORE
-             * calling Razorpay.
-             *
-             * This prevents the interval from
-             * opening it repeatedly.
-             */
+       
             checkoutOpened = true;
 
 
@@ -304,9 +251,6 @@
                 checkoutData;
 
 
-            /*
-             * Validate payment information.
-             */
 
             if (!data.keyId ||
                 !data.orderId ||
@@ -325,9 +269,7 @@
 
             try {
 
-                /*
-                 * Razorpay configuration.
-                 */
+           
 
                 const options = {
 
@@ -350,9 +292,6 @@
                         data.orderId,
 
 
-                    /*
-                     * Buyer information.
-                     */
 
                     prefill: {
 
@@ -362,9 +301,7 @@
                     },
 
 
-                    /*
-                     * Auctiz theme.
-                     */
+                 
 
                     theme: {
 
@@ -374,9 +311,6 @@
                     },
 
 
-                    /*
-                     * SUCCESS
-                     */
 
                     handler:
                         function(response) {
@@ -407,10 +341,7 @@
                                         .razorpay_signature;
 
 
-                                /*
-                                 * Make sure all three
-                                 * Razorpay values exist.
-                                 */
+                           
 
                                 if (!paymentId ||
                                     !orderId ||
@@ -425,10 +356,6 @@
                                 }
 
 
-                                /*
-                                 * Send payment information
-                                 * back to JavaFX.
-                                 */
 
                                 if (window.javaBridge) {
 
@@ -457,9 +384,7 @@
                         },
 
 
-                    /*
-                     * USER CLOSES PAYMENT WINDOW
-                     */
+                 
 
                     modal: {
 
@@ -487,9 +412,7 @@
                 };
 
 
-                /*
-                 * Create Razorpay object.
-                 */
+              
 
                 const razorpay =
                     new Razorpay(
@@ -497,9 +420,7 @@
                     );
 
 
-                /*
-                 * PAYMENT FAILED
-                 */
+              
 
                 razorpay.on(
                     "payment.failed",
@@ -544,25 +465,12 @@
                 );
 
 
-                /*
-                 * OPEN RAZORPAY
-                 *
-                 * IMPORTANT:
-                 * This is the ONLY place where
-                 * razorpay.open() is called.
-                 */
+               
 
                 razorpay.open();
 
 
-                /*
-                 * Clear checkout data AFTER
-                 * opening the payment window.
-                 *
-                 * checkoutOpened remains true,
-                 * so the interval cannot open
-                 * another Razorpay window.
-                 */
+              
 
                 checkoutData =
                     null;
@@ -587,11 +495,7 @@
         }
 
 
-        /*
-         * =====================================================
-         * PAYMENT FAILURE
-         * =====================================================
-         */
+    
 
         function sendFailure(
             message) {

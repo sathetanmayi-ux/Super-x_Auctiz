@@ -41,7 +41,7 @@ import javafx.util.Duration;
 
 public class DealerAuctions {
 
-    // Modern Dark Palette
+   
     private static final String BG_MAIN = "#0B0D17";
     private static final String CARD_BG = "#121624";
     private static final String CARD_BORDER = "#1E2438";
@@ -52,7 +52,7 @@ public class DealerAuctions {
     private static final String TEXT_MUTED = "#94A3B8";
     private static final String TEXT_DIM = "#64748B";
 
-    // Complete Dark Theme Stylesheet for Forms, Scrollbars, and Popups
+   
     private static final String FORM_AND_SCROLL_STYLE = 
         "data:text/css," +
         ".scroll-pane {" +
@@ -90,7 +90,7 @@ public class DealerAuctions {
         "    -fx-padding: 0;" +
         "    -fx-shape: ' ';" +
         "}" +
-        /* ComboBox and Popup Styling */
+      
         ".combo-box {" +
         "    -fx-background-color: " + FIELD_BG + ";" +
         "    -fx-border-color: " + FIELD_BORDER + ";" +
@@ -148,7 +148,7 @@ public class DealerAuctions {
         VBox main = new VBox(28);
         main.setPadding(new Insets(36, 44, 36, 44));
 
-        // Header Titles
+        
         Label title = new Label("Manage Auctions");
         title.setStyle("-fx-text-fill: " + TEXT_PRIMARY + "; -fx-font-size: 28px; -fx-font-weight: 800;");
 
@@ -157,7 +157,7 @@ public class DealerAuctions {
 
         VBox heading = new VBox(6, title, subtitle);
 
-        // Header Buttons
+        
         Button refresh = createHeaderSecondaryButton("↻  Refresh");
         Button add = createHeaderPrimaryButton("+  Create Auction");
 
@@ -171,7 +171,7 @@ public class DealerAuctions {
         top.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(heading, Priority.ALWAYS);
 
-        // Card Grid Container
+        
         cardsContainer.setHgap(28);
         cardsContainer.setVgap(28);
         cardsContainer.setPadding(new Insets(16, 20, 36, 20));

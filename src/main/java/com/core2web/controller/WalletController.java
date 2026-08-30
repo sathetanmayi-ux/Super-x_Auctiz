@@ -82,31 +82,79 @@ public class WalletController {
     }
 
     public boolean addBalance(
-            String buyerId,
-            double amount) {
+        String buyerId,
+        double amount) {
 
-        if (buyerId == null ||
-                buyerId.isBlank() ||
-                Double.isNaN(amount) ||
-                Double.isInfinite(amount) ||
-                amount <= 0) {
+    System.out.println();
+    System.out.println("==========================================");
+    System.out.println("WALLET CONTROLLER - ADD BALANCE");
+    System.out.println("==========================================");
 
-            return false;
-        }
+    System.out.println(
+            "Buyer ID : " + buyerId);
 
-        WalletModel wallet =
-                walletDao.getByBuyerId(
-                        buyerId);
+    System.out.println(
+            "Amount   : ₹" + amount);
 
-        if (wallet == null) {
-            return false;
-        }
+    if (buyerId == null ||
+            buyerId.isBlank()) {
 
-        return walletDao.addBalance(
-                wallet.getWalletId(),
-                amount
-        );
+        System.out.println(
+                "ERROR: Buyer ID is empty.");
+
+        return false;
     }
+
+    if (Double.isNaN(amount) ||
+            Double.isInfinite(amount) ||
+            amount <= 0) {
+
+        System.out.println(
+                "ERROR: Invalid amount.");
+
+        return false;
+    }
+
+    WalletModel wallet =
+            walletDao.getByBuyerId(
+                    buyerId);
+
+    if (wallet == null) {
+
+        System.out.println(
+                "ERROR: NO WALLET FOUND FOR BUYER.");
+
+        System.out.println(
+                "Buyer ID : " + buyerId);
+
+        return false;
+    }
+
+    System.out.println(
+            "Wallet found.");
+
+    System.out.println(
+            "Wallet ID : "
+                    + wallet.getWalletId());
+
+    System.out.println(
+            "Current Balance : ₹"
+                    + wallet.getBalance());
+
+    boolean result =
+            walletDao.addBalance(
+                    wallet.getWalletId(),
+                    amount);
+
+    System.out.println(
+            "Wallet update result : "
+                    + result);
+
+    System.out.println(
+            "==========================================");
+
+    return result;
+}
 
     public boolean deductBalance(
             String buyerId,

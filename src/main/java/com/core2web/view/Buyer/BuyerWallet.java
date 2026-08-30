@@ -1,4 +1,4 @@
-package com.core2web.view.Buyer;
+package com.core2web.view.buyer;
 
 import java.awt.Desktop;
 import java.nio.charset.StandardCharsets;
@@ -399,113 +399,174 @@ public class BuyerWallet {
     }
 
     // ============================================================
-    // TOP UP DIALOG
+    // ADD MONEY
     // ============================================================
 
-    private void showTopUpDialog() {
+   private void showTopUpDialog() {
 
-        Dialog<ButtonType> dialog =
-                new Dialog<>();
+    Dialog<ButtonType> dialog =
+            new Dialog<>();
 
-        dialog.setTitle(
-                "Add Money");
+    dialog.setTitle(
+            "Add Money");
 
-        VBox box =
-                new VBox(12);
+    VBox box =
+            new VBox(18);
 
-        box.setPadding(
-                new Insets(20));
+    box.setPadding(
+            new Insets(30));
 
-        Label title =
-                new Label(
-                        "Enter amount to add");
+    box.setPrefWidth(550);
+    box.setPrefHeight(300);
 
-        title.setStyle(
-                "-fx-font-size:15px;" +
-                        "-fx-font-weight:bold;");
+    // --------------------------------------------------------
+    // TITLE
+    // --------------------------------------------------------
 
-        TextField amountField =
-                new TextField();
+    Label title =
+            new Label(
+                    "Enter amount to add");
 
-        amountField.setPromptText(
-                "Amount in ₹");
+    title.setStyle(
+            "-fx-font-size:20px;" +
+            "-fx-font-weight:bold;");
 
-        Button proceed =
-                new Button(
-                        "Proceed to Payment");
+    // --------------------------------------------------------
+    // AMOUNT
+    // --------------------------------------------------------
 
-        proceed.setPrefWidth(160);
+    TextField amountField =
+            new TextField();
 
-        proceed.setOnAction(
-                e -> {
+    amountField.setPromptText(
+            "Amount in ₹");
 
-                    try {
+    amountField.setPrefHeight(45);
 
-                        double amount =
-                                Double.parseDouble(
-                                        amountField
-                                                .getText()
-                                                .trim());
+    amountField.setStyle(
+            "-fx-font-size:14px;");
 
-                        if (Double.isNaN(amount) ||
-                                Double.isInfinite(amount) ||
-                                amount <= 0) {
+    // --------------------------------------------------------
+    // PROCEED BUTTON
+    // --------------------------------------------------------
 
-                            showError(
-                                    "Please enter a valid amount.");
+    Button proceed =
+            new Button(
+                    "Proceed to Payment");
 
-                            return;
-                        }
+    proceed.setPrefWidth(200);
+    proceed.setPrefHeight(45);
 
-                        dialog.close();
+    proceed.setStyle(
+            "-fx-background-color:" +
+                    PURPLE + ";" +
+            "-fx-text-fill:white;" +
+            "-fx-font-size:13px;" +
+            "-fx-font-weight:bold;" +
+            "-fx-background-radius:8;");
 
-                        openRazorpayCheckout(
-                                amount);
+    // --------------------------------------------------------
+    // PROCEED ACTION
+    // --------------------------------------------------------
 
-                    } catch (
-                            NumberFormatException ex) {
+    proceed.setOnAction(
+            e -> {
+
+                try {
+
+                    double amount =
+                            Double.parseDouble(
+                                    amountField
+                                            .getText()
+                                            .trim());
+
+                    if (Double.isNaN(amount) ||
+                            Double.isInfinite(amount) ||
+                            amount <= 0) {
 
                         showError(
                                 "Please enter a valid amount.");
+
+                        return;
                     }
-                });
 
-        box.getChildren().addAll(
-                title,
-                amountField,
-                proceed);
+                    String orderId =
+                            paymentController
+                                    .createRazorpayOrder(
+                                            buyerId,
+                                            amount);
 
-        dialog.getDialogPane()
-                .setContent(box);
+                    if (orderId == null ||
+                            orderId.isBlank()) {
 
-        dialog.getDialogPane()
-                .getButtonTypes()
-                .add(
-                        ButtonType.CLOSE);
+                        showError(
+                                "Unable to create Razorpay order.");
 
-        dialog.showAndWait();
-    }
+                        return;
+                    }
 
+                    boolean browserOpened =
+                            openRazorpayCheckout(
+                                    amount,
+                                    orderId);
+
+                    if (!browserOpened) {
+                        return;
+                    }
+
+                    // Change the same dialog
+                    // into verification screen.
+                    showPaymentVerificationContent(
+                            dialog,
+                            box,
+                            orderId);
+
+                } catch (
+                        NumberFormatException ex) {
+
+                    showError(
+                            "Please enter a valid amount.");
+                }
+            });
+
+    box.getChildren().addAll(
+            title,
+            amountField,
+            proceed);
+
+    // --------------------------------------------------------
+    // DIALOG SIZE
+    // --------------------------------------------------------
+
+    dialog.getDialogPane()
+            .setPrefWidth(600);
+
+    dialog.getDialogPane()
+            .setPrefHeight(350);
+
+    dialog.getDialogPane()
+            .setMinWidth(600);
+
+    dialog.getDialogPane()
+            .setMinHeight(350);
+
+    dialog.getDialogPane()
+            .setContent(box);
+
+    dialog.getDialogPane()
+            .getButtonTypes()
+            .add(
+                    ButtonType.CLOSE);
+
+    dialog.showAndWait();
+}
     // ============================================================
-    // OPEN RAZORPAY IN NORMAL BROWSER
+    // OPEN RAZORPAY IN BROWSER
     // ============================================================
 
-    private void openRazorpayCheckout(
-            double amount) {
-
-        String orderId =
-                paymentController.createRazorpayOrder(
-                        buyerId,
-                        amount);
-
-        if (orderId == null ||
-                orderId.isBlank()) {
-
-            showError(
-                    "Unable to create Razorpay order.");
-
-            return;
-        }
+    private boolean openRazorpayCheckout(
+            double amount,
+            String orderId) {
 
         try {
 
@@ -518,7 +579,7 @@ public class BuyerWallet {
                 showError(
                         "Razorpay Key ID is not configured.");
 
-                return;
+                return false;
             }
 
             String buyerName =
@@ -552,32 +613,30 @@ public class BuyerWallet {
                 showError(
                         "Unable to open your default browser.");
 
-                return;
+                return false;
             }
 
             System.out.println();
             System.out.println(
-                    "Opening Razorpay in browser..."
-            );
+                    "==========================================");
 
             System.out.println(
-                    "Order ID : " +
-                            orderId
-            );
+                    "OPENING RAZORPAY IN BROWSER");
 
-            Desktop.getDesktop().browse(
-                    htmlFile.toUri());
+            System.out.println(
+                    "Order ID : " + orderId);
 
-            /*
-             * IMPORTANT:
-             *
-             * We do NOT try to receive a callback
-             * from the browser.
-             *
-             * The user returns to Auctiz manually.
-             */
-            showPaymentConfirmationDialog(
-                    orderId);
+            System.out.println(
+                    "Amount   : ₹" + amount);
+
+            System.out.println(
+                    "==========================================");
+
+            Desktop.getDesktop()
+                    .browse(
+                            htmlFile.toUri());
+
+            return true;
 
         } catch (Exception e) {
 
@@ -586,11 +645,13 @@ public class BuyerWallet {
             showError(
                     "Unable to open Razorpay Checkout.\n\n"
                             + e.getMessage());
+
+            return false;
         }
     }
 
     // ============================================================
-    // RAZORPAY HTML
+    // RAZORPAY CHECKOUT HTML
     // ============================================================
 
     private String createBrowserCheckoutHtml(
@@ -653,23 +714,24 @@ public class BuyerWallet {
 
                         };
 
+
                         var razorpay =
                                 new Razorpay(options);
+
 
                         razorpay.on(
                             'payment.failed',
                             function(response) {
 
                                 console.log(
-                                    'Razorpay payment failed'
-                                );
+                                    'Razorpay payment failed');
 
                                 console.log(
-                                    response
-                                );
+                                    response);
 
                             }
                         );
+
 
                         razorpay.open();
 
@@ -693,6 +755,7 @@ public class BuyerWallet {
             String value) {
 
         if (value == null) {
+
             return "";
         }
 
@@ -712,125 +775,258 @@ public class BuyerWallet {
     }
 
     // ============================================================
-    // PAYMENT CONFIRMATION
+    // PAYMENT VERIFICATION CONTENT
     // ============================================================
 
-    private void showPaymentConfirmationDialog(
+    private void showPaymentVerificationContent(
+            Dialog<ButtonType> dialog,
+            VBox box,
             String orderId) {
 
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.CONFIRMATION);
+        box.getChildren()
+                .clear();
 
-        alert.setTitle(
-                "Razorpay Payment");
+        // --------------------------------------------------------
+        // TITLE
+        // --------------------------------------------------------
 
-        alert.setHeaderText(
-                "Complete your payment");
+        Label title =
+                new Label(
+                        "Payment Verification");
 
-        alert.setContentText(
-                "Razorpay has been opened in your browser.\n\n"
-                        + "Complete the payment there.\n\n"
-                        + "After returning to Auctiz, "
-                        + "click \"I Have Completed Payment\".");
+        title.setStyle(
+                "-fx-font-size:17px;" +
+                        "-fx-font-weight:bold;");
 
-        ButtonType completed =
-                new ButtonType(
-                        "I Have Completed Payment");
+        // --------------------------------------------------------
+        // INSTRUCTION
+        // --------------------------------------------------------
 
-        ButtonType cancel =
-                new ButtonType(
+        Label instruction =
+                new Label(
+                        "Complete the payment in your browser.\n\n"
+                        + "After successful payment, Razorpay "
+                        + "generates a Payment ID.\n"
+                        + "Copy that Payment ID and paste it below.");
+
+        instruction.setWrapText(true);
+
+        instruction.setStyle(
+                "-fx-text-fill:#555555;" +
+                        "-fx-font-size:12px;");
+
+        // --------------------------------------------------------
+        // ORDER ID
+        // --------------------------------------------------------
+
+        Label orderLabel =
+                new Label(
+                        "Order ID: " + orderId);
+
+        orderLabel.setWrapText(true);
+
+        orderLabel.setStyle(
+                "-fx-text-fill:#777777;" +
+                        "-fx-font-size:11px;");
+
+        // --------------------------------------------------------
+        // PAYMENT ID
+        // --------------------------------------------------------
+
+        Label paymentLabel =
+                new Label(
+                        "Razorpay Payment ID");
+
+        paymentLabel.setStyle(
+                "-fx-font-size:12px;" +
+                        "-fx-font-weight:bold;");
+
+        TextField paymentIdField =
+                new TextField();
+
+        paymentIdField.setPromptText(
+                "pay_xxxxxxxxxxxxxxxxx");
+
+        paymentIdField.setPrefHeight(38);
+
+        // --------------------------------------------------------
+        // VERIFY
+        // --------------------------------------------------------
+
+        Button verify =
+                new Button(
+                        "Verify Payment");
+
+        verify.setPrefWidth(150);
+
+        verify.setPrefHeight(38);
+
+        verify.setStyle(
+                "-fx-background-color:" +
+                        PURPLE + ";" +
+                        "-fx-text-fill:white;" +
+                        "-fx-font-size:12px;" +
+                        "-fx-font-weight:bold;" +
+                        "-fx-background-radius:8;");
+
+        // --------------------------------------------------------
+        // CANCEL
+        // --------------------------------------------------------
+
+        Button cancel =
+                new Button(
                         "Cancel");
 
-        alert.getButtonTypes().setAll(
-                completed,
-                cancel);
+        cancel.setPrefWidth(90);
 
-        alert.showAndWait()
-                .ifPresent(
-                        result -> {
+        cancel.setPrefHeight(38);
 
-                            if (result == completed) {
+        // --------------------------------------------------------
+        // BUTTONS
+        // --------------------------------------------------------
 
-                                verifyBrowserPayment(
-                                        orderId);
+        HBox buttons =
+                new HBox(10);
 
-                            } else {
+        buttons.setAlignment(
+                Pos.CENTER_RIGHT);
 
-                                showError(
-                                        "Payment remains pending.\n\n"
-                                                + "Order ID: "
-                                                + orderId);
-                            }
-                        });
-    }
+        buttons.getChildren().addAll(
+                cancel,
+                verify);
 
-    // ============================================================
-    // VERIFY PAYMENT AFTER USER RETURNS
-    // ============================================================
+        // --------------------------------------------------------
+        // VERIFY ACTION
+        // --------------------------------------------------------
 
-    private void verifyBrowserPayment(
-            String orderId) {
+        verify.setOnAction(
+                e -> {
 
-        System.out.println();
-        System.out.println(
-                "=========================================="
-        );
+                    String paymentId =
+                            paymentIdField
+                                    .getText()
+                                    .trim();
 
-        System.out.println(
-                "VERIFYING BROWSER PAYMENT"
-        );
+                    if (paymentId.isBlank()) {
 
-        System.out.println(
-                "Order ID : " + orderId
-        );
+                        showError(
+                                "Please enter the Razorpay Payment ID.");
 
-        System.out.println(
-                "=========================================="
-        );
+                        return;
+                    }
 
-        try {
+                    if (!paymentId.startsWith(
+                            "pay_")) {
 
-            boolean verified =
-                    paymentController
-                            .verifyRazorpayPaymentByOrder(
-                                    buyerId,
-                                    orderId);
+                        showError(
+                                "Invalid Razorpay Payment ID.\n\n"
+                                + "The Payment ID should start with pay_");
 
-            if (verified) {
+                        return;
+                    }
 
-                System.out.println(
-                        "Payment verified successfully."
-                );
+                    System.out.println();
+                    System.out.println(
+                            "==========================================");
 
-                restoreWalletView();
+                    System.out.println(
+                            "VERIFYING RAZORPAY PAYMENT");
 
-                showSuccess(
-                        "Payment successful!\n\n"
+                    System.out.println(
+                            "Buyer ID   : " + buyerId);
+
+                    System.out.println(
+                            "Order ID   : " + orderId);
+
+                    System.out.println(
+                            "Payment ID : " + paymentId);
+
+                    System.out.println(
+                            "==========================================");
+
+                    /*
+                     * Verify Payment ID with Razorpay.
+                     */
+                    boolean verified =
+                            paymentController
+                                    .verifyRazorpayPaymentByPaymentId(
+                                            buyerId,
+                                            orderId,
+                                            paymentId);
+
+                    if (verified) {
+
+                        System.out.println(
+                                "PAYMENT VERIFIED SUCCESSFULLY");
+
+                        dialog.close();
+
+                        restoreWalletView();
+
+                        showSuccess(
+                                "Payment successful!\n\n"
+                                + "Payment ID:\n"
+                                + paymentId
+                                + "\n\n"
                                 + "Your wallet has been updated.");
 
-            } else {
+                    } else {
 
-                System.out.println(
-                        "Payment has not been verified."
-                );
+                        System.out.println(
+                                "PAYMENT VERIFICATION FAILED");
 
-                showError(
-                        "Payment could not be verified yet.\n\n"
-                                + "If you completed the payment, "
-                                + "please wait a few seconds and "
-                                + "try the button again.");
+                        showError(
+                                "Payment could not be verified.\n\n"
+                                + "Please make sure:\n"
+                                + "• Payment was completed.\n"
+                                + "• Payment ID is correct.\n"
+                                + "• Payment ID belongs to this order.\n"
+                                + "• Payment has been captured.");
 
-            }
+                    }
+                });
 
-        } catch (Exception e) {
+        // --------------------------------------------------------
+        // CANCEL ACTION
+        // --------------------------------------------------------
 
-            e.printStackTrace();
+        cancel.setOnAction(
+                e -> {
 
-            showError(
-                    "Unable to verify payment.\n\n"
-                            + e.getMessage());
-        }
+                    dialog.close();
+
+                    showError(
+                            "Payment remains pending.\n\n"
+                            + "Order ID: "
+                            + orderId);
+                });
+
+        // --------------------------------------------------------
+        // ENTER KEY
+        // --------------------------------------------------------
+
+        paymentIdField.setOnAction(
+                e -> verify.fire());
+
+        // --------------------------------------------------------
+        // ADD CONTENT
+        // --------------------------------------------------------
+
+        box.getChildren().addAll(
+                title,
+                instruction,
+                orderLabel,
+                paymentLabel,
+                paymentIdField,
+                buttons);
+
+        box.requestLayout();
+
+        dialog.getDialogPane()
+                .requestLayout();
+
+        dialog.getDialogPane()
+                .setPrefWidth(500);
     }
 
     // ============================================================
@@ -906,8 +1102,8 @@ public class BuyerWallet {
 
                         showError(
                                 "Auction payment failed. "
-                                        + "Check that you are the winner "
-                                        + "and have sufficient wallet balance.");
+                                + "Check that you are the winner "
+                                + "and have sufficient wallet balance.");
                     }
                 });
 
@@ -1145,7 +1341,7 @@ public class BuyerWallet {
     }
 
     // ============================================================
-    // RESTORE WALLET VIEW
+    // RESTORE WALLET
     // ============================================================
 
     private void restoreWalletView() {
@@ -1205,5 +1401,4 @@ public class BuyerWallet {
 
         alert.showAndWait();
     }
-    
 }

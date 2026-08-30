@@ -213,12 +213,12 @@ public class ListingModel {
         this.specifications = specifications;
     }
 
-        // --- Add these fields ---
+       
     private String id;
     private String title;
     private double price;
 
-    // --- Add these getters & setters ---
+  
     public String getId() {
         return id;
     }

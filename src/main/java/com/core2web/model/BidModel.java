@@ -86,13 +86,13 @@ public class BidModel {
         this.bidTime = bidTime;
     }
     
-     // --- Add these fields ---
+   
     private String listingId;
     private double currentBid;
     private double startingBid;
     private double finalPrice;
 
-    // --- Add these getters & setters ---
+   
     public String getListingId() {
         return listingId;
     }

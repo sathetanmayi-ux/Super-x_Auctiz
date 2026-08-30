@@ -618,12 +618,7 @@ public class DealerInventory {
                         return;
                     }
 
-                    /*
-                     * ==========================================
-                     * CLOUDINARY IMAGE UPLOAD
-                     * ==========================================
-                     */
-
+                   
                     List<String> imageUrls =
                             new ArrayList<>();
 
@@ -635,12 +630,7 @@ public class DealerInventory {
                                         selectedImages
                                 );
 
-                        /*
-                         * If user selected images but one/all
-                         * uploads failed, don't save listing
-                         * with incomplete image data.
-                         */
-
+                      
                         if (imageUrls.size()
                                 != selectedImages.size()) {
 
@@ -652,13 +642,7 @@ public class DealerInventory {
                         }
                     }
 
-                    /*
-                     * During update:
-                     *
-                     * If no new image is selected,
-                     * preserve the existing Cloudinary URLs.
-                     */
-
+                 
                     if (!addMode &&
                             imageUrls.isEmpty() &&
                             existing != null &&
@@ -972,10 +956,7 @@ public class DealerInventory {
                 "-fx-font-size:11px;"
         );
 
-        /*
-         * Show existing image count during update.
-         */
-
+      
         if (listing != null &&
                 listing.getImageUrls() != null &&
                 !listing.getImageUrls().isEmpty()) {
@@ -1038,12 +1019,7 @@ public class DealerInventory {
         );
     }
 
-    /*
-     * ==========================================================
-     * UPLOAD IMAGES TO CLOUDINARY
-     * ==========================================================
-     */
-
+  
     private List<String> uploadImagesToCloudinary(
             List<File> files) {
 
