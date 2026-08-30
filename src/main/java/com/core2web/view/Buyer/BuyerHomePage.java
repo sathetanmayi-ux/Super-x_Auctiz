@@ -46,9 +46,8 @@ import javafx.scene.shape.Rectangle;
 
 public class BuyerHomePage {
 
-    // =========================================================
-    // THEME COLORS
-    // =========================================================
+
+
 
     private static final String BG_APP = "#18051F";
 
@@ -70,9 +69,8 @@ public class BuyerHomePage {
 
     private static final String TEXT_MUTED = "#BBA4C7";
 
-    // =========================================================
-    // LOGO
-    // =========================================================
+
+
 
     private static final String LOGO_PATH =
             "/assets/images/logoImage.png";
@@ -81,9 +79,8 @@ public class BuyerHomePage {
 
     private static final double BANNER_LOGO_SIZE = 170.0;
 
-    // =========================================================
-    // USER / BACKEND
-    // =========================================================
+
+
 
     private final UserModel user;
 
@@ -98,9 +95,8 @@ public class BuyerHomePage {
     private final ListingsController listingsController =
             new ListingsController();
 
-    // =========================================================
-    // SEARCH / UI
-    // =========================================================
+
+
 
     private final TextField searchField =
             new TextField();
@@ -108,21 +104,16 @@ public class BuyerHomePage {
     private final ComboBox<String> categoryFilterBox =
             new ComboBox<String>();
 
-    /*
-     * Existing auction container.
-     */
+    
     private final FlowPane auctionContainer =
             new FlowPane();
 
-    /*
-     * New listing container.
-     */
+    
     private final FlowPane listingContainer =
             new FlowPane();
 
-    // =========================================================
-    // DATA
-    // =========================================================
+
+
 
     private List<AuctionModel> allAuctions =
             new ArrayList<AuctionModel>();
@@ -134,15 +125,12 @@ public class BuyerHomePage {
 
     private HBox categoryTabsContainer;
 
-    /*
-     * Used for auction countdowns.
-     */
+    
     private final List<Timeline> runningTimelines =
             new ArrayList<Timeline>();
 
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
+
+
 
     public BuyerHomePage(UserModel user) {
 
@@ -156,9 +144,8 @@ public class BuyerHomePage {
                         : null;
     }
 
-    // =========================================================
-    // SCENE
-    // =========================================================
+
+
 
     public Scene getScene() {
 
@@ -212,9 +199,8 @@ public class BuyerHomePage {
         );
     }
 
-    // =========================================================
-    // TOP BAR
-    // =========================================================
+
+
 
     private HBox createTopBar() {
 
@@ -303,9 +289,8 @@ public class BuyerHomePage {
         return top;
     }
 
-    // =========================================================
-    // WISHLIST BUTTON
-    // =========================================================
+
+
 
     private Button createWishlistButton() {
 
@@ -345,9 +330,8 @@ public class BuyerHomePage {
         return btn;
     }
 
-    // =========================================================
-    // PROFILE BUTTON
-    // =========================================================
+
+
 
     private Button createProfileSquircleButton() {
 
@@ -445,9 +429,8 @@ public class BuyerHomePage {
         return btn;
     }
 
-    // =========================================================
-    // BRAND
-    // =========================================================
+
+
 
     private HBox createBrandLogo() {
 
@@ -539,9 +522,8 @@ public class BuyerHomePage {
         }
     }
 
-    // =========================================================
-    // MAIN CONTENT
-    // =========================================================
+
+
 
     private VBox createContent() {
 
@@ -601,11 +583,7 @@ public class BuyerHomePage {
                 1280
         );
 
-        /*
-         * =====================================================
-         * LISTINGS SECTION
-         * =====================================================
-         */
+        
 
         HBox listingsHeader =
                 createSectionHeader(
@@ -662,9 +640,8 @@ public class BuyerHomePage {
         return content;
     }
 
-    // =========================================================
-    // HERO
-    // =========================================================
+
+
 
     private StackPane createHeroBanner() {
 
@@ -884,9 +861,8 @@ public class BuyerHomePage {
         return hero;
     }
 
-    // =========================================================
-    // SEARCH
-    // =========================================================
+
+
 
     private HBox createSearchBar() {
 
@@ -1115,9 +1091,8 @@ public class BuyerHomePage {
         return box;
     }
 
-    // =========================================================
-    // CATEGORY TABS
-    // =========================================================
+
+
 
     private HBox createCategoryTabs() {
 
@@ -1295,9 +1270,8 @@ public class BuyerHomePage {
         }
     }
 
-    // =========================================================
-    // SECTION HEADER
-    // =========================================================
+
+
 
     private HBox createSectionHeader(
             String title,
@@ -1365,9 +1339,8 @@ public class BuyerHomePage {
         return header;
     }
 
-    // =========================================================
-    // AUCTION CARD
-    // =========================================================
+
+
 
     private VBox createAuctionCard(
             AuctionModel auction) {
@@ -1443,53 +1416,120 @@ public class BuyerHomePage {
                 new Insets(12)
         );
 
-        Button favBtn =
-                new Button("♡");
+       String auctionWatchlistId =
+        "AUCTION:" + auction.getAuctionId();
+
+boolean auctionLiked =
+        buyerModel != null &&
+        buyerController.isInWatchlist(
+                buyerModel.getBuyerId(),
+                auctionWatchlistId
+        );
+
+Button favBtn =
+        new Button(
+                auctionLiked
+                        ? "♥"
+                        : "♡"
+        );
 
         favBtn.setPrefSize(
                 30,
                 30
         );
 
-        favBtn.setStyle(
-                "-fx-background-color: rgba(0,0,0,0.6);" +
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 13px;" +
-                "-fx-background-radius: 15;"
-        );
+       favBtn.setStyle(
+        "-fx-background-color: " +
+        (
+                auctionLiked
+                        ? "#EF4444"
+                        : "rgba(0,0,0,0.6)"
+        ) +
+        ";" +
+        "-fx-text-fill: white;" +
+        "-fx-font-size: 13px;" +
+        "-fx-background-radius: 15;"
+);
 
-        favBtn.setOnAction(
-                e -> {
+      favBtn.setOnAction(
+        e -> {
 
-                    boolean isLiked =
-                            "♥".equals(
-                                    favBtn.getText()
-                            );
+            if (buyerModel == null) {
 
-                    favBtn.setText(
-                            isLiked
-                                    ? "♡"
-                                    : "♥"
+                System.out.println(
+                        "Unable to update wishlist: buyer not found."
+                );
+
+                e.consume();
+                return;
+            }
+
+            String auctionId =
+                    auction.getAuctionId();
+
+            if (auctionId == null ||
+                    auctionId.isBlank()) {
+
+                e.consume();
+                return;
+            }
+
+            String watchlistId =
+                    "AUCTION:" + auctionId;
+
+            boolean currentlyLiked =
+                    buyerController.isInWatchlist(
+                            buyerModel.getBuyerId(),
+                            watchlistId
                     );
 
-                    favBtn.setStyle(
-                            "-fx-background-color: " +
-                            (isLiked
-                                    ? "rgba(0,0,0,0.6)"
-                                    : "#EF4444") +
-                            ";" +
-                            "-fx-text-fill: white;" +
-                            "-fx-font-size: 12px;" +
-                            "-fx-background-radius: 14;"
-                    );
+            boolean success;
 
-                    /*
-                     * Prevent the card click from
-                     * being triggered by the button.
-                     */
-                    e.consume();
-                }
-        );
+            if (currentlyLiked) {
+
+                success =
+                        buyerController.removeFromWatchlist(
+                                buyerModel.getBuyerId(),
+                                watchlistId
+                        );
+
+            } else {
+
+                success =
+                        buyerController.addToWatchlist(
+                                buyerModel.getBuyerId(),
+                                watchlistId
+                        );
+            }
+
+            if (success) {
+
+                boolean likedNow =
+                        !currentlyLiked;
+
+                favBtn.setText(
+                        likedNow
+                                ? "♥"
+                                : "♡"
+                );
+
+                favBtn.setStyle(
+                        "-fx-background-color: " +
+                        (
+                                likedNow
+                                        ? "#EF4444"
+                                        : "rgba(0,0,0,0.6)"
+                        ) +
+                        ";" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 12px;" +
+                        "-fx-background-radius: 14;"
+                );
+            }
+
+            e.consume();
+        }
+);
 
         StackPane.setAlignment(
                 favBtn,
@@ -1659,9 +1699,8 @@ public class BuyerHomePage {
         return card;
     }
 
-    // =========================================================
-    // AUCTION COUNTDOWN
-    // =========================================================
+
+
 
     private void attachLiveCountdown(
             Label label,
@@ -1713,10 +1752,7 @@ public class BuyerHomePage {
                             auction.getEndTime()
                     );
 
-            /*
-             * Scheduled auction:
-             * show countdown until start.
-             */
+            
             if (now.isBefore(start)) {
 
                 Duration duration =
@@ -1735,10 +1771,7 @@ public class BuyerHomePage {
                 return;
             }
 
-            /*
-             * Live auction:
-             * show countdown until end.
-             */
+            
             if (now.isBefore(end)) {
 
                 Duration duration =
@@ -1808,9 +1841,8 @@ public class BuyerHomePage {
         );
     }
 
-    // =========================================================
-    // LISTING CARD
-    // =========================================================
+
+
 
     private VBox createListingCard(
             ListingModel listing) {
@@ -1844,9 +1876,7 @@ public class BuyerHomePage {
                 "-fx-background-radius: 16;"
         );
 
-        /*
-         * Image
-         */
+        
         StackPane imagePane =
                 createImage(
                         listing.getImageUrls(),
@@ -1854,9 +1884,7 @@ public class BuyerHomePage {
                         165
                 );
 
-        /*
-         * ACTIVE badge
-         */
+        
         Label statusBadge =
                 new Label(
                         "● ACTIVE"
@@ -1881,52 +1909,121 @@ public class BuyerHomePage {
                 new Insets(12)
         );
 
-        /*
-         * Wishlist button
-         */
-        Button favBtn =
-                new Button("♡");
+        
+      String listingWatchlistId =
+        "LISTING:" + listing.getListingId();
+
+boolean listingLiked =
+        buyerModel != null &&
+        buyerController.isInWatchlist(
+                buyerModel.getBuyerId(),
+                listingWatchlistId
+        );
+
+Button favBtn =
+        new Button(
+                listingLiked
+                        ? "♥"
+                        : "♡"
+        );
 
         favBtn.setPrefSize(
                 30,
                 30
         );
 
-        favBtn.setStyle(
-                "-fx-background-color: rgba(0,0,0,0.6);" +
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 13px;" +
-                "-fx-background-radius: 15;"
-        );
+       favBtn.setStyle(
+        "-fx-background-color: " +
+        (
+                listingLiked
+                        ? "#EF4444"
+                        : "rgba(0,0,0,0.6)"
+        ) +
+        ";" +
+        "-fx-text-fill: white;" +
+        "-fx-font-size: 13px;" +
+        "-fx-background-radius: 15;"
+);
 
-        favBtn.setOnAction(
-                e -> {
+       favBtn.setOnAction(
+        e -> {
 
-                    boolean isLiked =
-                            "♥".equals(
-                                    favBtn.getText()
-                            );
+            if (buyerModel == null) {
 
-                    favBtn.setText(
-                            isLiked
-                                    ? "♡"
-                                    : "♥"
+                System.out.println(
+                        "Unable to update wishlist: buyer not found."
+                );
+
+                e.consume();
+                return;
+            }
+
+            String listingId =
+                    listing.getListingId();
+
+            if (listingId == null ||
+                    listingId.isBlank()) {
+
+                e.consume();
+                return;
+            }
+
+            String watchlistId =
+                    "LISTING:" + listingId;
+
+            boolean currentlyLiked =
+                    buyerController.isInWatchlist(
+                            buyerModel.getBuyerId(),
+                            watchlistId
                     );
 
-                    favBtn.setStyle(
-                            "-fx-background-color: " +
-                            (isLiked
-                                    ? "rgba(0,0,0,0.6)"
-                                    : "#EF4444") +
-                            ";" +
-                            "-fx-text-fill: white;" +
-                            "-fx-font-size: 12px;" +
-                            "-fx-background-radius: 14;"
-                    );
+            boolean success;
 
-                    e.consume();
-                }
-        );
+            if (currentlyLiked) {
+
+                success =
+                        buyerController.removeFromWatchlist(
+                                buyerModel.getBuyerId(),
+                                watchlistId
+                        );
+
+            } else {
+
+                success =
+                        buyerController.addToWatchlist(
+                                buyerModel.getBuyerId(),
+                                watchlistId
+                        );
+            }
+
+            if (success) {
+
+                boolean likedNow =
+                        !currentlyLiked;
+
+                favBtn.setText(
+                        likedNow
+                                ? "♥"
+                                : "♡"
+                );
+
+                favBtn.setStyle(
+                        "-fx-background-color: " +
+                        (
+                                likedNow
+                                        ? "#EF4444"
+                                        : "rgba(0,0,0,0.6)"
+                        ) +
+                        ";" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 12px;" +
+                        "-fx-background-radius: 14;"
+                );
+            }
+
+            e.consume();
+        }
+);
 
         StackPane.setAlignment(
                 favBtn,
@@ -1943,9 +2040,7 @@ public class BuyerHomePage {
                 favBtn
         );
 
-        /*
-         * Details
-         */
+        
         VBox details =
                 new VBox(6);
 
@@ -2070,9 +2165,7 @@ public class BuyerHomePage {
                 details
         );
 
-        /*
-         * Listing navigation.
-         */
+        
         card.setOnMouseClicked(
                 e -> openListing(
                         listing.getListingId()
@@ -2082,9 +2175,8 @@ public class BuyerHomePage {
         return card;
     }
 
-    // =========================================================
-    // IMAGE
-    // =========================================================
+
+
 
     private StackPane createImage(
             List<String> urls,
@@ -2183,9 +2275,8 @@ public class BuyerHomePage {
         return container;
     }
 
-    // =========================================================
-    // BOTTOM FEATURES
-    // =========================================================
+
+
 
     private HBox createBottomFeatures() {
 
@@ -2331,9 +2422,8 @@ public class BuyerHomePage {
         return pill;
     }
 
-    // =========================================================
-    // PRICE
-    // =========================================================
+
+
 
     private String formatPrice(
             String val) {
@@ -2364,9 +2454,8 @@ public class BuyerHomePage {
         }
     }
 
-    // =========================================================
-    // SAFE
-    // =========================================================
+
+
 
     private String safe(
             String value,
@@ -2378,9 +2467,8 @@ public class BuyerHomePage {
                 : value;
     }
 
-    // =========================================================
-    // LOCATION
-    // =========================================================
+
+
 
     private String locationText(
             String city,
@@ -2406,25 +2494,12 @@ public class BuyerHomePage {
                 state;
     }
 
-    // =========================================================
-    // LOAD BACKEND DATA
-    // =========================================================
+
+
 
     private void loadData() {
 
-        /*
-         * =====================================================
-         * AUCTIONS
-         * =====================================================
-         *
-         * We intentionally get all auctions rather than
-         * getByStatus("Live"), because buyers should see both:
-         *
-         * Approved + Scheduled
-         * Approved + Live
-         *
-         * Status is synchronized before displaying.
-         */
+        
 
         allAuctions =
                 auctionController.getAllAuctions();
@@ -2435,12 +2510,7 @@ public class BuyerHomePage {
                     new ArrayList<AuctionModel>();
         }
 
-        /*
-         * Synchronize each auction.
-         *
-         * synchronizeStatus() itself checks:
-         * verificationStatus == Approved
-         */
+        
         for (AuctionModel auction :
                 allAuctions) {
 
@@ -2453,9 +2523,7 @@ public class BuyerHomePage {
             }
         }
 
-        /*
-         * Fetch fresh data after synchronization.
-         */
+        
         allAuctions =
                 auctionController.getAllAuctions();
 
@@ -2465,12 +2533,7 @@ public class BuyerHomePage {
                     new ArrayList<AuctionModel>();
         }
 
-        /*
-         * Keep only:
-         *
-         * Approved + Scheduled
-         * Approved + Live
-         */
+        
         allAuctions =
                 allAuctions.stream()
                         .filter(
@@ -2496,16 +2559,7 @@ public class BuyerHomePage {
                                 Collectors.toList()
                         );
 
-        /*
-         * =====================================================
-         * LISTINGS
-         * =====================================================
-         *
-         * Only Active listings are retrieved.
-         *
-         * Then we additionally check that the listing is
-         * Approved.
-         */
+        
 
         allListings =
                 listingsController.getByStatus(
@@ -2536,9 +2590,7 @@ public class BuyerHomePage {
                                 Collectors.toList()
                         );
 
-        /*
-         * Display both.
-         */
+        
         displayAuctions(
                 allAuctions
         );
@@ -2548,9 +2600,8 @@ public class BuyerHomePage {
         );
     }
 
-    // =========================================================
-    // SEARCH
-    // =========================================================
+
+
 
     private void performSearch() {
 
@@ -2565,9 +2616,7 @@ public class BuyerHomePage {
         String categoryFilter =
                 categoryFilterBox.getValue();
 
-        /*
-         * AUCTIONS
-         */
+        
         List<AuctionModel> filteredAuctions =
                 allAuctions.stream()
                         .filter(
@@ -2634,9 +2683,7 @@ public class BuyerHomePage {
                                 Collectors.toList()
                         );
 
-        /*
-         * LISTINGS
-         */
+        
         List<ListingModel> filteredListings =
                 allListings.stream()
                         .filter(
@@ -2712,16 +2759,13 @@ public class BuyerHomePage {
         );
     }
 
-    // =========================================================
-    // DISPLAY AUCTIONS
-    // =========================================================
+
+
 
     private void displayAuctions(
             List<AuctionModel> auctions) {
 
-        /*
-         * Stop previous timers.
-         */
+        
         for (Timeline timeline :
                 runningTimelines) {
 
@@ -2770,9 +2814,8 @@ public class BuyerHomePage {
         }
     }
 
-    // =========================================================
-    // DISPLAY LISTINGS
-    // =========================================================
+
+
 
     private void displayListings(
             List<ListingModel> listings) {
@@ -2817,9 +2860,8 @@ public class BuyerHomePage {
         }
     }
 
-    // =========================================================
-    // OPEN AUCTION
-    // =========================================================
+
+
 
     private void openAuction(
             String auctionId) {
@@ -2861,9 +2903,8 @@ public class BuyerHomePage {
         }
     }
 
-    // =========================================================
-    // OPEN LISTING
-    // =========================================================
+
+
 
     private void openListing(
             String listingId) {
@@ -2905,9 +2946,8 @@ public class BuyerHomePage {
         }
     }
 
-    // =========================================================
-    // WATCHLIST
-    // =========================================================
+
+
 
     private void openWatchlist() {
 
