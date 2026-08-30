@@ -1,4 +1,4 @@
-package com.core2web.view.Buyer;
+package com.core2web.view.buyer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,15 +7,21 @@ import com.core2web.controller.AuctionController;
 import com.core2web.controller.BuyerController;
 import com.core2web.model.AuctionModel;
 import com.core2web.model.BuyerModel;
+import com.core2web.view.SplashScreen;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Polygon;
+import javafx.scene.shape.Rectangle;
 
 
 public class BuyerWatchlist {
@@ -392,16 +398,13 @@ public class BuyerWatchlist {
 
        
 
-       Button homePageButton = new Button("👤");
+       Button homePageButton = createProfileSquircleButton();
 
-        homePageButton.setStyle(
-                "-fx-text-fill: " +
-                        WHITE + ";" +
-                "-fx-font-size: 15px;"
-        );
+      
         homePageButton.setOnAction(e->{
                 callback.run();
         });
+
 
        
 
@@ -423,6 +426,129 @@ public class BuyerWatchlist {
         );
 
         return header;
+    }
+
+    private Button createProfileSquircleButton() {
+
+        Button btn =
+                new Button();
+
+        btn.setPrefSize(
+                48,
+                48
+        );
+
+        btn.setMinSize(
+                48,
+                48
+        );
+
+        btn.setMaxSize(
+                48,
+                48
+        );
+
+        btn.setCursor(
+                Cursor.HAND
+        );
+
+        btn.setStyle(
+                "-fx-background-color: #21092B;" +
+                "-fx-border-color: #532070;" +
+                "-fx-border-width: 1.5;" +
+                "-fx-border-radius: 16;" +
+                "-fx-background-radius: 16;" +
+                "-fx-alignment: center;"
+        );
+
+       VBox houseFigure =
+        new VBox(1);
+
+houseFigure.setAlignment(
+        Pos.CENTER
+);
+
+
+Polygon roof =
+        new Polygon(
+                0, 10,
+                12, 0,
+                24, 10
+        );
+
+roof.setFill(
+        Color.web("#E9D5FF")
+);
+
+
+Rectangle houseBody =
+        new Rectangle(
+                20,
+                15
+        );
+
+houseBody.setArcWidth(
+        2
+);
+
+houseBody.setArcHeight(
+        2
+);
+
+houseBody.setFill(
+        Color.web("#E9D5FF")
+);
+
+
+Rectangle door =
+        new Rectangle(
+                5,
+                9
+        );
+
+door.setFill(
+        Color.web("#FFFFFF")
+);
+
+
+
+
+
+StackPane houseBodyPane =
+        new StackPane();
+
+houseBodyPane.getChildren().addAll(
+        houseBody,
+        door
+        
+);
+
+StackPane.setAlignment(
+        door,
+        Pos.BOTTOM_CENTER
+);
+
+StackPane.setMargin(
+        door,
+        new Insets(0, 0, 0, 0)
+);
+
+
+
+
+
+houseFigure.getChildren().addAll(
+        roof,
+        houseBodyPane
+);
+
+        btn.setGraphic(
+                houseFigure
+        );
+
+       
+
+        return btn;
     }
 
     private HBox createInfoBox() {
