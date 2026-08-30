@@ -1,13 +1,19 @@
 package com.core2web.view.buyer;
 
+import java.util.List;
+
+import com.core2web.controller.BidController;
 import com.core2web.controller.BuyerController;
 import com.core2web.controller.UserController;
+import com.core2web.controller.WalletController;
+import com.core2web.model.BidModel;
 import com.core2web.model.BuyerModel;
 import com.core2web.model.UserModel;
 
 import com.core2web.view.Login;
 import com.core2web.view.SplashScreen;
 
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -23,6 +29,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
+import javafx.util.Duration;
 
 public class BuyerDashboard {
 
@@ -518,12 +525,9 @@ public class BuyerDashboard {
                 createStat(
                         "\\assets\\icons\\BuyerBids.png",
                         "My Bids",
-                        "0"),
+                        getBidCount()),
 
-                createStat(
-                        "\\assets\\icons\\Purchase.png",
-                        "Purchases",
-                        "0"),
+
 
                 createStat(
                         "\\assets\\icons\\Watchlist.png",
@@ -539,7 +543,7 @@ public class BuyerDashboard {
                 createStat(
                         "\\assets\\icons\\Wallet.png",
                         "Wallet",
-                        "₹ 0")
+                        getWalletBalance())
         );
 
 
@@ -574,35 +578,45 @@ public class BuyerDashboard {
             String title,
             String value) {
 
+        String accent = getStatAccent(title);
+        String cardColor = getStatCardColor(title);
+
         VBox card =
-                new VBox(5);
+                new VBox(9);
 
         card.setPrefWidth(190);
-
         card.setPrefHeight(120);
-
         card.setPadding(
                 new Insets(16));
 
         card.setStyle(
-                "-fx-background-color:#0A0D18;" +
-
-                "-fx-border-color:" +
-                        "#292338;" +
-
+                "-fx-background-color:" + cardColor + ";" +
+                "-fx-border-color:" + accent + "55;" +
+                "-fx-border-width:1;" +
                 "-fx-border-radius:12;" +
-
                 "-fx-background-radius:12;");
 
         ImageView icon =
                 new ImageView(
                         new Image(iconPath));
 
-        icon.setFitWidth(22);
-
-        icon.setFitHeight(22);
-
+        icon.setFitWidth(18);
+        icon.setFitHeight(18);
         icon.setPreserveRatio(true);
+
+        StackPane iconBox =
+                new StackPane(icon);
+
+        iconBox.setPrefSize(36, 36);
+        iconBox.setMinSize(36, 36);
+        iconBox.setMaxSize(36, 36);
+
+        iconBox.setStyle(
+                "-fx-background-color:" + accent + "24;" +
+                "-fx-border-color:" + accent + "75;" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:10;" +
+                "-fx-background-radius:10;");
 
         Label titleLabel =
                 label(
@@ -615,15 +629,145 @@ public class BuyerDashboard {
                 label(
                         value,
                         "white",
-                        21,
+                        22,
                         true);
 
+        Region accentLine =
+                new Region();
+
+        accentLine.setPrefHeight(4);
+        accentLine.setMaxWidth(
+                Double.MAX_VALUE);
+
+        accentLine.setStyle(
+                "-fx-background-color:" + accent + ";" +
+                "-fx-background-radius:3;");
+
         card.getChildren().addAll(
-                icon,
+                iconBox,
                 titleLabel,
-                valueLabel);
+                valueLabel,
+                accentLine);
+
+        addStatHover(
+                card,
+                accent,
+                cardColor);
 
         return card;
+    }
+
+
+    private String getStatAccent(
+            String title) {
+
+        switch (title) {
+
+            case "My Bids":
+                return "#A855F7";
+
+            case "Purchases":
+                return "#A78BFA";
+
+            case "Watchlist":
+                return "#E879F9";
+
+            case "Wallet":
+                return "#818CF8";
+
+            default:
+                return BORDER;
+        }
+    }
+
+
+    private String getStatCardColor(
+            String title) {
+
+        switch (title) {
+
+            case "My Bids":
+                return "#291A33";
+
+            case "Purchases":
+                return "#2A1D35";
+
+            case "Watchlist":
+                return "#2D1932";
+
+            case "Wallet":
+                return "#241C34";
+
+            default:
+                return "#241A2D";
+        }
+    }
+
+
+    // ============================================================
+    // HOVER EFFECTS
+    // ============================================================
+
+    private void addStatHover(
+            VBox card,
+            String accent,
+            String normalColor) {
+
+        card.setOnMouseEntered(e -> {
+
+            ScaleTransition transition =
+                    new ScaleTransition(
+                            Duration.millis(160),
+                            card);
+
+            transition.setToX(1.02);
+            transition.setToY(1.02);
+
+            transition.play();
+
+            card.setStyle(
+                    "-fx-background-color:" +
+                            normalColor + ";" +
+
+                    "-fx-border-color:" +
+                            accent + "D9;" +
+
+                    "-fx-border-width:1.4;" +
+                    "-fx-border-radius:12;" +
+                    "-fx-background-radius:12;" +
+
+                    "-fx-effect:dropshadow(" +
+                            "gaussian, " +
+                            accent + "55, " +
+                            "16, 0.18, 0, 2);" +
+
+                    "-fx-cursor:hand;");
+        });
+
+        card.setOnMouseExited(e -> {
+
+            ScaleTransition transition =
+                    new ScaleTransition(
+                            Duration.millis(160),
+                            card);
+
+            transition.setToX(1);
+            transition.setToY(1);
+
+            transition.play();
+
+            card.setStyle(
+                    "-fx-background-color:" +
+                            normalColor + ";" +
+
+                    "-fx-border-color:" +
+                            accent + "55;" +
+
+                    "-fx-border-width:1;" +
+                    "-fx-border-radius:12;" +
+                    "-fx-background-radius:12;" +
+                    "-fx-effect:null;");
+        });
     }
 
 
@@ -643,8 +787,9 @@ public class BuyerDashboard {
                 Double.MAX_VALUE);
 
         container.setStyle(
-                "-fx-background-color:#0A0D18;" +
-                "-fx-border-color:#292338;" +
+                "-fx-background-color:#140B1A;" +
+                "-fx-border-color:#392343;" +
+                "-fx-border-width:1;" +
                 "-fx-border-radius:12;" +
                 "-fx-background-radius:12;");
 
@@ -731,8 +876,9 @@ public class BuyerDashboard {
                 new Insets(12));
 
         row.setStyle(
-                "-fx-background-color:#111524;" +
-                "-fx-border-color:#292338;" +
+                "-fx-background-color:#211827;" +
+                "-fx-border-color:#382640;" +
+                "-fx-border-width:1;" +
                 "-fx-border-radius:8;" +
                 "-fx-background-radius:8;");
 
@@ -741,11 +887,13 @@ public class BuyerDashboard {
         // ICON
         // --------------------------------------------------------
 
+        String activityAccent = getActivityAccent(activityTitle);
+
         Label icon =
                 new Label(iconText);
 
         icon.setStyle(
-                "-fx-text-fill:#B85CFF;" +
+                "-fx-text-fill:" + activityAccent + ";" +
                 "-fx-font-size:16px;" +
                 "-fx-font-weight:bold;");
 
@@ -811,7 +959,67 @@ public class BuyerDashboard {
                 spacer,
                 timeLabel);
 
+        addActivityHover(row);
+
         return row;
+    }
+
+
+    private String getActivityAccent(String activityTitle) {
+
+        switch (activityTitle) {
+            case "Bid Placed":
+                return "#A855F7";
+            case "Watchlist Updated":
+                return "#D946EF";
+            case "Auction Activity":
+                return "#8B5CF6";
+            default:
+                return BORDER;
+        }
+    }
+
+
+    private void addActivityHover(HBox row) {
+
+        row.setOnMouseEntered(e -> {
+
+            ScaleTransition transition =
+                    new ScaleTransition(
+                            Duration.millis(140),
+                            row);
+
+            transition.setToX(1.008);
+            transition.setToY(1.008);
+            transition.play();
+
+            row.setStyle(
+                    "-fx-background-color:#2A1B31;" +
+                    "-fx-border-color:#6F3E88;" +
+                    "-fx-border-width:1.1;" +
+                    "-fx-border-radius:8;" +
+                    "-fx-background-radius:8;" +
+                    "-fx-cursor:hand;");
+        });
+
+        row.setOnMouseExited(e -> {
+
+            ScaleTransition transition =
+                    new ScaleTransition(
+                            Duration.millis(140),
+                            row);
+
+            transition.setToX(1);
+            transition.setToY(1);
+            transition.play();
+
+            row.setStyle(
+                    "-fx-background-color:#211827;" +
+                    "-fx-border-color:#382640;" +
+                    "-fx-border-width:1;" +
+                    "-fx-border-radius:8;" +
+                    "-fx-background-radius:8;");
+        });
     }
 
 
@@ -1018,4 +1226,50 @@ public class BuyerDashboard {
                         login.getLoginScene(
                                 "welcomePage"));
     }
+    private String getWalletBalance() {
+
+    try {
+
+        WalletController walletController =
+                new WalletController();
+
+        double balance =
+                walletController.getBalance(
+                        uid
+                );
+
+        return String.format(
+                "₹ %.2f",
+                balance
+        );
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        return "₹ 0.00";
+    }
+}
+private String getBidCount() {
+
+    try {
+
+        BidController bidController =
+                new BidController();
+
+        List<BidModel> bids =
+                bidController.getBuyerBids(uid);
+        int count = bids == null
+                ? 0
+                : bids.size();
+        return String.valueOf(count);
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        return null;
+    }
+}
+
 }
