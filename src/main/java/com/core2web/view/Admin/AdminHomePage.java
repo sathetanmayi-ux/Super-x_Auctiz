@@ -1,4 +1,4 @@
-package com.core2web.view.Admin;
+package com.core2web.view.admin;
 
 import com.core2web.view.Login;
 import com.core2web.view.SplashScreen;
