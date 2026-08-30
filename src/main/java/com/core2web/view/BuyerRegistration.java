@@ -8,7 +8,7 @@ import com.core2web.controller.BuyerController;
 import com.core2web.controller.LoginController;
 import com.core2web.controller.UserController;
 import com.core2web.model.BuyerModel;
-import com.core2web.view.buyer.BuyerHomePage;
+import com.core2web.view.Buyer.BuyerHomePage;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;

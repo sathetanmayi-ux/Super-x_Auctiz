@@ -1,4 +1,4 @@
-package com.core2web.view.admin;
+package com.core2web.view.Admin;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
