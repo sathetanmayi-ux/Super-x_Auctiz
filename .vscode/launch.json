@@ -5,6 +5,7 @@
     "version": "0.2.0",
     "configurations": [
 
+<<<<<<< HEAD
         {
             "type": "java",
             "name": "Main",
@@ -12,6 +13,8 @@
             "mainClass": "com.core2web.Main",
             "projectName": "auctiz"
         },
+=======
+>>>>>>> baac9e48e1d714d80fd0e1db9bbd4fbaef7a8528
         {
             "type": "java",
             "name": "Main",
@@ -26,11 +29,15 @@
             "mainClass": "com.core2web.Main",
             "projectName": "ui_auctiz",
 <<<<<<< HEAD
+<<<<<<< HEAD
             "vmArgs":" --module-path \"D://Java26//javafx-sdk-21.0.12//lib\" --add-modules javafx.controls,javafx.fxml"
             
 =======
             "vmArgs": "--module-path \"d:\\Super-x 2026 (Java)\\javafx-sdk-21.0.12\\lib\" --add-modules javafx.controls,javafx.fxml"
 >>>>>>> e8ccfe472cf026596cea537f066c908656be25c2
+=======
+            "vmArgs" : "--module-path \"D://Java26//javafx-sdk-21.0.12//lib\" --add-modules javafx.controls,javafx.fxml"
+>>>>>>> baac9e48e1d714d80fd0e1db9bbd4fbaef7a8528
         }
     ]  
 }
