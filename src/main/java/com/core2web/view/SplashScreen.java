@@ -8,6 +8,7 @@ import javafx.application.Application;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -100,7 +101,7 @@ public class SplashScreen extends Application {
         background.fitWidthProperty().bind(scene.widthProperty());
 
         background.fitHeightProperty().bind(scene.heightProperty());
-
+        stage.getIcons().add(new Image(getClass().getResource("/assets/images/logoImage.png").toExternalForm()));
         stage.setWidth(1500);
         stage.setHeight(800);
         stage.setScene(scene);
