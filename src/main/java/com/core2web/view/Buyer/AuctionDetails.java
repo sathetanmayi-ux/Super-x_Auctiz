@@ -10,6 +10,7 @@ import java.util.List;
 
 import com.core2web.controller.AuctionController;
 import com.core2web.controller.BidController;
+import com.core2web.controller.PaymentController;
 import com.core2web.controller.WalletController;
 import com.core2web.model.AuctionModel;
 import com.core2web.model.BidModel;
@@ -44,10 +45,7 @@ import javafx.scene.shape.Rectangle;
 
 public class AuctionDetails {
 
-    // =========================================================
-    // MODERN PALETTE
-    // =========================================================
-
+ 
     private static final String BG = "#18051F";
     private static final String CARD_BG = "#151122";
     private static final String CARD_INNER = "#1D172E";
@@ -63,10 +61,7 @@ public class AuctionDetails {
     private static final String GREEN_LIVE = "#10B981";
     private static final String RED_BADGE = "#EF4444";
 
-    // =========================================================
-    // VARIABLES
-    // =========================================================
-
+ 
     private final String auctionId;
     private final String buyerId;
     private final UserModel user;
@@ -78,6 +73,8 @@ public class AuctionDetails {
             new BidController();
 
         private final WalletController walletController = new WalletController();
+
+        private final PaymentController paymentController = new PaymentController();
 
     private AuctionModel auction;
 
@@ -92,10 +89,7 @@ public class AuctionDetails {
 
     private Timeline countdownTimeline;
 
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
-
+  
     public AuctionDetails(
             String auctionId,
             String buyerId,
@@ -107,10 +101,7 @@ public class AuctionDetails {
         this.user = user;
     }
 
-    // =========================================================
-    // GET SCENE
-    // =========================================================
-
+    
     public Scene getScene() {
 
         auction =
@@ -137,9 +128,7 @@ public class AuctionDetails {
 
             return null;
         }
-
-        // Synchronize status before displaying page
-        auctionController.synchronizeStatus(
+       auctionController.synchronizeStatus(
                 auctionId
         );
 
@@ -209,10 +198,7 @@ public class AuctionDetails {
         );
     }
 
-    // =========================================================
-    // TOP BAR
-    // =========================================================
-
+ 
     private HBox createTopBar() {
 
         HBox top =
@@ -250,10 +236,6 @@ public class AuctionDetails {
 
         return top;
     }
-
-    // =========================================================
-    // LOGO
-    // =========================================================
 
     private Node createLogoNode() {
 
@@ -307,10 +289,7 @@ public class AuctionDetails {
         return fallbackLogo;
     }
 
-    // =========================================================
-    // MAIN CONTENT
-    // =========================================================
-
+  
     private VBox createContent() {
 
         VBox content =
@@ -331,11 +310,7 @@ public class AuctionDetails {
                 ";"
         );
 
-        // -----------------------------------------------------
-        // BACK
-        // -----------------------------------------------------
-
-        Button backBtn =
+          Button backBtn =
                 new Button(
                         "←  Back"
                 );
@@ -362,10 +337,7 @@ public class AuctionDetails {
                 e -> goBack()
         );
 
-        // -----------------------------------------------------
-        // HEADER
-        // -----------------------------------------------------
-
+  
         VBox header =
                 new VBox(6);
 
@@ -443,10 +415,7 @@ public class AuctionDetails {
                 metaRow
         );
 
-        // -----------------------------------------------------
-        // MAIN
-        // -----------------------------------------------------
-
+   
         HBox main =
                 new HBox(28);
 
@@ -488,10 +457,7 @@ public class AuctionDetails {
         return content;
     }
 
-    // =========================================================
-    // LEFT SECTION
-    // =========================================================
-
+  
     private VBox createLeftSection() {
 
         VBox box =
@@ -521,10 +487,7 @@ public class AuctionDetails {
         return box;
     }
 
-    // =========================================================
-    // IMAGE
-    // =========================================================
-
+ 
     private StackPane createMainImage() {
 
         StackPane container =
@@ -637,10 +600,7 @@ public class AuctionDetails {
         return container;
     }
 
-    // =========================================================
-    // IMAGE COUNT
-    // =========================================================
-
+ 
     private String getImageCountText() {
 
         int count =
@@ -655,10 +615,7 @@ public class AuctionDetails {
                 " attached";
     }
 
-    // =========================================================
-    // RIGHT SECTION
-    // =========================================================
-
+ 
     private VBox createRightSection() {
 
         VBox box =
@@ -679,10 +636,7 @@ public class AuctionDetails {
                 "-fx-border-radius: 16;"
         );
 
-        // -----------------------------------------------------
-        // STATUS
-        // -----------------------------------------------------
-
+  
         HBox topStatus =
                 new HBox(12);
 
@@ -729,10 +683,7 @@ public class AuctionDetails {
                 countdownLabel
         );
 
-        // -----------------------------------------------------
-        // GRID
-        // -----------------------------------------------------
-
+  
         GridPane grid =
                 new GridPane();
 
@@ -808,10 +759,7 @@ public class AuctionDetails {
                 2
         );
 
-        // -----------------------------------------------------
-        // CURRENT BID CARD
-        // -----------------------------------------------------
-
+  
         VBox priceCard =
                 new VBox(8);
 
@@ -904,10 +852,7 @@ public class AuctionDetails {
                 currentBidLabel
         );
 
-        // -----------------------------------------------------
-        // ACTION BUTTON
-        // -----------------------------------------------------
-
+     
         bidActionButton =
                 new Button(
                         "Bid Now"
@@ -937,10 +882,7 @@ public class AuctionDetails {
         return box;
     }
 
-    // =========================================================
-    // MAIN ACTION
-    // =========================================================
-
+  
     private void handleMainAction() {
 
         String status =
@@ -984,10 +926,7 @@ public class AuctionDetails {
         );
     }
 
-    // =========================================================
-    // UPDATE MAIN BUTTON
-    // =========================================================
-
+ 
     private void updateBidButtonState() {
 
         if (bidActionButton == null) {
@@ -1022,10 +961,6 @@ public class AuctionDetails {
 
             return;
         }
-
-        // -----------------------------------------------------
-        // AUCTION COMPLETED
-        // -----------------------------------------------------
 
         if (isWinner()) {
 
@@ -1062,10 +997,6 @@ public class AuctionDetails {
         }
     }
 
-    // =========================================================
-    // BUTTON STYLE
-    // =========================================================
-
     private void stylePrimaryButton() {
 
         bidActionButton.setStyle(
@@ -1094,10 +1025,7 @@ public class AuctionDetails {
         );
     }
 
-    // =========================================================
-    // INFO CARD
-    // =========================================================
-
+  
     private VBox createInfoCard(
             String label,
             String value
@@ -1167,10 +1095,7 @@ public class AuctionDetails {
         return cell;
     }
 
-    // =========================================================
-    // STATUS LABEL
-    // =========================================================
-
+  
     private Label createStatusLabel() {
 
         statusLabel =
@@ -1247,10 +1172,7 @@ public class AuctionDetails {
         }
     }
 
-    // =========================================================
-    // REAL TIME STATUS
-    // =========================================================
-
+ 
     private String getEffectiveAuctionStatus() {
 
         if (auction == null) {
@@ -1298,10 +1220,7 @@ public class AuctionDetails {
         );
     }
 
-    // =========================================================
-    // COUNTDOWN
-    // =========================================================
-
+   
     private void startCountdownTimer() {
 
         if (countdownTimeline != null) {
@@ -1349,10 +1268,7 @@ public class AuctionDetails {
         String status =
                 getEffectiveAuctionStatus();
 
-        // -----------------------------------------------------
-        // COMPLETED
-        // -----------------------------------------------------
-
+      
         if ("Completed".equalsIgnoreCase(status)) {
 
             countdownLabel.setText(
@@ -1368,10 +1284,7 @@ public class AuctionDetails {
             return;
         }
 
-        // -----------------------------------------------------
-        // UPCOMING
-        // -----------------------------------------------------
-
+       
         if (startTime != null &&
                 now.isBefore(startTime)) {
 
@@ -1393,10 +1306,7 @@ public class AuctionDetails {
             return;
         }
 
-        // -----------------------------------------------------
-        // LIVE
-        // -----------------------------------------------------
-
+       
         if (endTime != null &&
                 now.isBefore(endTime)) {
 
@@ -1429,10 +1339,7 @@ public class AuctionDetails {
         updateBidButtonState();
     }
 
-    // =========================================================
-    // COMPLETE AUCTION
-    // =========================================================
-
+ 
     private void completeAuctionIfRequired() {
 
         if (auction == null) {
@@ -1462,17 +1369,10 @@ public class AuctionDetails {
             auction = updated;
         }
 
-        /*
-         * Refreshes winner/payment information
-         * from Firestore/database.
-         */
-        refreshPageData();
+       refreshPageData();
     }
 
-    // =========================================================
-    // BID DIALOG
-    // =========================================================
-
+   
     private void showBidDialog() {
 
         AuctionModel latest =
@@ -1528,10 +1428,7 @@ public class AuctionDetails {
             return;
         }
 
-        // =====================================================
-        // GET EXISTING BIDS
-        // =====================================================
-
+     
         List<BidModel> bids =
                 bidController.getAuctionBids(
                         auctionId
@@ -1554,25 +1451,13 @@ public class AuctionDetails {
                         )
                 );
 
-        /*
-         * IMPORTANT:
-         *
-         * First bidder:
-         *     default = starting price
-         *
-         * Existing bids:
-         *     default = current highest bid
-         */
-
+      
         final double minimumBid =
                 firstBid
                         ? startingPrice
                         : currentBid;
 
-        // =====================================================
-        // DIALOG
-        // =====================================================
-
+    
         Dialog<ButtonType> dialog =
                 new Dialog<>();
 
@@ -1618,10 +1503,7 @@ public class AuctionDetails {
                 "-fx-font-weight: bold;"
         );
 
-        // =====================================================
-        // CURRENT MINIMUM
-        // =====================================================
-
+     
         HBox baseInfoBox =
                 new HBox();
 
@@ -1694,10 +1576,7 @@ public class AuctionDetails {
                 minVal
         );
 
-        // =====================================================
-        // BID FIELD
-        // =====================================================
-
+       
         TextField bidField =
                 new TextField();
 
@@ -1705,14 +1584,7 @@ public class AuctionDetails {
                 "Enter bid amount"
         );
 
-        /*
-         * FIRST BID:
-         * exactly starting price.
-         *
-         * SUBSEQUENT BID:
-         * current highest bid.
-         */
-
+     
         bidField.setText(
                 String.format(
                         "%.0f",
@@ -1742,10 +1614,7 @@ public class AuctionDetails {
                 "-fx-padding: 0 16;"
         );
 
-        // =====================================================
-        // QUICK INCREMENTS
-        // =====================================================
-
+    
         VBox incrementSection =
                 new VBox(8);
 
@@ -1811,10 +1680,7 @@ public class AuctionDetails {
                 ";"
         );
 
-        // =====================================================
-        // BUTTONS
-        // =====================================================
-
+     
         ButtonType confirmButtonType =
                 new ButtonType(
                         "Confirm Bid",
@@ -1874,10 +1740,7 @@ public class AuctionDetails {
                 "-fx-cursor: hand;"
         );
 
-        // =====================================================
-        // SHOW
-        // =====================================================
-
+    
         dialog.showAndWait().ifPresent(
                 result -> {
 
@@ -1892,10 +1755,7 @@ public class AuctionDetails {
         );
     }
 
-    // =========================================================
-    // INCREMENT PILL
-    // =========================================================
-
+  
     private Button createIncrementPill(
             String title,
             double increment,
@@ -1972,10 +1832,7 @@ public class AuctionDetails {
         return pill;
     }
 
-    // =========================================================
-    // PROCESS BID
-    // =========================================================
-
+   
     private void processBid(
             String amount
     ) {
@@ -2017,10 +1874,7 @@ public class AuctionDetails {
                 return;
             }
 
-            // =================================================
-            // REFRESH AUCTION
-            // =================================================
-
+      
             auctionController.synchronizeStatus(
                     auctionId
             );
@@ -2034,10 +1888,7 @@ public class AuctionDetails {
                 auction = latest;
             }
 
-            // =================================================
-            // LIVE CHECK
-            // =================================================
-
+         
             if (!"Live".equalsIgnoreCase(
                     getEffectiveAuctionStatus()
             )) {
@@ -2051,10 +1902,7 @@ public class AuctionDetails {
                 return;
             }
 
-            // =================================================
-            // GET BIDS
-            // =================================================
-
+       
             List<BidModel> bids =
                     bidController.getAuctionBids(
                             auctionId
@@ -2077,10 +1925,6 @@ public class AuctionDetails {
                             )
                     );
 
-            // =================================================
-            // FIRST BID
-            // =================================================
-
             if (firstBid) {
 
                 if (bidAmount < startingPrice) {
@@ -2097,10 +1941,7 @@ public class AuctionDetails {
 
             }
 
-            // =================================================
-            // SUBSEQUENT BID
-            // =================================================
-
+    
             else {
 
                 if (bidAmount <= currentBid) {
@@ -2116,10 +1957,7 @@ public class AuctionDetails {
                 }
             }
 
-            // =================================================
-            // PLACE BID
-            // =================================================
-
+      
             boolean success =
                     bidController.placeBid(
                             auctionId,
@@ -2173,10 +2011,7 @@ public class AuctionDetails {
         }
     }
 
-    // =========================================================
-    // WINNER
-    // =========================================================
-
+  
     private boolean isWinner() {
 
         if (auction == null) {
@@ -2189,11 +2024,7 @@ public class AuctionDetails {
         if (winnerId == null ||
                 winnerId.isBlank()) {
 
-            /*
-             * Some versions of your AuctionModel
-             * use highestBidderId before completion.
-             */
-            winnerId =
+           winnerId =
                     auction.getHighestBidderId();
         }
 
@@ -2201,10 +2032,6 @@ public class AuctionDetails {
                 !buyerId.isBlank() &&
                 buyerId.equals(winnerId);
     }
-
-    // =========================================================
-    // PAYMENT COMPLETED
-    // =========================================================
 
     private boolean isPaymentCompleted() {
 
@@ -2217,10 +2044,7 @@ public class AuctionDetails {
         );
     }
 
-    // =========================================================
-    // PAYMENT DIALOG
-    // =========================================================
-
+   
     private void showPaymentDialog() {
 
         if (!isWinner()) {
@@ -2466,114 +2290,94 @@ public class AuctionDetails {
         );
     }
 
-    // =========================================================
-    // PROCESS AUCTION PAYMENT
-    // =========================================================
+   private void processAuctionPayment(
+        double winningAmount
+) {
 
-    private void processAuctionPayment(
-            double winningAmount
-    ) {
+    if (!isWinner()) {
 
-        /*
-         * IMPORTANT:
-         *
-         * DO NOT check wallet while bidding.
-         *
-         * Wallet is checked only here, after
-         * the winner clicks Pay Now.
-         */
+        showError(
+                "Only the winner can make this payment."
+        );
 
-        if (!isWinner()) {
+        return;
+    }
 
-            showError(
-                    "Only the winner can make this payment."
+    if (!"Completed".equalsIgnoreCase(
+            getEffectiveAuctionStatus()
+    )) {
+
+        showError(
+                "Auction is not completed yet."
+        );
+
+        return;
+    }
+
+    if (isPaymentCompleted()) {
+
+        showInfo(
+                "Payment Already Completed",
+                "The auction payment has already been completed."
+        );
+
+        return;
+    }
+
+  
+    boolean success =
+            paymentController.payForAuction(
+                    buyerId,
+                    auctionId
             );
 
-            return;
-        }
+    if (success) {
 
-        if (!"Completed".equalsIgnoreCase(
-                getEffectiveAuctionStatus()
-        )) {
-
-            showError(
-                    "Auction is not completed yet."
-            );
-
-            return;
-        }
-
-        if (isPaymentCompleted()) {
-
-            showInfo(
-                    "Payment Already Completed",
-                    "The auction payment has already been completed."
-            );
-
-            return;
-        }
-
-        /*
-         * =====================================================
-         * CONNECT THIS BLOCK TO YOUR EXISTING WALLET PAYMENT
-         * CONTROLLER.
-         * =====================================================
-         *
-         * Your existing backend already has the correct logic:
-         *
-         * 1. Verify auction is completed.
-         * 2. Verify buyer is winner.
-         * 3. Read winning amount.
-         * 4. Check wallet balance.
-         * 5. Deduct wallet.
-         * 6. Create payment record.
-         * 7. Mark auction payment status as PAID.
-         *
-         * Keep that logic in the controller/service.
-         */
-
-        boolean success =
-                payWinningAmountFromWallet(
-                        winningAmount
+        AuctionModel updated =
+                auctionController.getAuction(
+                        auctionId
                 );
 
-        if (success) {
+        if (updated != null) {
+            auction = updated;
+        }
 
-            AuctionModel updated =
-                    auctionController.getAuction(
-                            auctionId
-                    );
+        refreshPageData();
 
-            if (updated != null) {
-                auction = updated;
-            }
+        showSuccess(
+                "Payment of ₹" +
+                formatMoney(
+                        winningAmount
+                ) +
+                " was completed successfully."
+        );
 
-            refreshPageData();
+        showContactDealerDialog();
 
-            showSuccess(
-                    "Payment of ₹" +
-                    formatMoney(
-                            winningAmount
-                    ) +
-                    " was completed successfully."
-            );
+        return;
+    }
 
-            showContactDealerDialog();
-
-       } else {
+  
 
     double balance =
             getBuyerWalletBalance();
 
-    showInsufficientBalance(
-            winningAmount,
-            balance
-    );
-}
+    if (balance < winningAmount) {
+
+        showInsufficientBalance(
+                winningAmount,
+                balance
+        );
+
+    } else {
+
+        showError(
+                "Auction payment could not be completed.\n\n" +
+                "Please try again."
+        );
     }
-// =========================================================
-// INSUFFICIENT WALLET BALANCE
-// =========================================================
+}
+
 
 private void showInsufficientBalance(
         double amount,
@@ -2615,10 +2419,7 @@ private void showInsufficientBalance(
             "-fx-background-radius: 12;"
     );
 
-    // =====================================================
-    // TITLE
-    // =====================================================
-
+  
     Label title =
             new Label(
                     "⚠  Insufficient Wallet Balance"
@@ -2632,10 +2433,7 @@ private void showInsufficientBalance(
             "-fx-font-weight: bold;"
     );
 
-    // =====================================================
-    // MESSAGE
-    // =====================================================
-
+  
     Label message =
             new Label(
                     "You do not have enough balance " +
@@ -2653,10 +2451,7 @@ private void showInsufficientBalance(
             "-fx-font-size: 13px;"
     );
 
-    // =====================================================
-    // AMOUNT DETAILS
-    // =====================================================
-
+  
     VBox amountBox =
             new VBox(10);
 
@@ -2702,10 +2497,7 @@ private void showInsufficientBalance(
             shortageRow
     );
 
-    // =====================================================
-    // FOOTER
-    // =====================================================
-
+   
     Label footer =
             new Label(
                     "Please recharge your wallet before " +
@@ -2740,10 +2532,7 @@ private void showInsufficientBalance(
             ";"
     );
 
-    // =====================================================
-    // CLOSE BUTTON
-    // =====================================================
-
+  
     ButtonType closeType =
             new ButtonType(
                     "Close",
@@ -2841,65 +2630,10 @@ private double getBuyerWalletBalance() {
             buyerId
     );
 }
-    // =========================================================
-    // WALLET PAYMENT
-    // =========================================================
+   
+   
 
-    private boolean payWinningAmountFromWallet(
-            double amount
-    ) {
-
-        /*
-         * Replace ONLY this method body with the exact
-         * wallet/payment controller method from your project.
-         *
-         * Do NOT move wallet checking into processBid().
-         *
-         * Example structure:
-         *
-         * AuctionPaymentController controller =
-         *         new AuctionPaymentController();
-         *
-         * return controller.payForAuction(
-         *         auctionId,
-         *         buyerId,
-         *         amount
-         * );
-         */
-
-        System.out.println(
-                "Auction payment requested."
-        );
-
-        System.out.println(
-                "Auction ID: " +
-                auctionId
-        );
-
-        System.out.println(
-                "Buyer ID: " +
-                buyerId
-        );
-
-        System.out.println(
-                "Amount: ₹" +
-                amount
-        );
-
-        /*
-         * IMPORTANT:
-         * Returning false here prevents a fake payment.
-         *
-         * Connect your existing wallet controller here.
-         */
-
-        return false;
-    }
-
-    // =========================================================
-    // CONTACT DEALER
-    // =========================================================
-
+    
     private void showContactDealerDialog() {
 
         if (!isWinner()) {
@@ -3061,20 +2795,10 @@ private double getBuyerWalletBalance() {
         );
     }
 
-    // =========================================================
-    // CONTACT DEALER ACTION
-    // =========================================================
-
+   
     private void contactDealer() {
 
-        /*
-         * Connect this to your existing Dealer/contact/chat
-         * screen.
-         *
-         * The important rule is:
-         *
-         * WINNER + PAID = CONTACT ALLOWED
-         */
+       
 
         showInfo(
                 "Contact Dealer",
@@ -3087,10 +2811,7 @@ private double getBuyerWalletBalance() {
         );
     }
 
-    // =========================================================
-    // REFRESH
-    // =========================================================
-
+   
     private void refreshPageData() {
 
         AuctionModel latest =
@@ -3130,10 +2851,7 @@ private double getBuyerWalletBalance() {
         updateBidButtonState();
     }
 
-    // =========================================================
-    // DESCRIPTION
-    // =========================================================
-
+   
     private VBox createDescriptionSection() {
 
         VBox box =
@@ -3195,10 +2913,6 @@ private double getBuyerWalletBalance() {
         return box;
     }
 
-    // =========================================================
-    // BID HISTORY
-    // =========================================================
-
     private VBox createBidHistorySection() {
 
         VBox box =
@@ -3244,10 +2958,6 @@ private double getBuyerWalletBalance() {
 
         return box;
     }
-
-    // =========================================================
-    // LOAD BID HISTORY
-    // =========================================================
 
     private void loadBidHistory() {
 
@@ -3310,10 +3020,6 @@ private double getBuyerWalletBalance() {
                     );
         }
     }
-
-    // =========================================================
-    // BID ROW
-    // =========================================================
 
     private HBox createBidRow(
             BidModel bid
@@ -3428,10 +3134,7 @@ private double getBuyerWalletBalance() {
         return row;
     }
 
-    // =========================================================
-    // MASK BUYER
-    // =========================================================
-
+   
     private String maskBuyerId(
             String buyerId
     ) {
@@ -3455,10 +3158,6 @@ private double getBuyerWalletBalance() {
                 buyerId.length() - 2
         );
     }
-
-    // =========================================================
-    // BACK
-    // =========================================================
 
     private void goBack() {
 
@@ -3493,10 +3192,7 @@ private double getBuyerWalletBalance() {
         }
     }
 
-    // =========================================================
-    // FORMAT DURATION
-    // =========================================================
-
+ 
     private String formatDuration(
             Duration duration
     ) {
@@ -3539,10 +3235,7 @@ private double getBuyerWalletBalance() {
         );
     }
 
-    // =========================================================
-    // PARSE DATE
-    // =========================================================
-
+ 
     private LocalDateTime parseDateTime(
             String value
     ) {
@@ -3565,10 +3258,7 @@ private double getBuyerWalletBalance() {
         }
     }
 
-    // =========================================================
-    // FORMAT DATE
-    // =========================================================
-
+  
     private String formatDateTime(
             String value
     ) {
@@ -3598,10 +3288,7 @@ private double getBuyerWalletBalance() {
         }
     }
 
-    // =========================================================
-    // LOCATION
-    // =========================================================
-
+  
     private String location(
             String city,
             String state
@@ -3627,10 +3314,7 @@ private double getBuyerWalletBalance() {
                 state;
     }
 
-    // =========================================================
-    // PARSE AMOUNT
-    // =========================================================
-
+  
     private double parseAmount(
             String value
     ) {
@@ -3654,10 +3338,7 @@ private double getBuyerWalletBalance() {
         }
     }
 
-    // =========================================================
-    // FORMAT MONEY
-    // =========================================================
-
+   
     private String formatMoney(
             double amount
     ) {
@@ -3668,10 +3349,7 @@ private double getBuyerWalletBalance() {
         );
     }
 
-    // =========================================================
-    // SAFE
-    // =========================================================
-
+   
     private String safe(
             String value,
             String fallback
@@ -3683,10 +3361,7 @@ private double getBuyerWalletBalance() {
                 : value;
     }
 
-    // =========================================================
-    // SUCCESS
-    // =========================================================
-
+    
     private void showSuccess(
             String message
     ) {
@@ -3716,10 +3391,7 @@ private double getBuyerWalletBalance() {
         alert.showAndWait();
     }
 
-    // =========================================================
-    // INFO
-    // =========================================================
-
+  
     private void showInfo(
             String title,
             String message
@@ -3750,10 +3422,7 @@ private double getBuyerWalletBalance() {
         alert.showAndWait();
     }
 
-    // =========================================================
-    // ERROR
-    // =========================================================
-
+    
     private void showError(
             String message
     ) {
@@ -3783,10 +3452,7 @@ private double getBuyerWalletBalance() {
         alert.showAndWait();
     }
 
-    // =========================================================
-    // ALERT STYLE
-    // =========================================================
-
+   
     private void stylePopupAlert(
             Alert alert,
             String accentColor
