@@ -8,8 +8,10 @@ import org.json.JSONObject;
 
 import com.core2web.config.RazorpayConfig;
 import com.core2web.dao.AuctionDao;
+import com.core2web.dao.ListingDao;
 import com.core2web.dao.PaymentDao;
 import com.core2web.model.AuctionModel;
+import com.core2web.model.ListingModel;
 import com.core2web.model.PaymentModel;
 import com.razorpay.Order;
 import com.razorpay.RazorpayClient;
@@ -893,4 +895,195 @@ long actualAmount =
                 paymentId,
                 status);
     }
+ 
+public boolean payForListing(
+        String buyerId,
+        String listingId) {
+
+    if (buyerId == null ||
+            buyerId.isBlank() ||
+            listingId == null ||
+            listingId.isBlank()) {
+
+        return false;
+    }
+
+    try {
+
+        ListingDao listingDao =
+                new ListingDao();
+
+        ListingModel listing =
+                listingDao.getByListingId(
+                        listingId
+                );
+
+        if (listing == null) {
+            return false;
+        }
+
+  
+        if (!"Approved".equalsIgnoreCase(
+                listing.getVerificationStatus())) {
+
+            return false;
+        }
+
+        if (!"Active".equalsIgnoreCase(
+                listing.getStatus())) {
+
+            return false;
+        }
+
+
+        List<PaymentModel> buyerPayments =
+                paymentDao.getByBuyerId(
+                        buyerId
+                );
+
+        for (PaymentModel payment :
+                buyerPayments) {
+
+            if (payment == null) {
+                continue;
+            }
+
+            if (!"LISTING_PURCHASE".equalsIgnoreCase(
+                    payment.getPaymentType())) {
+
+                continue;
+            }
+
+        
+
+            if (listingId.equals(
+                    payment.getAuctionId())) {
+
+                if ("SUCCESS".equalsIgnoreCase(
+                        payment.getStatus())) {
+
+                    return false;
+                }
+            }
+        }
+
+        double amount;
+
+        try {
+
+            amount =
+                    Double.parseDouble(
+                            listing.getStartingPrice()
+                    );
+
+        } catch (Exception e) {
+
+            return false;
+        }
+
+        if (amount <= 0) {
+            return false;
+        }
+
+      
+        double balance =
+                walletController.getBalance(
+                        buyerId
+                );
+
+        if (balance < amount) {
+            return false;
+        }
+
+
+        boolean deducted =
+                walletController.deductBalance(
+                        buyerId,
+                        amount
+                );
+
+        if (!deducted) {
+            return false;
+        }
+
+        String paymentId =
+                "PAY-" +
+                UUID.randomUUID()
+                        .toString()
+                        .substring(
+                                0,
+                                8
+                        )
+                        .toUpperCase();
+
+        String now =
+                LocalDateTime.now()
+                        .toString();
+
+   
+        PaymentModel payment =
+                new PaymentModel(
+                        paymentId,
+                        buyerId,
+                        listingId,
+                        amount,
+                        "LISTING_PURCHASE",
+                        "WALLET",
+                        "",
+                        "",
+                        "",
+                        "SUCCESS",
+                        now,
+                        now
+                );
+
+        boolean paymentSaved =
+                paymentDao.addPayment(
+                        payment
+                );
+
+        if (!paymentSaved) {
+
+          
+            walletController.addBalance(
+                    buyerId,
+                    amount
+            );
+
+            return false;
+        }
+
+      
+        boolean listingUpdated =
+                listingDao.updateStatus(
+                        listingId,
+                        "Inactive"
+                );
+
+        if (!listingUpdated) {
+
+          
+
+            walletController.addBalance(
+                    buyerId,
+                    amount
+            );
+
+            paymentDao.updateStatus(
+                    paymentId,
+                    "FAILED"
+            );
+
+            return false;
+        }
+
+        return true;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        return false;
+    }
+}
 }

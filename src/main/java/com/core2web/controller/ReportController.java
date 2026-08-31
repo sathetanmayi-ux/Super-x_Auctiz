@@ -1,6 +1,7 @@
 package com.core2web.controller;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,6 +13,7 @@ public class ReportController {
     private final ReportDao dao =
             new ReportDao();
 
+  
     public boolean submitReport(
             String buyerId,
             String type,
@@ -19,30 +21,48 @@ public class ReportController {
             String reason,
             String description) {
 
+     
         if (buyerId == null ||
-                buyerId.isBlank() ||
-                type == null ||
-                type.isBlank() ||
-                targetId == null ||
-                targetId.isBlank() ||
-                reason == null ||
+                buyerId.isBlank()) {
+
+            return false;
+        }
+
+        if (type == null ||
+                type.isBlank()) {
+
+            return false;
+        }
+
+        if (targetId == null ||
+                targetId.isBlank()) {
+
+            return false;
+        }
+
+        if (reason == null ||
                 reason.isBlank()) {
 
             return false;
         }
 
-        if (!type.equals("Dealer") &&
-                !type.equals("Auction") &&
-                !type.equals("Listing") &&
-                !type.equals("Buyer")) {
+        if (description == null ||
+                description.isBlank()) {
 
             return false;
         }
 
+      
+        if (!isValidTargetType(type)) {
+            return false;
+        }
+
+   
         String now =
                 LocalDateTime.now()
                         .toString();
 
+  
         String reportId =
                 "RPT-" +
                 UUID.randomUUID()
@@ -50,98 +70,131 @@ public class ReportController {
                         .substring(0, 8)
                         .toUpperCase();
 
+    
         ReportModel report =
                 new ReportModel(
                         reportId,
-                        buyerId,
-                        type,
-                        targetId,
-                        reason,
-                        description,
+                        buyerId.trim(),
+                        type.trim(),
+                        targetId.trim(),
+                        reason.trim(),
+                        description.trim(),
                         "Pending",
                         now,
                         now
                 );
 
-        return dao.addReport(
-                report
-        );
+     
+        return dao.addReport(report);
     }
 
-    public ReportModel getReport(
-            String id) {
+    private boolean isValidTargetType(
+            String type) {
 
-        if (id == null ||
-                id.isBlank()) {
+        return type.equals("Auction")
+                || type.equals("Item / Product")
+                || type.equals("Seller / Dealer")
+                || type.equals("Payment")
+                || type.equals("Account")
+                || type.equals("Other");
+    }
+
+  
+    public ReportModel getReport(
+            String reportId) {
+
+        if (reportId == null ||
+                reportId.isBlank()) {
 
             return null;
         }
 
-        return dao.getReport(id);
+        return dao.getReport(
+                reportId.trim()
+        );
     }
 
+   
     public List<ReportModel> getAllReports() {
 
         return dao.getAllReports();
     }
 
+   
     public List<ReportModel> getByBuyerId(
             String buyerId) {
 
         if (buyerId == null ||
                 buyerId.isBlank()) {
 
-            return new java.util.ArrayList<>();
+            return new ArrayList<>();
         }
 
         return dao.getByBuyerId(
-                buyerId
+                buyerId.trim()
         );
     }
 
+  
+    public List<ReportModel> getByTargetId(
+            String targetId) {
+
+        if (targetId == null ||
+                targetId.isBlank()) {
+
+            return new ArrayList<>();
+        }
+
+        return dao.getByTargetId(
+                targetId.trim()
+        );
+    }
+
+  
     public boolean updateStatus(
-            String id,
+            String reportId,
             String status) {
 
-        if (id == null ||
-                id.isBlank() ||
-                status == null ||
+        if (reportId == null ||
+                reportId.isBlank()) {
+
+            return false;
+        }
+
+        if (status == null ||
                 status.isBlank()) {
 
             return false;
         }
 
-        if (!status.equals("Pending") &&
-                !status.equals("Under Review") &&
-                !status.equals("Resolved") &&
-                !status.equals("Rejected")) {
-
+      
+        if (!isValidStatus(status)) {
             return false;
         }
 
+       
         ReportModel report =
-                dao.getReport(id);
+                dao.getReport(
+                        reportId.trim()
+                );
 
         if (report == null) {
             return false;
         }
 
+      
         return dao.updateStatus(
-                id,
-                status
+                reportId.trim(),
+                status.trim()
         );
     }
-    public List<ReportModel> getByTargetId(
-        String targetId) {
 
-    if (targetId == null ||
-            targetId.isBlank()) {
+    private boolean isValidStatus(
+            String status) {
 
-        return new java.util.ArrayList<>();
+        return status.equals("Pending")
+                || status.equals("Under Review")
+                || status.equals("Resolved")
+                || status.equals("Rejected");
     }
-
-    return dao.getByTargetId(
-            targetId
-    );
-}
 }

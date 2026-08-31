@@ -1,8 +1,13 @@
 
-package com.core2web.view.Buyer;
+package com.core2web.view.buyer;
 
+import java.util.List;
+
+import com.core2web.controller.BidController;
 import com.core2web.controller.BuyerController;
 import com.core2web.controller.UserController;
+import com.core2web.controller.WalletController;
+import com.core2web.model.BidModel;
 import com.core2web.model.BuyerModel;
 import com.core2web.model.UserModel;
 
@@ -521,12 +526,9 @@ public class BuyerDashboard {
                 createStat(
                         "\\assets\\icons\\BuyerBids.png",
                         "My Bids",
-                        "0"),
+                        getBidCount()),
 
-                createStat(
-                        "\\assets\\icons\\Purchase.png",
-                        "Purchases",
-                        "0"),
+
 
                 createStat(
                         "\\assets\\icons\\Watchlist.png",
@@ -542,7 +544,7 @@ public class BuyerDashboard {
                 createStat(
                         "\\assets\\icons\\Wallet.png",
                         "Wallet",
-                        "₹ 0")
+                        getWalletBalance())
         );
 
 
@@ -1225,4 +1227,50 @@ public class BuyerDashboard {
                         login.getLoginScene(
                                 "welcomePage"));
     }
+    private String getWalletBalance() {
+
+    try {
+
+        WalletController walletController =
+                new WalletController();
+
+        double balance =
+                walletController.getBalance(
+                        uid
+                );
+
+        return String.format(
+                "₹ %.2f",
+                balance
+        );
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        return "₹ 0.00";
+    }
+}
+private String getBidCount() {
+
+    try {
+
+        BidController bidController =
+                new BidController();
+
+        List<BidModel> bids =
+                bidController.getBuyerBids(uid);
+        int count = bids == null
+                ? 0
+                : bids.size();
+        return String.valueOf(count);
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        return null;
+    }
+}
+
 }

@@ -1,4 +1,4 @@
-package com.core2web.view.Buyer;
+package com.core2web.view.buyer;
 
 import java.awt.Desktop;
 import java.nio.charset.StandardCharsets;

@@ -159,4 +159,149 @@ public class BuyerDao {
 
     return null;
 }
+public boolean addToWatchlist(
+        String buyerId,
+        String watchlistId) {
+
+    try {
+
+        DocumentSnapshot snapshot =
+                db.collection("Buyers")
+                        .document(buyerId)
+                        .get()
+                        .get();
+
+        if (!snapshot.exists()) {
+            return false;
+        }
+
+        BuyerModel buyer =
+                snapshot.toObject(
+                        BuyerModel.class
+                );
+
+        if (buyer == null) {
+            return false;
+        }
+
+        List<String> watchlist =
+                buyer.getWatchlistIds();
+
+        if (watchlist == null) {
+            watchlist = new ArrayList<>();
+        }
+
+        if (!watchlist.contains(watchlistId)) {
+
+            watchlist.add(watchlistId);
+
+            db.collection("Buyers")
+                    .document(buyerId)
+                    .update(
+                            "watchlistIds",
+                            watchlist
+                    )
+                    .get();
+        }
+
+        return true;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+        return false;
+    }
+}
+
+
+public boolean removeFromWatchlist(
+        String buyerId,
+        String watchlistId) {
+
+    try {
+
+        DocumentSnapshot snapshot =
+                db.collection("Buyers")
+                        .document(buyerId)
+                        .get()
+                        .get();
+
+        if (!snapshot.exists()) {
+            return false;
+        }
+
+        BuyerModel buyer =
+                snapshot.toObject(
+                        BuyerModel.class
+                );
+
+        if (buyer == null) {
+            return false;
+        }
+
+        List<String> watchlist =
+                buyer.getWatchlistIds();
+
+        if (watchlist == null) {
+            return false;
+        }
+
+        if (!watchlist.remove(watchlistId)) {
+            return false;
+        }
+
+        db.collection("Buyers")
+                .document(buyerId)
+                .update(
+                        "watchlistIds",
+                        watchlist
+                )
+                .get();
+
+        return true;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+        return false;
+    }
+}
+
+
+public boolean isInWatchlist(
+        String buyerId,
+        String watchlistId) {
+
+    try {
+
+        DocumentSnapshot snapshot =
+                db.collection("Buyers")
+                        .document(buyerId)
+                        .get()
+                        .get();
+
+        if (!snapshot.exists()) {
+            return false;
+        }
+
+        BuyerModel buyer =
+                snapshot.toObject(
+                        BuyerModel.class
+                );
+
+        if (buyer == null ||
+                buyer.getWatchlistIds() == null) {
+
+            return false;
+        }
+
+        return buyer.getWatchlistIds()
+                .contains(watchlistId);
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+        return false;
+    }
+}
 }

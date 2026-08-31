@@ -67,4 +67,59 @@ public class BuyerController {
     */
     return true;
 }
+public boolean addToWatchlist(
+        String buyerId,
+        String watchlistId) {
+
+    if (buyerId == null ||
+            buyerId.isBlank() ||
+            watchlistId == null ||
+            watchlistId.isBlank()) {
+
+        return false;
+    }
+
+    return buyerDao.addToWatchlist(
+            buyerId,
+            watchlistId
+    );
+}
+
+
+public boolean removeFromWatchlist(
+        String buyerId,
+        String watchlistId) {
+
+    if (buyerId == null ||
+            buyerId.isBlank() ||
+            watchlistId == null ||
+            watchlistId.isBlank()) {
+
+        return false;
+    }
+
+    return buyerDao.removeFromWatchlist(
+            buyerId,
+            watchlistId
+    );
+}
+
+
+public boolean isInWatchlist(
+        String buyerId,
+        String watchlistId) {
+
+    if (buyerId == null ||
+            buyerId.isBlank() ||
+            watchlistId == null ||
+            watchlistId.isBlank()) {
+
+        return false;
+    }
+
+    return buyerDao.isInWatchlist(
+            buyerId,
+            watchlistId
+    );
+}
 }

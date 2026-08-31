@@ -1,4 +1,4 @@
-package com.core2web.view.Admin;
+package com.core2web.view.admin;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,6 +6,7 @@ import java.util.List;
 import com.core2web.controller.AuctionController;
 import com.core2web.model.AuctionModel;
 
+import javafx.animation.ScaleTransition;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -15,35 +16,39 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.util.Duration;
 
 public class Auctions {
 
     private final String DARK = "#18051F";
-    private final String CARD = "#0A0D18";
+    private final String CARD_BG = "#0A0D18";
     private final String FIELD = "#080B14";
-    private final String BORDER = "#292338";
-    private final String PURPLE = "#7020D5";
-    private final String GREY = "#AAA6B8";
+    private final String CARD_BORDER = "#292338";
+
+    private final String TEXT_PRIMARY = "#F4F1F6";
+    private final String TEXT_MUTED = "#AAA6B8";
+    private final String TEXT_DIM = "#777384";
 
     private final AuctionController auctionController =
             new AuctionController();
 
-    private final TableView<AuctionModel> tableView =
-            new TableView<>();
-
     private List<AuctionModel> allAuctions =
+            new ArrayList<>();
+
+    private List<AuctionModel> filteredAuctions =
             new ArrayList<>();
 
     private TextField searchField;
@@ -54,64 +59,142 @@ public class Auctions {
 
     private ComboBox<String> statusFilter;
 
+    private GridPane cardsGrid;
+
+    private AuctionModel selectedAuction;
+
     public BorderPane getAuctionScene() {
 
         BorderPane root =
                 new BorderPane();
 
         root.setStyle(
-                "-fx-background-color:" + DARK + ";"
+                "-fx-background-color:" +
+                DARK +
+                ";"
         );
 
         VBox main =
-                new VBox(15);
+                new VBox(
+                        15
+                );
 
         main.setPadding(
-                new Insets(22)
+                new Insets(
+                        22
+                )
         );
 
         main.getChildren().addAll(
                 createTopBar(),
                 createFilterBar()
         );
+       
+        cardsGrid =
+                new GridPane();
 
-        configureTable();
-
-        VBox tableCard =
-                new VBox(tableView);
-
-        tableCard.setPadding(
-                new Insets(10)
+        cardsGrid.setHgap(
+                18
+        );
+         cardsGrid.setAlignment(Pos.CENTER);
+        cardsGrid.setVgap(
+                18
         );
 
-        tableCard.setStyle(
-                "-fx-background-color:" + CARD + ";" +
-                "-fx-border-color:" + BORDER + ";" +
+        cardsGrid.setPadding(
+                new Insets(
+                        10
+                )
+        );
+
+        ColumnConstraints c1 =
+                new ColumnConstraints();
+
+        c1.setPercentWidth(
+                25
+        );
+
+        ColumnConstraints c2 =
+                new ColumnConstraints();
+
+        c2.setPercentWidth(
+                25
+        );
+
+        ColumnConstraints c3 =
+                new ColumnConstraints();
+
+        c3.setPercentWidth(
+                25
+        );
+
+        ColumnConstraints c4 =
+                new ColumnConstraints();
+
+        c4.setPercentWidth(
+                25
+        );
+
+        cardsGrid.getColumnConstraints()
+                .addAll(
+                        c1,
+                        c2,
+                        c3,
+                        c4
+                );
+
+        VBox cardContainer =
+                new VBox(
+                        cardsGrid
+                );
+
+        cardContainer.setPadding(
+                new Insets(
+                        10
+                )
+        );
+
+        cardContainer.setStyle(
+                "-fx-background-color:" +
+                CARD_BG +
+                ";" +
+                "-fx-border-color:" +
+                CARD_BORDER +
+                ";" +
                 "-fx-border-radius:10;" +
                 "-fx-background-radius:10;"
         );
 
-        VBox.setVgrow(
-                tableCard,
-                Priority.ALWAYS
-        );
-
         main.getChildren().add(
-                tableCard
+                cardContainer
         );
 
         ScrollPane scroll =
-                new ScrollPane(main);
+                new ScrollPane(
+                        main
+                );
 
-        scroll.setFitToWidth(true);
+        scroll.setFitToWidth(
+                true
+        );
+
+        scroll.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER
+        );
 
         scroll.setStyle(
-                "-fx-background-color:" + DARK + ";" +
-                "-fx-background:" + DARK + ";" +
+                "-fx-background-color:" +
+                DARK +
+                ";" +
+                "-fx-background:" +
+                DARK +
+                ";" +
                 "-fx-border-color:transparent;"
         );
 
-        root.setCenter(scroll);
+        root.setCenter(
+                scroll
+        );
 
         loadAuctions();
 
@@ -121,10 +204,14 @@ public class Auctions {
     private HBox createTopBar() {
 
         Label title =
-                new Label("Auctions");
+                new Label(
+                        "Auctions"
+                );
 
         title.setStyle(
-                "-fx-text-fill:white;" +
+                "-fx-text-fill:" +
+                TEXT_PRIMARY +
+                ";" +
                 "-fx-font-size:22px;" +
                 "-fx-font-weight:bold;"
         );
@@ -135,7 +222,9 @@ public class Auctions {
                 );
 
         subtitle.setStyle(
-                "-fx-text-fill:" + GREY + ";" +
+                "-fx-text-fill:" +
+                TEXT_MUTED +
+                ";" +
                 "-fx-font-size:11px;"
         );
 
@@ -225,7 +314,9 @@ public class Auctions {
                 searchField
         );
 
-        searchField.setPrefHeight(42);
+        searchField.setPrefHeight(
+                42
+        );
 
         HBox.setHgrow(
                 searchField,
@@ -323,369 +414,17 @@ public class Auctions {
         );
 
         combo.setStyle(
-                "-fx-background-color:" + FIELD + ";" +
-                "-fx-border-color:" + BORDER + ";" +
+                "-fx-background-color:" +
+                FIELD +
+                ";" +
+                "-fx-border-color:" +
+                CARD_BORDER +
+                ";" +
                 "-fx-border-radius:8;" +
                 "-fx-background-radius:8;"
         );
 
         return combo;
-    }
-
-    private void configureTable() {
-
-        tableView.setPlaceholder(
-                new Label(
-                        "No auctions found"
-                )
-        );
-
-        tableView.setColumnResizePolicy(
-                TableView.CONSTRAINED_RESIZE_POLICY
-        );
-
-       
-
-        TableColumn<AuctionModel, List<String>> image =
-                new TableColumn<>(
-                        "IMAGE"
-                );
-
-        image.setCellValueFactory(
-                new PropertyValueFactory<>(
-                        "imageUrls"
-                )
-        );
-
-        image.setCellFactory(
-                column ->
-                        new TableCell<>() {
-
-                            private final ImageView imageView =
-                                    new ImageView();
-
-                            @Override
-                            protected void updateItem(
-                                    List<String> images,
-                                    boolean empty) {
-
-                                super.updateItem(
-                                        images,
-                                        empty
-                                );
-
-                                setGraphic(null);
-
-                                if (empty ||
-                                        images == null ||
-                                        images.isEmpty()) {
-
-                                    Label noImage =
-                                            new Label(
-                                                    "No Image"
-                                            );
-
-                                    noImage.setStyle(
-                                            "-fx-text-fill:#777384;" +
-                                            "-fx-font-size:10px;"
-                                    );
-
-                                    setGraphic(
-                                            noImage
-                                    );
-
-                                    return;
-                                }
-
-                                String imageUrl =
-                                        images.get(0);
-
-                                if (imageUrl == null ||
-                                        imageUrl.isBlank()) {
-
-                                    setGraphic(
-                                            new Label(
-                                                    "No Image"
-                                            )
-                                    );
-
-                                    return;
-                                }
-
-                                try {
-
-                                    Image img =
-                                            new Image(
-                                                    imageUrl,
-                                                    70,
-                                                    50,
-                                                    true,
-                                                    true,
-                                                    true
-                                            );
-
-                                    imageView.setImage(
-                                            img
-                                    );
-
-                                    imageView.setFitWidth(
-                                            70
-                                    );
-
-                                    imageView.setFitHeight(
-                                            50
-                                    );
-
-                                    imageView.setPreserveRatio(
-                                            true
-                                    );
-
-                                    setGraphic(
-                                            imageView
-                                    );
-
-                                } catch (Exception e) {
-
-                                    Label error =
-                                            new Label(
-                                                    "Image Error"
-                                            );
-
-                                    error.setStyle(
-                                            "-fx-text-fill:#777384;" +
-                                            "-fx-font-size:10px;"
-                                    );
-
-                                    setGraphic(
-                                            error
-                                    );
-                                }
-                            }
-                        }
-        );
-
-        TableColumn<AuctionModel, String> id =
-                column(
-                        "AUCTION ID",
-                        "auctionId"
-                );
-
-        TableColumn<AuctionModel, String> asset =
-                column(
-                        "ASSET",
-                        "assetName"
-                );
-
-        TableColumn<AuctionModel, String> category =
-                column(
-                        "CATEGORY",
-                        "category"
-                );
-
-        TableColumn<AuctionModel, String> dealer =
-                column(
-                        "DEALER ID",
-                        "dealerId"
-                );
-
-        TableColumn<AuctionModel, String> price =
-                column(
-                        "STARTING PRICE",
-                        "startingPrice"
-                );
-
-        TableColumn<AuctionModel, String> start =
-                column(
-                        "START TIME",
-                        "startTime"
-                );
-
-        TableColumn<AuctionModel, String> end =
-                column(
-                        "END TIME",
-                        "endTime"
-                );
-
-        TableColumn<AuctionModel, String> status =
-                statusColumn();
-
-        TableColumn<AuctionModel, String> verification =
-                verificationColumn();
-
-        tableView.getColumns().addAll(
-                image,
-                id,
-                asset,
-                category,
-                dealer,
-                price,
-                start,
-                end,
-                status,
-                verification
-        );
-
-        tableView.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-control-inner-background:" + CARD + ";" +
-                "-fx-table-cell-border-color:#211D2A;" +
-                "-fx-border-color:transparent;"
-        );
-    }
-
-    private <T> TableColumn<AuctionModel, T> column(
-            String title,
-            String property) {
-
-        TableColumn<AuctionModel, T> column =
-                new TableColumn<>(
-                        title
-                );
-
-        column.setCellValueFactory(
-                new PropertyValueFactory<>(
-                        property
-                )
-        );
-
-        return column;
-    }
-
-    private TableColumn<AuctionModel, String>
-            statusColumn() {
-
-        TableColumn<AuctionModel, String> column =
-                column(
-                        "STATUS",
-                        "status"
-                );
-
-        column.setCellFactory(
-                ignored ->
-                        new TableCell<>() {
-
-                            @Override
-                            protected void updateItem(
-                                    String value,
-                                    boolean empty) {
-
-                                super.updateItem(
-                                        value,
-                                        empty
-                                );
-
-                                if (empty ||
-                                        value == null) {
-
-                                    setText(null);
-                                    setStyle("");
-                                    return;
-                                }
-
-                                setText(value);
-
-                                if ("Live".equalsIgnoreCase(
-                                        value)) {
-
-                                    setStyle(
-                                            "-fx-text-fill:#35D978;" +
-                                            "-fx-font-weight:bold;"
-                                    );
-
-                                } else if (
-                                        "Scheduled".equalsIgnoreCase(
-                                                value)) {
-
-                                    setStyle(
-                                            "-fx-text-fill:#F2B51D;" +
-                                            "-fx-font-weight:bold;"
-                                    );
-
-                                } else if (
-                                        "Completed".equalsIgnoreCase(
-                                                value)) {
-
-                                    setStyle(
-                                            "-fx-text-fill:#6CB6FF;" +
-                                            "-fx-font-weight:bold;"
-                                    );
-
-                                } else {
-
-                                    setStyle(
-                                            "-fx-text-fill:#FF4B68;" +
-                                            "-fx-font-weight:bold;"
-                                    );
-                                }
-                            }
-                        }
-        );
-
-        return column;
-    }
-
-    private TableColumn<AuctionModel, String>
-            verificationColumn() {
-
-        TableColumn<AuctionModel, String> column =
-                column(
-                        "VERIFICATION",
-                        "verificationStatus"
-                );
-
-        column.setCellFactory(
-                ignored ->
-                        new TableCell<>() {
-
-                            @Override
-                            protected void updateItem(
-                                    String value,
-                                    boolean empty) {
-
-                                super.updateItem(
-                                        value,
-                                        empty
-                                );
-
-                                if (empty ||
-                                        value == null) {
-
-                                    setText(null);
-                                    setStyle("");
-                                    return;
-                                }
-
-                                setText(value);
-
-                                if ("Approved".equalsIgnoreCase(
-                                        value)) {
-
-                                    setStyle(
-                                            "-fx-text-fill:#35D978;" +
-                                            "-fx-font-weight:bold;"
-                                    );
-
-                                } else if (
-                                        "Pending".equalsIgnoreCase(
-                                                value)) {
-
-                                    setStyle(
-                                            "-fx-text-fill:#F2B51D;" +
-                                            "-fx-font-weight:bold;"
-                                    );
-
-                                } else {
-
-                                    setStyle(
-                                            "-fx-text-fill:#FF4B68;" +
-                                            "-fx-font-weight:bold;"
-                                    );
-                                }
-                            }
-                        }
-        );
-
-        return column;
     }
 
     private void loadAuctions() {
@@ -698,6 +437,8 @@ public class Auctions {
                 result == null
                         ? new ArrayList<>()
                         : result;
+
+        selectedAuction = null;
 
         applyFilters();
     }
@@ -726,7 +467,7 @@ public class Auctions {
                         ? "All Status"
                         : statusFilter.getValue();
 
-        List<AuctionModel> filtered =
+        filteredAuctions =
                 new ArrayList<>();
 
         for (AuctionModel auction :
@@ -734,58 +475,912 @@ public class Auctions {
 
             if (!matchesSearch(
                     auction,
-                    search)) {
+                    search
+            )) {
 
                 continue;
             }
 
             if (!"All Verification".equals(
-                    verification)) {
+                    verification
+            )) {
 
                 if (!verification.equalsIgnoreCase(
                         safe(
-                                auction
-                                        .getVerificationStatus()
-                        ))) {
+                                auction.getVerificationStatus()
+                        )
+                )) {
 
                     continue;
                 }
             }
 
             if (!"All Categories".equals(
-                    category)) {
+                    category
+            )) {
 
                 if (!category.equalsIgnoreCase(
                         safe(
                                 auction.getCategory()
-                        ))) {
+                        )
+                )) {
 
                     continue;
                 }
             }
 
             if (!"All Status".equals(
-                    status)) {
+                    status
+            )) {
 
                 if (!status.equalsIgnoreCase(
                         safe(
                                 auction.getStatus()
-                        ))) {
+                        )
+                )) {
 
                     continue;
                 }
             }
 
-            filtered.add(
+            filteredAuctions.add(
                     auction
             );
         }
 
-        tableView.setItems(
-                FXCollections.observableArrayList(
-                        filtered
+        refreshCards();
+    }
+
+    private void refreshCards() {
+
+        if (cardsGrid == null) {
+            return;
+        }
+
+        cardsGrid.getChildren().clear();
+
+        if (filteredAuctions.isEmpty()) {
+
+            VBox empty =
+                    new VBox(
+                            12
+                    );
+
+            empty.setAlignment(
+                    Pos.CENTER
+            );
+
+            empty.setPadding(
+                    new Insets(
+                            80
+                    )
+            );
+
+            Label icon =
+                    new Label(
+                            "⌂"
+                    );
+
+            icon.setStyle(
+                    "-fx-text-fill:#8B5CF6;" +
+                    "-fx-font-size:48px;"
+            );
+
+            Label title =
+                    new Label(
+                            "No auctions found"
+                    );
+
+            title.setStyle(
+                    "-fx-text-fill:" +
+                    TEXT_PRIMARY +
+                    ";" +
+                    "-fx-font-size:20px;" +
+                    "-fx-font-weight:bold;"
+            );
+
+            empty.getChildren().addAll(
+                    icon,
+                    title
+            );
+
+            cardsGrid.add(
+                    empty,
+                    0,
+                    0,
+                    4,
+                    1
+            );
+
+            return;
+        }
+
+        for (
+                int i = 0;
+                i < filteredAuctions.size();
+                i++
+        ) {
+
+            AuctionModel auction =
+                    filteredAuctions.get(i);
+
+            int column =
+                    i % 4;
+
+            int row =
+                    i / 4;
+
+          VBox card =
+        createAuctionCard(
+                auction
+        );
+
+GridPane.setHalignment(
+        card,
+        javafx.geometry.HPos.CENTER
+);
+
+cardsGrid.add(
+        card,
+        column,
+        row
+);
+        }
+    }
+
+private VBox createAuctionCard(
+        AuctionModel auction) {
+
+    VBox card =
+            new VBox(
+                    14
+            );
+
+    card.setPrefWidth(
+            300
+    );
+
+    card.setMaxWidth(
+            300
+    );
+
+    card.setAlignment(
+            Pos.TOP_CENTER
+    );
+
+    String normal =
+            "-fx-background-color:" +
+            CARD_BG +
+            ";" +
+            "-fx-background-radius:16;" +
+            "-fx-border-color:" +
+            CARD_BORDER +
+            ";" +
+            "-fx-border-radius:16;" +
+            "-fx-border-width:1.5px;";
+
+    String hover =
+            "-fx-background-color:#170F26;" +
+            "-fx-background-radius:16;" +
+            "-fx-border-color:#8B5CF6;" +
+            "-fx-border-radius:16;" +
+            "-fx-border-width:1.5px;";
+
+    card.setStyle(
+            normal
+    );
+
+    DropShadow normalShadow =
+            new DropShadow(
+                    10,
+                    Color.web(
+                            "#000000",
+                            0.40
+                    )
+            );
+
+    normalShadow.setOffsetY(
+            4
+    );
+
+    DropShadow hoverShadow =
+            new DropShadow(
+                    22,
+                    Color.web(
+                            "#8B5CF6",
+                            0.50
+                    )
+            );
+
+    hoverShadow.setOffsetY(
+            4
+    );
+
+    card.setEffect(
+            normalShadow
+    );
+
+    ScaleTransition transition =
+            new ScaleTransition(
+                    Duration.millis(
+                            140
+                    ),
+                    card
+            );
+
+    card.setOnMouseEntered(
+            e -> {
+
+                if (isSelected(
+                        auction
+                )) {
+                    return;
+                }
+
+                transition.stop();
+
+                transition.setToX(
+                        1.02
+                );
+
+                transition.setToY(
+                        1.02
+                );
+
+                transition.play();
+
+                card.setStyle(
+                        hover
+                );
+
+                card.setEffect(
+                        hoverShadow
+                );
+            }
+    );
+
+    card.setOnMouseExited(
+            e -> {
+
+                if (isSelected(
+                        auction
+                )) {
+                    return;
+                }
+
+                transition.stop();
+
+                transition.setToX(
+                        1
+                );
+
+                transition.setToY(
+                        1
+                );
+
+                transition.play();
+
+                card.setStyle(
+                        normal
+                );
+
+                card.setEffect(
+                        normalShadow
+                );
+            }
+    );
+
+    StackPane image =
+            createImagePreview(
+                    auction
+            );
+
+    image.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    HBox badge =
+            new HBox(
+                    createStatusBadge(
+                            auction.getStatus()
+                    )
+            );
+
+    badge.setAlignment(
+            Pos.TOP_RIGHT
+    );
+
+    badge.setPadding(
+            new Insets(
+                    8
+            )
+    );
+
+    image.getChildren()
+            .add(
+                    badge
+            );
+
+    Label asset =
+            new Label(
+                    safe(
+                            auction.getAssetName()
+                    )
+            );
+
+    asset.setWrapText(
+            true
+    );
+
+    asset.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    asset.setStyle(
+            "-fx-text-fill:" +
+            TEXT_PRIMARY +
+            ";" +
+            "-fx-font-size:16px;" +
+            "-fx-font-weight:700;"
+    );
+
+    Label category =
+            createCategoryBadge(
+                    safe(
+                            auction.getCategory()
+                    )
+            );
+
+    HBox titleRow =
+            new HBox(
+                    8,
+                    asset,
+                    category
+            );
+
+    titleRow.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    titleRow.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    HBox.setHgrow(
+            asset,
+            Priority.ALWAYS
+    );
+
+    Label id =
+            new Label(
+                    "ID: #" +
+                    safe(
+                            auction.getAuctionId()
+                    )
+            );
+
+    id.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    id.setStyle(
+            "-fx-text-fill:" +
+            TEXT_DIM +
+            ";" +
+            "-fx-font-size:11px;"
+    );
+
+    VBox priceBox =
+            new VBox(
+                    4
+            );
+
+    priceBox.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    priceBox.setPadding(
+            new Insets(
+                    10,
+                    12,
+                    10,
+                    12
+            )
+    );
+
+    priceBox.setStyle(
+            "-fx-background-color:#0A0D18;" +
+            "-fx-background-radius:10;" +
+            "-fx-border-color:#192033;" +
+            "-fx-border-radius:10;"
+    );
+
+    HBox currentRow =
+            new HBox();
+
+    Label current =
+            new Label(
+                    "Current Bid"
+            );
+
+    current.setStyle(
+            "-fx-text-fill:" +
+            TEXT_MUTED +
+            ";" +
+            "-fx-font-size:11px;"
+    );
+
+    Region spacer =
+            new Region();
+
+    HBox.setHgrow(
+            spacer,
+            Priority.ALWAYS
+    );
+
+    Label bidCount =
+            new Label(
+                    auction.getBidCount() +
+                    " bids"
+            );
+
+    bidCount.setStyle(
+            "-fx-text-fill:#A78BFA;" +
+            "-fx-font-size:11px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    currentRow.getChildren().addAll(
+            current,
+            spacer,
+            bidCount
+    );
+
+    String currentBid =
+            safe(
+                    auction.getCurrentBid()
+            );
+
+    if (currentBid.isBlank()) {
+
+        currentBid =
+                safe(
+                        auction.getStartingPrice()
+                );
+    }
+
+    Label currentValue =
+            new Label(
+                    "₹" +
+                    currentBid
+            );
+
+    currentValue.setStyle(
+            "-fx-text-fill:#38BDF8;" +
+            "-fx-font-size:18px;" +
+            "-fx-font-weight:800;"
+    );
+
+    Label starting =
+            new Label(
+                    "Starting at ₹" +
+                    safe(
+                            auction.getStartingPrice()
+                    )
+            );
+
+    starting.setStyle(
+            "-fx-text-fill:" +
+            TEXT_DIM +
+            ";" +
+            "-fx-font-size:11px;"
+    );
+
+    priceBox.getChildren().addAll(
+            currentRow,
+            currentValue,
+            starting
+    );
+
+    Label schedule =
+            new Label(
+                    "🕒  " +
+                    safe(
+                            auction.getStartTime()
+                    ) +
+                    "  →  " +
+                    safe(
+                            auction.getEndTime()
+                    )
+            );
+
+    schedule.setWrapText(
+            true
+    );
+
+    schedule.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    schedule.setStyle(
+            "-fx-text-fill:" +
+            TEXT_MUTED +
+            ";" +
+            "-fx-font-size:10.5px;"
+    );
+
+    Label verification =
+            new Label(
+                    "Verification: " +
+                    safe(
+                            auction.getVerificationStatus()
+                    )
+            );
+
+    verification.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    verification.setStyle(
+            "-fx-text-fill:" +
+            getVerificationColor(
+                    auction.getVerificationStatus()
+            ) +
+            ";" +
+            "-fx-font-size:10.5px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    VBox content =
+            new VBox(
+                    12
+            );
+
+    content.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    content.setPadding(
+            new Insets(
+                    0,
+                    18,
+                    14,
+                    18
+            )
+    );
+
+    content.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    content.getChildren().addAll(
+            titleRow,
+            id,
+            priceBox,
+            schedule,
+            verification
+    );
+
+    card.getChildren().addAll(
+            image,
+            content
+    );
+
+    card.setOnMouseClicked(
+            e -> {
+
+                if (selectedAuction != null &&
+                        selectedAuction.getAuctionId()
+                                .equals(
+                                        auction.getAuctionId()
+                                )) {
+
+                    selectedAuction = null;
+
+                    card.setStyle(
+                            normal
+                    );
+
+                    card.setEffect(
+                            normalShadow
+                    );
+
+                } else {
+
+                    selectedAuction =
+                            auction;
+
+                    selectCard(
+                            card
+                    );
+                }
+            }
+    );
+
+    if (isSelected(
+            auction
+    )) {
+
+        selectCard(
+                card
+        );
+    }
+
+    return card;
+}
+
+    private void selectCard(
+            VBox card) {
+
+        card.setStyle(
+                "-fx-background-color:#170F26;" +
+                "-fx-background-radius:16;" +
+                "-fx-border-color:#A78BFA;" +
+                "-fx-border-radius:16;" +
+                "-fx-border-width:2.5px;"
+        );
+
+        DropShadow selectedShadow =
+                new DropShadow(
+                        24,
+                        Color.web(
+                                "#8B5CF6",
+                                0.65
+                        )
+                );
+
+        selectedShadow.setOffsetY(
+                5
+        );
+
+        card.setEffect(
+                selectedShadow
+        );
+    }
+
+    private boolean isSelected(
+            AuctionModel auction) {
+
+        return selectedAuction != null &&
+                auction != null &&
+                selectedAuction.getAuctionId()
+                        .equals(
+                                auction.getAuctionId()
+                        );
+    }
+
+    private StackPane createImagePreview(
+            AuctionModel auction) {
+
+        StackPane container =
+                new StackPane();
+
+        container.setPrefHeight(
+                170
+        );
+
+        container.setMinHeight(
+                170
+        );
+
+        container.setMaxHeight(
+                170
+        );
+
+        container.setStyle(
+                "-fx-background-color:#111524;" +
+                "-fx-background-radius:12;"
+        );
+
+        List<String> images =
+                auction.getImageUrls();
+
+        if (images != null &&
+                !images.isEmpty() &&
+                images.get(0) != null &&
+                !images.get(0).isBlank()) {
+
+            try {
+
+                Image img =
+                        new Image(
+                                images.get(0),
+                                270,
+                                155,
+                                true,
+                                true,
+                                true
+                        );
+
+                if (!img.isError()) {
+
+                    ImageView imageView =
+                            new ImageView(
+                                    img
+                            );
+
+                    imageView.setFitWidth(
+                            270
+                    );
+
+                    imageView.setFitHeight(
+                            155
+                    );
+
+                    imageView.setPreserveRatio(
+                            true
+                    );
+
+                    imageView.setSmooth(
+                            true
+                    );
+
+                    container.getChildren()
+                            .add(
+                                    imageView
+                            );
+
+                    return container;
+                }
+
+            } catch (Exception ignored) {
+            }
+        }
+
+        Label fallback =
+                new Label(
+                        safe(
+                                auction.getAssetName()
+                        )
+                );
+
+        fallback.setWrapText(
+                true
+        );
+
+        fallback.setMaxWidth(
+                240
+        );
+
+        fallback.setAlignment(
+                Pos.CENTER
+        );
+
+        fallback.setStyle(
+                "-fx-text-fill:#A56BFF;" +
+                "-fx-font-size:17px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        container.getChildren()
+                .add(
+                        fallback
+                );
+
+        return container;
+    }
+
+    private Label createStatusBadge(
+            String status) {
+
+        Label label =
+                new Label(
+                        safe(status)
+                );
+
+        label.setPadding(
+                new Insets(
+                        7,
+                        11,
+                        7,
+                        11
                 )
         );
+
+        label.setStyle(
+                "-fx-background-color:" +
+                getStatusColor(
+                        status
+                ) +
+                ";" +
+                "-fx-background-radius:9;" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:11px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        return label;
+    }
+
+    private Label createCategoryBadge(
+            String category) {
+
+        Label label =
+                new Label(
+                        category
+                );
+
+        label.setPadding(
+                new Insets(
+                        5,
+                        8,
+                        5,
+                        8
+                )
+        );
+
+        label.setStyle(
+                "-fx-background-color:#24173A;" +
+                "-fx-border-color:#4B3570;" +
+                "-fx-border-radius:7;" +
+                "-fx-background-radius:7;" +
+                "-fx-text-fill:#C4B5FD;" +
+                "-fx-font-size:9px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        return label;
+    }
+
+    private String getStatusColor(
+            String status) {
+
+        if ("Live".equalsIgnoreCase(
+                status
+        )) {
+
+            return "#205C3B";
+        }
+
+        if ("Scheduled".equalsIgnoreCase(
+                status
+        )) {
+
+            return "#8A641C";
+        }
+
+        if ("Completed".equalsIgnoreCase(
+                status
+        )) {
+
+            return "#365C49";
+        }
+
+        if ("Cancelled".equalsIgnoreCase(
+                status
+        )) {
+
+            return "#71343D";
+        }
+
+        return "#7136A0";
+    }
+
+    private String getVerificationColor(
+            String verification) {
+
+        if ("Approved".equalsIgnoreCase(
+                verification
+        )) {
+
+            return "#35D978";
+        }
+
+        if ("Pending".equalsIgnoreCase(
+                verification
+        )) {
+
+            return "#F2B51D";
+        }
+
+        if ("Rejected".equalsIgnoreCase(
+                verification
+        )) {
+
+            return "#FF4B68";
+        }
+
+        return TEXT_MUTED;
     }
 
     private boolean matchesSearch(
@@ -793,7 +1388,6 @@ public class Auctions {
             String search) {
 
         if (search.isBlank()) {
-
             return true;
         }
 
@@ -834,12 +1428,7 @@ public class Auctions {
 
     private void acceptSelected() {
 
-        AuctionModel selected =
-                tableView
-                        .getSelectionModel()
-                        .getSelectedItem();
-
-        if (selected == null) {
+        if (selectedAuction == null) {
 
             show(
                     "Select Auction",
@@ -851,9 +1440,10 @@ public class Auctions {
 
         if ("Approved".equalsIgnoreCase(
                 safe(
-                        selected
+                        selectedAuction
                                 .getVerificationStatus()
-                ))) {
+                )
+        )) {
 
             show(
                     "Already Approved",
@@ -866,11 +1456,13 @@ public class Auctions {
         boolean success =
                 auctionController
                         .updateVerificationStatus(
-                                selected.getAuctionId(),
+                                selectedAuction.getAuctionId(),
                                 "Approved"
                         );
 
         if (success) {
+
+            selectedAuction = null;
 
             loadAuctions();
 
@@ -890,12 +1482,7 @@ public class Auctions {
 
     private void rejectSelected() {
 
-        AuctionModel selected =
-                tableView
-                        .getSelectionModel()
-                        .getSelectedItem();
-
-        if (selected == null) {
+        if (selectedAuction == null) {
 
             show(
                     "Select Auction",
@@ -907,9 +1494,10 @@ public class Auctions {
 
         if ("Rejected".equalsIgnoreCase(
                 safe(
-                        selected
+                        selectedAuction
                                 .getVerificationStatus()
-                ))) {
+                )
+        )) {
 
             show(
                     "Already Rejected",
@@ -918,6 +1506,9 @@ public class Auctions {
 
             return;
         }
+
+        AuctionModel auction =
+                selectedAuction;
 
         Alert alert =
                 new Alert(
@@ -931,7 +1522,7 @@ public class Auctions {
         alert.setHeaderText(
                 "Reject " +
                 safe(
-                        selected.getAssetName()
+                        auction.getAssetName()
                 ) +
                 "?"
         );
@@ -950,11 +1541,14 @@ public class Auctions {
                                 boolean success =
                                         auctionController
                                                 .updateVerificationStatus(
-                                                        selected.getAuctionId(),
+                                                        auction.getAuctionId(),
                                                         "Rejected"
                                                 );
 
                                 if (success) {
+
+                                    selectedAuction =
+                                            null;
 
                                     loadAuctions();
 
@@ -977,12 +1571,7 @@ public class Auctions {
 
     private void deleteSelected() {
 
-        AuctionModel selected =
-                tableView
-                        .getSelectionModel()
-                        .getSelectedItem();
-
-        if (selected == null) {
+        if (selectedAuction == null) {
 
             show(
                     "Select Auction",
@@ -991,6 +1580,9 @@ public class Auctions {
 
             return;
         }
+
+        AuctionModel auction =
+                selectedAuction;
 
         Alert alert =
                 new Alert(
@@ -1004,7 +1596,7 @@ public class Auctions {
         alert.setHeaderText(
                 "Delete " +
                 safe(
-                        selected.getAssetName()
+                        auction.getAssetName()
                 ) +
                 "?"
         );
@@ -1023,10 +1615,13 @@ public class Auctions {
                                 boolean success =
                                         auctionController
                                                 .deleteAuction(
-                                                        selected.getAuctionId()
+                                                        auction.getAuctionId()
                                                 );
 
                                 if (success) {
+
+                                    selectedAuction =
+                                            null;
 
                                     loadAuctions();
 
@@ -1051,10 +1646,14 @@ public class Auctions {
             TextField field) {
 
         field.setStyle(
-                "-fx-background-color:" + FIELD + ";" +
+                "-fx-background-color:" +
+                FIELD +
+                ";" +
                 "-fx-text-fill:white;" +
                 "-fx-prompt-text-fill:#777384;" +
-                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-color:" +
+                CARD_BORDER +
+                ";" +
                 "-fx-border-radius:8;" +
                 "-fx-background-radius:8;"
         );
@@ -1065,7 +1664,9 @@ public class Auctions {
             String background) {
 
         Button button =
-                new Button(text);
+                new Button(
+                        text
+                );
 
         button.setPrefHeight(
                 40

@@ -1,9 +1,6 @@
 package com.core2web;
 
 import com.core2web.view.SplashScreen;
-
-
-
 import javafx.application.Application;
 
 public class Main {
