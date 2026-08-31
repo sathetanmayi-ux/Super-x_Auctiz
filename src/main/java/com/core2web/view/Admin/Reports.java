@@ -60,6 +60,7 @@ public class Reports {
     private Label reviewLabel;
 
     private Label resolvedLabel;
+    private ReportRow selectedReport;
 
     public BorderPane getReportScene() {
 
@@ -369,99 +370,219 @@ public class Reports {
         return combo;
     }
 
-    private VBox createTableCard() {
+  private VBox createTableCard() {
 
-        configureTable();
+    configureTable();
 
-        Button view =
-                createButton(
-                        "View Details",
-                        PURPLE
-                );
+    reportTable.getSelectionModel()
+            .selectedItemProperty()
+            .addListener(
+                    (obs, oldValue, newValue) -> {
+                        selectedReport = newValue;
+                    }
+            );
 
-        view.setOnAction(
-                e -> showSelectedReport()
+    Button inspect =
+            createButton(
+                    "Inspect",
+                    PURPLE
+            );
+
+    inspect.setOnAction(
+            e -> inspectSelectedReport()
+    );
+
+    Button review =
+            createButton(
+                    "Under Review",
+                    "#4B3280"
+            );
+
+    review.setOnAction(
+            e -> reviewSelectedReport()
+    );
+
+    Button accept =
+            createButton(
+                    "Accept",
+                    "#238B57"
+            );
+
+    accept.setOnAction(
+            e -> acceptSelectedReport()
+    );
+
+    Button reject =
+            createButton(
+                    "Reject",
+                    "#9B3048"
+            );
+
+    reject.setOnAction(
+            e -> rejectSelectedReport()
+    );
+
+    HBox actions =
+            new HBox(
+                    8,
+                    inspect,
+                    review,
+                    accept,
+                    reject
+            );
+
+    actions.setAlignment(
+            Pos.CENTER_RIGHT
+    );
+
+    VBox card =
+            new VBox(
+                    10,
+                    reportTable,
+                    actions
+            );
+
+    card.setPadding(
+            new Insets(10)
+    );
+
+    card.setStyle(
+            "-fx-background-color:" +
+                    CARD + ";" +
+            "-fx-border-color:" +
+                    BORDER + ";" +
+            "-fx-border-radius:10;" +
+            "-fx-background-radius:10;"
+    );
+
+    VBox.setVgrow(
+            reportTable,
+            Priority.ALWAYS
+    );
+
+    return card;
+}
+
+private void inspectSelectedReport() {
+
+    if (selectedReport == null) {
+
+        show(
+                Alert.AlertType.WARNING,
+                "Select Report",
+                "Select a report first."
         );
 
-        Button review =
-                createButton(
-                        "Under Review",
-                        "#4B3280"
-                );
-
-        review.setOnAction(
-                e ->
-                        updateSelectedStatus(
-                                "Under Review"
-                        )
-        );
-
-        Button resolve =
-                createButton(
-                        "Resolve",
-                        "#238B57"
-                );
-
-        resolve.setOnAction(
-                e ->
-                        updateSelectedStatus(
-                                "Resolved"
-                        )
-        );
-
-        Button reject =
-                createButton(
-                        "Reject",
-                        "#9B3048"
-                );
-
-        reject.setOnAction(
-                e ->
-                        updateSelectedStatus(
-                                "Rejected"
-                        )
-        );
-
-        HBox actions =
-                new HBox(
-                        8,
-                        view,
-                        review,
-                        resolve,
-                        reject
-                );
-
-        actions.setAlignment(
-                Pos.CENTER_RIGHT
-        );
-
-        VBox card =
-                new VBox(
-                        10,
-                        reportTable,
-                        actions
-                );
-
-        card.setPadding(
-                new Insets(10)
-        );
-
-        card.setStyle(
-                "-fx-background-color:" +
-                        CARD + ";" +
-                "-fx-border-color:" +
-                        BORDER + ";" +
-                "-fx-border-radius:10;" +
-                "-fx-background-radius:10;"
-        );
-
-        VBox.setVgrow(
-                reportTable,
-                Priority.ALWAYS
-        );
-
-        return card;
+        return;
     }
+
+    showSelectedReport();
+}
+private void reviewSelectedReport() {
+
+    if (selectedReport == null) {
+
+        show(
+                Alert.AlertType.WARNING,
+                "Select Report",
+                "Select a report first."
+        );
+
+        return;
+    }
+
+    updateSelectedStatus(
+            "Under Review"
+    );
+}
+private void acceptSelectedReport() {
+
+    if (selectedReport == null) {
+
+        show(
+                Alert.AlertType.WARNING,
+                "Select Report",
+                "Select a report first."
+        );
+
+        return;
+    }
+
+    Alert alert =
+            new Alert(
+                    Alert.AlertType.CONFIRMATION
+            );
+
+    alert.setTitle(
+            "Accept Report"
+    );
+
+    alert.setHeaderText(
+            "Accept this report?"
+    );
+
+    alert.setContentText(
+            "The report will be marked as resolved."
+    );
+
+    alert.showAndWait()
+            .ifPresent(
+                    result -> {
+
+                        if (result ==
+                                ButtonType.OK) {
+
+                            updateSelectedStatus(
+                                    "Resolved"
+                            );
+                        }
+                    }
+            );
+}
+private void rejectSelectedReport() {
+
+    if (selectedReport == null) {
+
+        show(
+                Alert.AlertType.WARNING,
+                "Select Report",
+                "Select a report first."
+        );
+
+        return;
+    }
+
+    Alert alert =
+            new Alert(
+                    Alert.AlertType.CONFIRMATION
+            );
+
+    alert.setTitle(
+            "Reject Report"
+    );
+
+    alert.setHeaderText(
+            "Reject this report?"
+    );
+
+    alert.setContentText(
+            "The report will be marked as rejected."
+    );
+
+    alert.showAndWait()
+            .ifPresent(
+                    result -> {
+
+                        if (result ==
+                                ButtonType.OK) {
+
+                            updateSelectedStatus(
+                                    "Rejected"
+                            );
+                        }
+                    }
+            );
+}
 
     private void configureTable() {
 
@@ -622,40 +743,35 @@ public class Reports {
         return column;
     }
 
-    private void loadReports() {
+   private void loadReports() {
 
-        allRows.clear();
+    selectedReport = null;
 
-        List<ReportModel> reports =
-                reportController
-                        .getAllReports();
+    allRows.clear();
 
-        if (
-                reports != null
-        ) {
+    List<ReportModel> reports =
+            reportController.getAllReports();
 
-            for (
-                    ReportModel report :
-                    reports
-            ) {
+    if (reports != null) {
 
-                if (report == null) {
-                    continue;
-                }
+        for (ReportModel report : reports) {
 
-                allRows.add(
-                        new ReportRow(
-                                report
-                        )
-                );
+            if (report == null) {
+                continue;
             }
+
+            allRows.add(
+                    new ReportRow(report)
+            );
         }
-
-        updateSummary();
-
-        applyFilters();
     }
 
+    updateSummary();
+
+    applyFilters();
+
+    reportTable.getSelectionModel().clearSelection();
+}
     private void updateSummary() {
 
         int total =
@@ -826,150 +942,142 @@ public class Reports {
         );
     }
 
-    private void showSelectedReport() {
+   private void showSelectedReport() {
 
-        ReportRow row =
-                reportTable
-                        .getSelectionModel()
-                        .getSelectedItem();
+    if (selectedReport == null) {
 
-        if (
-                row == null
-        ) {
-
-            show(
-                    Alert.AlertType.WARNING,
-                    "Select Report",
-                    "Select a report first."
-            );
-
-            return;
-        }
-
-        TextArea details =
-                new TextArea();
-
-        details.setEditable(
-                false
+        show(
+                Alert.AlertType.WARNING,
+                "Select Report",
+                "Select a report first."
         );
 
-        details.setWrapText(
-                true
-        );
-
-        details.setPrefRowCount(
-                10
-        );
-
-        details.setStyle(
-                "-fx-control-inner-background:" +
-                        FIELD + ";" +
-                "-fx-text-fill:white;" +
-                "-fx-border-color:" +
-                        BORDER + ";"
-        );
-
-        details.setText(
-                "Report ID: " +
-                        row.getReportId() +
-
-                "\n\nBuyer ID: " +
-                        row.getBuyerId() +
-
-                "\n\nTarget Type: " +
-                        row.getTargetType() +
-
-                "\n\nTarget ID: " +
-                        row.getTargetId() +
-
-                "\n\nReason: " +
-                        row.getReason() +
-
-                "\n\nDescription: " +
-                        row.getDescription() +
-
-                "\n\nStatus: " +
-                        row.getStatus() +
-
-                "\n\nCreated At: " +
-                        row.getCreatedAt() +
-
-                "\n\nUpdated At: " +
-                        row.getUpdatedAt()
-        );
-
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.INFORMATION
-                );
-
-        alert.setTitle(
-                "Report Details"
-        );
-
-        alert.setHeaderText(
-                "Buyer Report"
-        );
-
-        alert.getDialogPane()
-                .setContent(
-                        details
-                );
-
-        alert.showAndWait();
+        return;
     }
 
-    private void updateSelectedStatus(
-            String newStatus) {
+    ReportRow row =
+            selectedReport;
 
-        ReportRow row =
-                reportTable
-                        .getSelectionModel()
-                        .getSelectedItem();
+    TextArea details =
+            new TextArea();
 
-        if (
-                row == null
-        ) {
+    details.setEditable(
+            false
+    );
 
-            show(
-                    Alert.AlertType.WARNING,
-                    "Select Report",
-                    "Select a report first."
+    details.setWrapText(
+            true
+    );
+
+    details.setPrefRowCount(
+            10
+    );
+
+    details.setStyle(
+            "-fx-control-inner-background:" +
+                    FIELD + ";" +
+            "-fx-text-fill:white;" +
+            "-fx-border-color:" +
+                    BORDER + ";"
+    );
+
+    details.setText(
+            "Report ID: " +
+                    row.getReportId() +
+
+            "\n\nBuyer ID: " +
+                    row.getBuyerId() +
+
+            "\n\nTarget Type: " +
+                    row.getTargetType() +
+
+            "\n\nTarget ID: " +
+                    row.getTargetId() +
+
+            "\n\nReason: " +
+                    row.getReason() +
+
+            "\n\nDescription: " +
+                    row.getDescription() +
+
+            "\n\nStatus: " +
+                    row.getStatus() +
+
+            "\n\nCreated At: " +
+                    row.getCreatedAt() +
+
+            "\n\nUpdated At: " +
+                    row.getUpdatedAt()
+    );
+
+    Alert alert =
+            new Alert(
+                    Alert.AlertType.INFORMATION
             );
 
-            return;
-        }
+    alert.setTitle(
+            "Report Details"
+    );
 
-        boolean success =
-                reportController
-                        .updateStatus(
-                                row.getReportId(),
-                                newStatus
-                        );
+    alert.setHeaderText(
+            "Buyer Report"
+    );
 
-        if (
-                success
-        ) {
-
-            show(
-                    Alert.AlertType.INFORMATION,
-                    "Status Updated",
-                    "Report status changed to " +
-                            newStatus +
-                            "."
+    alert.getDialogPane()
+            .setContent(
+                    details
             );
 
-            loadReports();
+    alert.showAndWait();
+}
 
-        } else {
+   private void updateSelectedStatus(
+        String newStatus) {
 
-            show(
-                    Alert.AlertType.ERROR,
-                    "Update Failed",
-                    "Unable to update the report status."
-            );
-        }
+    if (selectedReport == null) {
+
+        show(
+                Alert.AlertType.WARNING,
+                "Select Report",
+                "Select a report first."
+        );
+
+        return;
     }
+
+    String reportId =
+            selectedReport.getReportId();
+
+    boolean success =
+            reportController
+                    .updateStatus(
+                            reportId,
+                            newStatus
+                    );
+
+    if (success) {
+
+        selectedReport = null;
+
+        show(
+                Alert.AlertType.INFORMATION,
+                "Status Updated",
+                "Report status changed to " +
+                        newStatus +
+                        "."
+        );
+
+        loadReports();
+
+    } else {
+
+        show(
+                Alert.AlertType.ERROR,
+                "Update Failed",
+                "Unable to update the report status."
+        );
+    }
+}
 
     private boolean contains(
             String value,
