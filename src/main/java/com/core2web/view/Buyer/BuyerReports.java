@@ -5,7 +5,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.core2web.controller.AuctionController;
+import com.core2web.controller.ListingsController;
 import com.core2web.controller.ReportController;
+import com.core2web.model.AuctionModel;
+import com.core2web.model.ListingModel;
 import com.core2web.model.ReportModel;
 
 import javafx.geometry.Insets;
@@ -41,6 +45,8 @@ public class BuyerReports {
 
     private final ReportController reportController =
             new ReportController();
+        private final AuctionController auctionController = new AuctionController();
+        private final ListingsController listingsController= new ListingsController();
 
     private VBox reportsContainer;
     private StackPane pageRoot;
@@ -1090,15 +1096,130 @@ public class BuyerReports {
                 targetLabel, typeField, targetHint
         );
 
-        VBox idSection = new VBox(6);
-        Label idLabel = createFormLabel("Related ID or reference *");
-        TextField targetField = createField(
-                "Example: AUC-12345, item ID, payment ID"
-        );
-        Label idHint = createHelpText(
-                "Enter the ID related to this issue so we can investigate it."
-        );
-        idSection.getChildren().addAll(idLabel, targetField, idHint);
+       VBox idSection = new VBox(6);
+
+Label idLabel =
+        createFormLabel("Related ID or reference *");
+
+ComboBox<String> targetCombo =
+        new ComboBox<>();
+
+targetCombo.setMaxWidth(
+        Double.MAX_VALUE
+);
+
+targetCombo.setPromptText(
+        "Select related auction or listing"
+);
+
+styleComboBox(
+        targetCombo
+);
+
+TextField targetField =
+        createField(
+                "Enter related ID or reference"
+);
+
+targetField.setMaxWidth(
+        Double.MAX_VALUE
+);
+
+Label idHint =
+        createHelpText(
+                "Select the auction or listing related to this issue."
+);
+
+idSection.getChildren().addAll(
+        idLabel,
+        targetCombo,
+        idHint
+);
+
+typeField.valueProperty().addListener(
+        (observable, oldValue, newValue) -> {
+
+            targetCombo.getItems().clear();
+            targetCombo.setValue(null);
+
+            if ("Auction".equalsIgnoreCase(newValue)) {
+
+                List<AuctionModel> auctions =
+                        auctionController.getAllAuctions();
+
+                if (auctions != null) {
+
+                    for (AuctionModel auction : auctions) {
+
+                        if (auction == null) {
+                            continue;
+                        }
+
+                        String auctionId =
+                                safe(auction.getAuctionId());
+
+                        String assetName =
+                                safe(auction.getAssetName());
+
+                        if (!auctionId.isBlank()) {
+
+                            targetCombo.getItems().add(
+                                    auctionId +
+                                    " - " +
+                                    assetName
+                            );
+                        }
+                    }
+                }
+
+                targetCombo.setPromptText(
+                        "Select an auction"
+                );
+
+                idHint.setText(
+                        "Select the auction related to this issue."
+                );
+
+            } else if ("Item / Product".equalsIgnoreCase(newValue)) {
+
+                List<ListingModel> listings =
+                        listingsController.getAllListings();
+
+                if (listings != null) {
+
+                    for (ListingModel listing : listings) {
+
+                        if (listing == null) {
+                            continue;
+                        }
+
+                        String listingId =
+                                safe(listing.getListingId());
+
+                        String assetName =
+                                safe(listing.getAssetName());
+
+                        if (!listingId.isBlank()) {
+
+                            targetCombo.getItems().add(
+                                    listingId +
+                                    " - " +
+                                    assetName
+                            );
+                        }
+                    }
+                }
+
+                targetCombo.setPromptText(
+                        "Select a listing"
+                );
+
+                idHint.setText(
+                        "Select the listing related to this issue."
+                );
+            }
+        }
+);
 
         VBox reasonSection = new VBox(6);
         Label reasonLabel = createFormLabel("Reason for reporting *");
@@ -1196,58 +1317,99 @@ public class BuyerReports {
 
         cancel.setOnAction(e -> pageRoot.getChildren().remove(overlay));
 
-        submit.setOnAction(e -> {
+       submit.setOnAction(e -> {
 
-            message.setText("");
+    message.setText("");
 
-            if (buyerId == null || buyerId.isBlank()) {
-                message.setText("Your buyer session is missing. Please log in again and try once more.");
-                return;
-            }
+    if (buyerId == null || buyerId.isBlank()) {
+        message.setText(
+                "Your buyer session is missing. Please log in again and try once more."
+        );
+        return;
+    }
 
-            if (typeField.getValue() == null) {
-                message.setText("Please select what your report is about.");
-                return;
-            }
+    if (typeField.getValue() == null) {
+        message.setText(
+                "Please select what your report is about."
+        );
+        return;
+    }
 
-            if (targetField.getText() == null || targetField.getText().trim().isBlank()) {
-                message.setText("Please enter the related ID or reference.");
-                return;
-            }
+    if (targetCombo.getValue() == null ||
+            targetCombo.getValue().isBlank()) {
 
-            if (reasonField.getValue() == null) {
-                message.setText("Please select a reason for the report.");
-                return;
-            }
+        message.setText(
+                "Please select the related auction or listing."
+        );
+        return;
+    }
 
-            if (descriptionField.getText() == null || descriptionField.getText().trim().isBlank()) {
-                message.setText("Please describe the issue before submitting.");
-                return;
-            }
+    if (reasonField.getValue() == null) {
+        message.setText(
+                "Please select a reason for the report."
+        );
+        return;
+    }
 
-            boolean success = false;
+    if (descriptionField.getText() == null ||
+            descriptionField.getText().trim().isBlank()) {
 
-            try {
-                success = reportController.submitReport(
+        message.setText(
+                "Please describe the issue before submitting."
+        );
+        return;
+    }
+
+    String targetId =
+            targetCombo.getValue().trim();
+
+    if (targetId.contains(" - ")) {
+        targetId =
+                targetId.substring(
+                        0,
+                        targetId.indexOf(" - ")
+                ).trim();
+    }
+
+    boolean success = false;
+
+    try {
+
+        success =
+                reportController.submitReport(
                         buyerId.trim(),
                         typeField.getValue().trim(),
-                        targetField.getText().trim(),
+                        targetId,
                         reasonField.getValue().trim(),
                         descriptionField.getText().trim()
                 );
-            } catch (Exception ex) {
-                ex.printStackTrace();
-            }
 
-            if (success) {
-                pageRoot.getChildren().remove(overlay);
-                refreshReports();
-            } else {
-                message.setText(
-                        "We could not submit the report. Please check the related ID and try again."
-                );
-            }
-        });
+    } catch (Exception ex) {
+
+        ex.printStackTrace();
+
+        message.setText(
+                "An error occurred while submitting the report."
+        );
+
+        return;
+    }
+
+    if (success) {
+
+        pageRoot.getChildren().remove(
+                overlay
+        );
+
+        refreshReports();
+
+    } else {
+
+        message.setText(
+                "We could not submit the report. Please check the selected related ID and try again."
+        );
+    }
+});
 
         pageRoot.getChildren().add(overlay);
     }

@@ -44,10 +44,6 @@ import javafx.scene.shape.Rectangle;
 
 public class DealerAnalytics {
 
-    /* =========================================================
-       COLORS
-       ========================================================= */
-
     private static final String BG_MAIN = "#18051F";
     private static final String CARD_BG = "#1A0B2E";
     private static final String CARD_BG_DARK = "#1A0B2E";
@@ -69,10 +65,7 @@ public class DealerAnalytics {
     private static final String RED = "#F87171";
     private static final String PURPLE = "#A78BFA";
 
-    /* =========================================================
-       CONTROLLERS
-       ========================================================= */
-
+   
     private final ListingsController listingsController =
             new ListingsController();
 
@@ -82,10 +75,7 @@ public class DealerAnalytics {
     private final AuctionController auctionController =
             new AuctionController();
 
-    /* =========================================================
-       DATA
-       ========================================================= */
-
+   
     private final String dealerId;
 
     private DealerModel dealer;
@@ -103,19 +93,13 @@ public class DealerAnalytics {
     private String selectedTimeFilter =
             "Last 30 Days";
 
-    /* =========================================================
-       DATE FORMATTERS
-       ========================================================= */
-
+  
     private static final DateTimeFormatter DISPLAY_TIME =
             DateTimeFormatter.ofPattern(
                     "dd MMM"
             );
 
-    /* =========================================================
-       CONSTRUCTOR
-       ========================================================= */
-
+    
     public DealerAnalytics(
             String dealerId) {
 

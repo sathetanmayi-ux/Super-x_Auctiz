@@ -1377,8 +1377,8 @@ public class BuyerHomePage {
         StackPane imagePane =
                 createImage(
                         auction.getImageUrls(),
-                        290,
-                        165
+                        330,205
+                        
                 );
 
         boolean isLive =
@@ -1880,8 +1880,8 @@ Button favBtn =
         StackPane imagePane =
                 createImage(
                         listing.getImageUrls(),
-                        290,
-                        165
+                        330,
+                        205
                 );
 
         
@@ -2204,14 +2204,14 @@ Button favBtn =
             try {
 
                 Image image =
-                        new Image(
-                                urls.get(0),
-                                width,
-                                height,
-                                false,
-                                true,
-                                true
-                        );
+        new Image(
+                urls.get(0),
+                width,
+                height,
+                true,
+                true,
+                true
+        );
 
                 ImageView imageView =
                         new ImageView(
@@ -2227,7 +2227,7 @@ Button favBtn =
                 );
 
                 imageView.setPreserveRatio(
-                        false
+                        true
                 );
 
                 Rectangle clip =

@@ -74,10 +74,7 @@ public class ListingDetails {
         this.user = user;
     }
 
-    // =========================================================
-    // SCENE
-    // =========================================================
-
+  
     public Scene getScene() {
 
         listing =
@@ -164,10 +161,7 @@ public class ListingDetails {
         );
     }
 
-    // =========================================================
-    // TOP BAR
-    // =========================================================
-
+   
     private HBox createTopBar() {
 
         HBox top = new HBox();
@@ -243,10 +237,7 @@ public class ListingDetails {
         }
     }
 
-    // =========================================================
-    // MAIN CONTENT
-    // =========================================================
-
+  
     private VBox createContent() {
 
         VBox content =
@@ -345,25 +336,19 @@ public class ListingDetails {
         VBox description =
                 createDescriptionSection();
 
-        VBox specifications =
-                createSpecificationsSection();
-
+       
         content.getChildren().addAll(
                 back,
                 title,
                 id,
                 main,
-                description,
-                specifications
+                description
         );
 
         return content;
     }
 
-    // =========================================================
-    // IMAGE
-    // =========================================================
-
+   
     private VBox createImageSection() {
 
         VBox box =
@@ -492,10 +477,7 @@ public class ListingDetails {
                 " image(s)";
     }
 
-    // =========================================================
-    // INFORMATION
-    // =========================================================
-
+   
     private VBox createInformationSection() {
 
         VBox box =
@@ -615,10 +597,7 @@ public class ListingDetails {
         return box;
     }
 
-    // =========================================================
-    // STATUS
-    // =========================================================
-
+  
     private Label createStatusLabel() {
 
         String currentStatus =
@@ -664,10 +643,7 @@ public class ListingDetails {
         return status;
     }
 
-    // =========================================================
-    // BACK BUTTON
-    // =========================================================
-
+   
     private void setBackButtonNormalStyle(
             Button button) {
 
@@ -706,10 +682,7 @@ public class ListingDetails {
         );
     }
 
-    // =========================================================
-    // DESCRIPTION
-    // =========================================================
-
+ 
     private VBox createDescriptionSection() {
 
         VBox box =
@@ -768,140 +741,10 @@ public class ListingDetails {
         return box;
     }
 
-    // =========================================================
-    // SPECIFICATIONS
-    // =========================================================
-
-    private VBox createSpecificationsSection() {
-
-        VBox box =
-                new VBox(12);
-
-        box.setPadding(
-                new Insets(20)
-        );
-
-        box.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-background-radius:14;" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:14;"
-        );
-
-        Label title =
-                new Label(
-                        "Specifications"
-                );
-
-        title.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:16px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        box.getChildren().add(title);
-
-        Map<String, String> specifications =
-                listing.getSpecifications();
-
-        if (specifications == null ||
-                specifications.isEmpty()) {
-
-            Label empty =
-                    new Label(
-                            "No specifications available."
-                    );
-
-            empty.setStyle(
-                    "-fx-text-fill:" +
-                    MUTED +
-                    ";" +
-                    "-fx-font-size:12px;"
-            );
-
-            box.getChildren().add(empty);
-
-            return box;
-        }
-
-        GridPane grid =
-                new GridPane();
-
-        grid.setHgap(30);
-        grid.setVgap(10);
-
-        int row = 0;
-
-        for (Map.Entry<String, String> entry :
-                specifications.entrySet()) {
-
-            Label key =
-                    new Label(
-                            safe(
-                                    entry.getKey(),
-                                    "-"
-                            )
-                    );
-
-            key.setStyle(
-                    "-fx-text-fill:" +
-                    MUTED +
-                    ";" +
-                    "-fx-font-size:11px;"
-            );
-
-            Label value =
-                    new Label(
-                            safe(
-                                    entry.getValue(),
-                                    "-"
-                            )
-                    );
-
-            value.setStyle(
-                    "-fx-text-fill:" +
-                    WHITE +
-                    ";" +
-                    "-fx-font-size:12px;"
-            );
-
-            grid.add(
-                    key,
-                    0,
-                    row
-            );
-
-            grid.add(
-                    value,
-                    1,
-                    row
-            );
-
-            row++;
-        }
-
-        box.getChildren().add(grid);
-
-        return box;
-    }
-
-    // =========================================================
-    // BUY
-    // =========================================================
-
+ 
     private void handleBuy() {
 
-        /*
-         * Always fetch the latest listing.
-         * This prevents buying an old/stale listing.
-         */
-
+     
         ListingModel latest =
                 listingsController.getByListingId(
                         listingId
@@ -951,20 +794,19 @@ public class ListingDetails {
         showPaymentOptions();
     }
 
-    // =========================================================
-    // PAYMENT OPTIONS
-    // =========================================================
-
+   
     private void showPaymentOptions() {
 
         double price;
 
         try {
 
-            price =
-                    Double.parseDouble(
-                            listing.getStartingPrice()
-                    );
+          price =
+        Double.parseDouble(
+                listing.getStartingPrice()
+                        .replace(",", "")
+                        .trim()
+        );
 
         } catch (Exception e) {
 
@@ -1109,11 +951,7 @@ public class ListingDetails {
         ToggleGroup paymentGroup =
                 new ToggleGroup();
 
-        /*
-         * Wallet is now the only payment method
-         * for listing purchases.
-         */
-
+      
         RadioButton walletRadio =
                 new RadioButton(
                         "Wallet"
@@ -1233,10 +1071,7 @@ public class ListingDetails {
         );
     }
 
-    // =========================================================
-    // PAYMENT ROW
-    // =========================================================
-
+   
     private HBox createPaymentRow(
             String icon,
             String title,
@@ -1331,10 +1166,7 @@ public class ListingDetails {
         return row;
     }
 
-    // =========================================================
-    // PAYMENT CONFIRMATION
-    // =========================================================
-
+    
     private void showPaymentConfirmation(
             String paymentMethod) {
 
@@ -1342,10 +1174,12 @@ public class ListingDetails {
 
         try {
 
-            amount =
-                    Double.parseDouble(
-                            listing.getStartingPrice()
-                    );
+             amount =
+        Double.parseDouble(
+                listing.getStartingPrice()
+                        .replace(",", "")
+                        .trim()
+        );
 
         } catch (Exception e) {
 
@@ -1425,18 +1259,11 @@ public class ListingDetails {
         );
     }
 
-    // =========================================================
-    // PROCESS LISTING PURCHASE
-    // =========================================================
-
+   
     private void processListingPurchase(
             double amount) {
 
-        /*
-         * Fetch listing one more time immediately
-         * before deduction.
-         */
-
+       
         ListingModel latest =
                 listingsController.getByListingId(
                         listingId
@@ -1473,18 +1300,18 @@ public class ListingDetails {
             return;
         }
 
-        /*
-         * Re-read actual price from Firestore.
-         */
+       
 
         double actualAmount;
 
         try {
 
-            actualAmount =
-                    Double.parseDouble(
-                            listing.getStartingPrice()
-                    );
+         actualAmount =
+        Double.parseDouble(
+                listing.getStartingPrice()
+                        .replace(",", "")
+                        .trim()
+        );
 
         } catch (Exception e) {
 
@@ -1504,9 +1331,7 @@ public class ListingDetails {
             return;
         }
 
-        /*
-         * Prevent using an old price.
-         */
+      
 
         if (Math.abs(
                 actualAmount - amount
@@ -1519,9 +1344,7 @@ public class ListingDetails {
             return;
         }
 
-        /*
-         * Check current wallet balance.
-         */
+      
 
         double balance =
                 walletController.getBalance(
@@ -1567,10 +1390,7 @@ public class ListingDetails {
         );
     }
 
-    // =========================================================
-    // INSUFFICIENT BALANCE
-    // =========================================================
-
+   
   private void showInsufficientBalance(
         double amount,
         double balance) {
@@ -1609,10 +1429,7 @@ public class ListingDetails {
             "-fx-background-radius:14;"
     );
 
-    // =====================================================
-    // HEADER
-    // =====================================================
-
+   
     Label title =
             new Label(
                     "⚠  Insufficient Wallet Balance"
@@ -1626,10 +1443,7 @@ public class ListingDetails {
             "-fx-font-weight:bold;"
     );
 
-    // =====================================================
-    // MESSAGE
-    // =====================================================
-
+    
     Label message =
             new Label(
                     "You do not have enough balance in your " +
@@ -1645,10 +1459,7 @@ public class ListingDetails {
             "-fx-font-size:13px;"
     );
 
-    // =====================================================
-    // BALANCE CARD
-    // =====================================================
-
+   
     VBox balanceBox =
             new VBox(12);
 
@@ -1667,10 +1478,7 @@ public class ListingDetails {
             "-fx-border-radius:10;"
     );
 
-    // -----------------------------------------------------
-    // LISTING PRICE
-    // -----------------------------------------------------
-
+    
     HBox priceRow =
             createBalanceRow(
                     "Listing Price",
@@ -1678,10 +1486,7 @@ public class ListingDetails {
                     WHITE
             );
 
-    // -----------------------------------------------------
-    // WALLET BALANCE
-    // -----------------------------------------------------
-
+  
     HBox balanceRow =
             createBalanceRow(
                     "Wallet Balance",
@@ -1689,10 +1494,7 @@ public class ListingDetails {
                     PURPLE_LIGHT
             );
 
-    // -----------------------------------------------------
-    // SHORTAGE
-    // -----------------------------------------------------
-
+   
     HBox shortageRow =
             createBalanceRow(
                     "Amount Required",
@@ -1706,10 +1508,7 @@ public class ListingDetails {
             shortageRow
     );
 
-    // =====================================================
-    // FOOTER MESSAGE
-    // =====================================================
-
+   
     Label footer =
             new Label(
                     "Please recharge your wallet before " +
@@ -1742,10 +1541,7 @@ public class ListingDetails {
             ";"
     );
 
-    // =====================================================
-    // BUTTONS
-    // =====================================================
-
+  
     ButtonType closeButton =
             new ButtonType(
                     "Close",
@@ -1831,10 +1627,7 @@ private HBox createBalanceRow(
 
     return row;
 }
-    // =========================================================
-    // PURCHASE SUCCESS
-    // =========================================================
-
+    
     private void showPurchaseSuccess(
             double amount,
             double remainingBalance) {
@@ -1878,10 +1671,7 @@ private HBox createBalanceRow(
         alert.showAndWait();
     }
 
-    // =========================================================
-    // BACK
-    // =========================================================
-
+   
     private void goBack() {
 
         if (user == null) {
@@ -1911,10 +1701,7 @@ private HBox createBalanceRow(
         }
     }
 
-    // =========================================================
-    // HELPERS
-    // =========================================================
-
+  
     private Label detailLabel(
             String title,
             String value) {
