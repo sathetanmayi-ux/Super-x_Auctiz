@@ -1,0 +1,1239 @@
+package com.core2web.view.admin;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.core2web.controller.ReportController;
+import com.core2web.model.ReportModel;
+
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+public class Reports {
+
+    private static final String DARK = "#18051F";
+    private static final String CARD = "#0A0D18";
+    private static final String FIELD = "#080B14";
+    private static final String BORDER = "#292338";
+    private static final String PURPLE = "#7020D5";
+    private static final String GREY = "#AAA6B8";
+
+    private final ReportController reportController =
+            new ReportController();
+
+    private final TableView<ReportRow> reportTable =
+            new TableView<>();
+
+    private final List<ReportRow> allRows =
+            new ArrayList<>();
+
+    private TextField searchField;
+
+    private ComboBox<String> typeFilter;
+
+    private ComboBox<String> statusFilter;
+
+    private Label totalLabel;
+
+    private Label pendingLabel;
+
+    private Label reviewLabel;
+
+    private Label resolvedLabel;
+
+    public BorderPane getReportScene() {
+
+        BorderPane root =
+                new BorderPane();
+
+        root.setStyle(
+                "-fx-background-color:" +
+                        DARK + ";"
+        );
+
+        VBox content =
+                new VBox(16);
+
+        content.setPadding(
+                new Insets(22)
+        );
+
+        content.getChildren().addAll(
+                createHeader(),
+                createSummaryCards(),
+                createFilterBar(),
+                createTableCard()
+        );
+
+        ScrollPane scrollPane =
+                new ScrollPane(
+                        content
+                );
+
+        scrollPane.setFitToWidth(true);
+
+        scrollPane.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER
+        );
+
+        scrollPane.setStyle(
+                "-fx-background-color:" +
+                        DARK + ";" +
+                "-fx-background:" +
+                        DARK + ";" +
+                "-fx-border-color:transparent;"
+        );
+
+        root.setCenter(
+                scrollPane
+        );
+
+        loadReports();
+
+        return root;
+    }
+
+    private HBox createHeader() {
+
+        Label title =
+                new Label(
+                        "Reports & Disputes"
+                );
+
+        title.setStyle(
+                "-fx-text-fill:white;" +
+                "-fx-font-size:27px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        Label subtitle =
+                new Label(
+                        "Review reports submitted by buyers"
+                );
+
+        subtitle.setStyle(
+                "-fx-text-fill:" +
+                        GREY + ";" +
+                "-fx-font-size:13px;"
+        );
+
+        VBox text =
+                new VBox(
+                        4,
+                        title,
+                        subtitle
+                );
+
+        Region spacer =
+                new Region();
+
+        HBox.setHgrow(
+                spacer,
+                Priority.ALWAYS
+        );
+
+        Button refresh =
+                createButton(
+                        "↻ Refresh",
+                        PURPLE
+                );
+
+        refresh.setOnAction(
+                e -> loadReports()
+        );
+
+        HBox header =
+                new HBox(
+                        text,
+                        spacer,
+                        refresh
+                );
+
+        header.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        return header;
+    }
+
+    private HBox createSummaryCards() {
+
+        totalLabel =
+                new Label("0");
+
+        pendingLabel =
+                new Label("0");
+
+        reviewLabel =
+                new Label("0");
+
+        resolvedLabel =
+                new Label("0");
+
+        HBox row =
+                new HBox(12);
+
+        row.getChildren().addAll(
+                createSummaryCard(
+                        "Total Reports",
+                        totalLabel
+                ),
+                createSummaryCard(
+                        "Pending",
+                        pendingLabel
+                ),
+                createSummaryCard(
+                        "Under Review",
+                        reviewLabel
+                ),
+                createSummaryCard(
+                        "Resolved",
+                        resolvedLabel
+                )
+        );
+
+        return row;
+    }
+
+    private VBox createSummaryCard(
+            String title,
+            Label valueLabel) {
+
+        valueLabel.setStyle(
+                "-fx-text-fill:white;" +
+                "-fx-font-size:23px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        Label titleLabel =
+                new Label(title);
+
+        titleLabel.setStyle(
+                "-fx-text-fill:" +
+                        GREY + ";" +
+                "-fx-font-size:11px;"
+        );
+
+        VBox card =
+                new VBox(
+                        5,
+                        valueLabel,
+                        titleLabel
+                );
+
+        card.setPadding(
+                new Insets(15)
+        );
+
+        card.setMinHeight(90);
+
+        card.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        card.setStyle(
+                "-fx-background-color:" +
+                        CARD + ";" +
+                "-fx-border-color:" +
+                        BORDER + ";" +
+                "-fx-border-radius:9;" +
+                "-fx-background-radius:9;"
+        );
+
+        HBox.setHgrow(
+                card,
+                Priority.ALWAYS
+        );
+
+        return card;
+    }
+
+    private HBox createFilterBar() {
+
+        searchField =
+                new TextField();
+
+        searchField.setPromptText(
+                "Search report, buyer, target or reason..."
+        );
+
+        styleField(
+                searchField
+        );
+
+        searchField.setPrefHeight(42);
+
+        HBox.setHgrow(
+                searchField,
+                Priority.ALWAYS
+        );
+
+        typeFilter =
+                createCombo(
+                        "All Types"
+                );
+
+        typeFilter.getItems().addAll(
+                "Dealer",
+                "Auction",
+                "Listing",
+                "Buyer"
+        );
+
+        statusFilter =
+                createCombo(
+                        "All Status"
+                );
+
+        statusFilter.getItems().addAll(
+                "Pending",
+                "Under Review",
+                "Resolved",
+                "Rejected"
+        );
+
+        searchField.textProperty()
+                .addListener(
+                        (obs, oldValue, newValue) ->
+                                applyFilters()
+                );
+
+        typeFilter.valueProperty()
+                .addListener(
+                        (obs, oldValue, newValue) ->
+                                applyFilters()
+                );
+
+        statusFilter.valueProperty()
+                .addListener(
+                        (obs, oldValue, newValue) ->
+                                applyFilters()
+                );
+
+        return new HBox(
+                10,
+                searchField,
+                typeFilter,
+                statusFilter
+        );
+    }
+
+    private ComboBox<String> createCombo(
+            String first) {
+
+        ComboBox<String> combo =
+                new ComboBox<>();
+
+        combo.getItems().add(
+                first
+        );
+
+        combo.setValue(
+                first
+        );
+
+        combo.setPrefWidth(170);
+
+        combo.setPrefHeight(42);
+
+        combo.setStyle(
+                "-fx-background-color:" +
+                        FIELD + ";" +
+                "-fx-border-color:" +
+                        BORDER + ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-text-fill:white;"
+        );
+
+        return combo;
+    }
+
+    private VBox createTableCard() {
+
+        configureTable();
+
+        Button view =
+                createButton(
+                        "View Details",
+                        PURPLE
+                );
+
+        view.setOnAction(
+                e -> showSelectedReport()
+        );
+
+        Button review =
+                createButton(
+                        "Under Review",
+                        "#4B3280"
+                );
+
+        review.setOnAction(
+                e ->
+                        updateSelectedStatus(
+                                "Under Review"
+                        )
+        );
+
+        Button resolve =
+                createButton(
+                        "Resolve",
+                        "#238B57"
+                );
+
+        resolve.setOnAction(
+                e ->
+                        updateSelectedStatus(
+                                "Resolved"
+                        )
+        );
+
+        Button reject =
+                createButton(
+                        "Reject",
+                        "#9B3048"
+                );
+
+        reject.setOnAction(
+                e ->
+                        updateSelectedStatus(
+                                "Rejected"
+                        )
+        );
+
+        HBox actions =
+                new HBox(
+                        8,
+                        view,
+                        review,
+                        resolve,
+                        reject
+                );
+
+        actions.setAlignment(
+                Pos.CENTER_RIGHT
+        );
+
+        VBox card =
+                new VBox(
+                        10,
+                        reportTable,
+                        actions
+                );
+
+        card.setPadding(
+                new Insets(10)
+        );
+
+        card.setStyle(
+                "-fx-background-color:" +
+                        CARD + ";" +
+                "-fx-border-color:" +
+                        BORDER + ";" +
+                "-fx-border-radius:10;" +
+                "-fx-background-radius:10;"
+        );
+
+        VBox.setVgrow(
+                reportTable,
+                Priority.ALWAYS
+        );
+
+        return card;
+    }
+
+    private void configureTable() {
+
+        reportTable
+                .getColumns()
+                .clear();
+
+        reportTable.setPlaceholder(
+                new Label(
+                        "No buyer reports found"
+                )
+        );
+
+        reportTable.setColumnResizePolicy(
+                TableView.CONSTRAINED_RESIZE_POLICY
+        );
+
+        reportTable.getColumns().addAll(
+
+                column(
+                        "REPORT ID",
+                        "reportId"
+                ),
+
+                column(
+                        "TYPE",
+                        "targetType"
+                ),
+
+                column(
+                        "TARGET ID",
+                        "targetId"
+                ),
+
+                column(
+                        "BUYER",
+                        "buyerId"
+                ),
+
+                column(
+                        "REASON",
+                        "reason"
+                ),
+
+                statusColumn(),
+
+                column(
+                        "DATE",
+                        "date"
+                )
+        );
+
+        reportTable.setStyle(
+                "-fx-background-color:transparent;" +
+                "-fx-control-inner-background:" +
+                        CARD + ";" +
+                "-fx-table-cell-border-color:#211D2A;" +
+                "-fx-border-color:transparent;"
+        );
+    }
+
+    private TableColumn<ReportRow, String> column(
+            String title,
+            String property) {
+
+        TableColumn<ReportRow, String> column =
+                new TableColumn<>(
+                        title
+                );
+
+        column.setCellValueFactory(
+                new PropertyValueFactory<>(
+                        property
+                )
+        );
+
+        return column;
+    }
+
+    private TableColumn<ReportRow, String>
+            statusColumn() {
+
+        TableColumn<ReportRow, String> column =
+                column(
+                        "STATUS",
+                        "status"
+                );
+
+        column.setCellFactory(
+                ignored ->
+                        new TableCell<>() {
+
+                            @Override
+                            protected void updateItem(
+                                    String value,
+                                    boolean empty) {
+
+                                super.updateItem(
+                                        value,
+                                        empty
+                                );
+
+                                if (
+                                        empty ||
+                                        value == null
+                                ) {
+
+                                    setText(null);
+
+                                    setStyle("");
+
+                                    return;
+                                }
+
+                                setText(
+                                        value
+                                );
+
+                                if (
+                                        "Resolved"
+                                                .equalsIgnoreCase(
+                                                        value
+                                                )
+                                ) {
+
+                                    setStyle(
+                                            "-fx-text-fill:#35D978;" +
+                                            "-fx-font-weight:bold;"
+                                    );
+
+                                } else if (
+                                        "Pending"
+                                                .equalsIgnoreCase(
+                                                        value
+                                                ) ||
+                                        "Under Review"
+                                                .equalsIgnoreCase(
+                                                        value
+                                                )
+                                ) {
+
+                                    setStyle(
+                                            "-fx-text-fill:#F2B51D;" +
+                                            "-fx-font-weight:bold;"
+                                    );
+
+                                } else {
+
+                                    setStyle(
+                                            "-fx-text-fill:#FF4B68;" +
+                                            "-fx-font-weight:bold;"
+                                    );
+                                }
+                            }
+                        }
+        );
+
+        return column;
+    }
+
+    private void loadReports() {
+
+        allRows.clear();
+
+        List<ReportModel> reports =
+                reportController
+                        .getAllReports();
+
+        if (
+                reports != null
+        ) {
+
+            for (
+                    ReportModel report :
+                    reports
+            ) {
+
+                if (report == null) {
+                    continue;
+                }
+
+                allRows.add(
+                        new ReportRow(
+                                report
+                        )
+                );
+            }
+        }
+
+        updateSummary();
+
+        applyFilters();
+    }
+
+    private void updateSummary() {
+
+        int total =
+                allRows.size();
+
+        int pending =
+                0;
+
+        int review =
+                0;
+
+        int resolved =
+                0;
+
+        for (
+                ReportRow row :
+                allRows
+        ) {
+
+            String status =
+                    safe(
+                            row.getStatus()
+                    );
+
+            if (
+                    "Pending"
+                            .equalsIgnoreCase(
+                                    status
+                            )
+            ) {
+
+                pending++;
+
+            } else if (
+                    "Under Review"
+                            .equalsIgnoreCase(
+                                    status
+                            )
+            ) {
+
+                review++;
+
+            } else if (
+                    "Resolved"
+                            .equalsIgnoreCase(
+                                    status
+                            )
+            ) {
+
+                resolved++;
+            }
+        }
+
+        totalLabel.setText(
+                String.valueOf(
+                        total
+                )
+        );
+
+        pendingLabel.setText(
+                String.valueOf(
+                        pending
+                )
+        );
+
+        reviewLabel.setText(
+                String.valueOf(
+                        review
+                )
+        );
+
+        resolvedLabel.setText(
+                String.valueOf(
+                        resolved
+                )
+        );
+    }
+
+    private void applyFilters() {
+
+        if (
+                searchField == null
+        ) {
+
+            return;
+        }
+
+        String search =
+                safe(
+                        searchField.getText()
+                ).toLowerCase();
+
+        String type =
+                typeFilter.getValue();
+
+        String status =
+                statusFilter.getValue();
+
+        List<ReportRow> filtered =
+                new ArrayList<>();
+
+        for (
+                ReportRow row :
+                allRows
+        ) {
+
+            boolean matchesSearch =
+                    search.isBlank()
+
+                    || contains(
+                            row.getReportId(),
+                            search
+                    )
+
+                    || contains(
+                            row.getBuyerId(),
+                            search
+                    )
+
+                    || contains(
+                            row.getTargetId(),
+                            search
+                    )
+
+                    || contains(
+                            row.getReason(),
+                            search
+                    )
+
+                    || contains(
+                            row.getDescription(),
+                            search
+                    );
+
+            boolean matchesType =
+                    "All Types"
+                            .equals(type)
+
+                    || type.equalsIgnoreCase(
+                            row.getTargetType()
+                    );
+
+            boolean matchesStatus =
+                    "All Status"
+                            .equals(status)
+
+                    || status.equalsIgnoreCase(
+                            row.getStatus()
+                    );
+
+            if (
+                    matchesSearch &&
+                    matchesType &&
+                    matchesStatus
+            ) {
+
+                filtered.add(
+                        row
+                );
+            }
+        }
+
+        reportTable.setItems(
+                FXCollections
+                        .observableArrayList(
+                                filtered
+                        )
+        );
+    }
+
+    private void showSelectedReport() {
+
+        ReportRow row =
+                reportTable
+                        .getSelectionModel()
+                        .getSelectedItem();
+
+        if (
+                row == null
+        ) {
+
+            show(
+                    Alert.AlertType.WARNING,
+                    "Select Report",
+                    "Select a report first."
+            );
+
+            return;
+        }
+
+        TextArea details =
+                new TextArea();
+
+        details.setEditable(
+                false
+        );
+
+        details.setWrapText(
+                true
+        );
+
+        details.setPrefRowCount(
+                10
+        );
+
+        details.setStyle(
+                "-fx-control-inner-background:" +
+                        FIELD + ";" +
+                "-fx-text-fill:white;" +
+                "-fx-border-color:" +
+                        BORDER + ";"
+        );
+
+        details.setText(
+                "Report ID: " +
+                        row.getReportId() +
+
+                "\n\nBuyer ID: " +
+                        row.getBuyerId() +
+
+                "\n\nTarget Type: " +
+                        row.getTargetType() +
+
+                "\n\nTarget ID: " +
+                        row.getTargetId() +
+
+                "\n\nReason: " +
+                        row.getReason() +
+
+                "\n\nDescription: " +
+                        row.getDescription() +
+
+                "\n\nStatus: " +
+                        row.getStatus() +
+
+                "\n\nCreated At: " +
+                        row.getCreatedAt() +
+
+                "\n\nUpdated At: " +
+                        row.getUpdatedAt()
+        );
+
+        Alert alert =
+                new Alert(
+                        Alert.AlertType.INFORMATION
+                );
+
+        alert.setTitle(
+                "Report Details"
+        );
+
+        alert.setHeaderText(
+                "Buyer Report"
+        );
+
+        alert.getDialogPane()
+                .setContent(
+                        details
+                );
+
+        alert.showAndWait();
+    }
+
+    private void updateSelectedStatus(
+            String newStatus) {
+
+        ReportRow row =
+                reportTable
+                        .getSelectionModel()
+                        .getSelectedItem();
+
+        if (
+                row == null
+        ) {
+
+            show(
+                    Alert.AlertType.WARNING,
+                    "Select Report",
+                    "Select a report first."
+            );
+
+            return;
+        }
+
+        boolean success =
+                reportController
+                        .updateStatus(
+                                row.getReportId(),
+                                newStatus
+                        );
+
+        if (
+                success
+        ) {
+
+            show(
+                    Alert.AlertType.INFORMATION,
+                    "Status Updated",
+                    "Report status changed to " +
+                            newStatus +
+                            "."
+            );
+
+            loadReports();
+
+        } else {
+
+            show(
+                    Alert.AlertType.ERROR,
+                    "Update Failed",
+                    "Unable to update the report status."
+            );
+        }
+    }
+
+    private boolean contains(
+            String value,
+            String search) {
+
+        return value != null &&
+                value.toLowerCase()
+                        .contains(
+                                search
+                        );
+    }
+
+    private void styleField(
+            TextField field) {
+
+        field.setStyle(
+                "-fx-background-color:" +
+                        FIELD + ";" +
+                "-fx-text-fill:white;" +
+                "-fx-prompt-text-fill:#777384;" +
+                "-fx-border-color:" +
+                        BORDER + ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;"
+        );
+    }
+
+    private Button createButton(
+            String text,
+            String background) {
+
+        Button button =
+                new Button(
+                        text
+                );
+
+        button.setPrefHeight(
+                40
+        );
+
+        button.setPadding(
+                new Insets(
+                        0,
+                        14,
+                        0,
+                        14
+                )
+        );
+
+        button.setStyle(
+                "-fx-background-color:" +
+                        background + ";" +
+                "-fx-text-fill:white;" +
+                "-fx-background-radius:7;" +
+                "-fx-cursor:hand;"
+        );
+
+        return button;
+    }
+
+    private void show(
+            Alert.AlertType type,
+            String title,
+            String message) {
+
+        Alert alert =
+                new Alert(type);
+
+        alert.setTitle(
+                title
+        );
+
+        alert.setHeaderText(
+                null
+        );
+
+        alert.setContentText(
+                message
+        );
+
+        alert.showAndWait();
+    }
+
+    private String formatDate(
+            String value) {
+
+        if (
+                value == null ||
+                value.isBlank()
+        ) {
+
+            return "";
+        }
+
+        try {
+
+            LocalDateTime date =
+                    LocalDateTime.parse(
+                            value
+                    );
+
+            return date.format(
+                    DateTimeFormatter.ofPattern(
+                            "dd MMM yyyy, hh:mm a"
+                    )
+            );
+
+        } catch (Exception e) {
+
+            return value;
+        }
+    }
+
+    private String safe(
+            String value) {
+
+        return value == null
+                ? ""
+                : value;
+    }
+
+    public static class ReportRow {
+
+        private final String reportId;
+        private final String targetType;
+        private final String targetId;
+        private final String buyerId;
+        private final String reason;
+        private final String description;
+        private final String status;
+        private final String date;
+        private final String createdAt;
+        private final String updatedAt;
+
+        public ReportRow(
+                ReportModel report) {
+
+            this.reportId =
+                    safeStatic(
+                            report.getReportId()
+                    );
+
+            this.targetType =
+                    safeStatic(
+                            report.getTargetType()
+                    );
+
+            this.targetId =
+                    safeStatic(
+                            report.getTargetId()
+                    );
+
+            this.buyerId =
+                    safeStatic(
+                            report.getBuyerId()
+                    );
+
+            this.reason =
+                    safeStatic(
+                            report.getReason()
+                    );
+
+            this.description =
+                    safeStatic(
+                            report.getDescription()
+                    );
+
+            this.status =
+                    safeStatic(
+                            report.getStatus()
+                    );
+
+            this.createdAt =
+                    safeStatic(
+                            report.getCreatedAt()
+                    );
+
+            this.updatedAt =
+                    safeStatic(
+                            report.getUpdatedAt()
+                    );
+
+            this.date =
+                    formatStaticDate(
+                            report.getCreatedAt()
+                    );
+        }
+
+        public String getReportId() {
+            return reportId;
+        }
+
+        public String getTargetType() {
+            return targetType;
+        }
+
+        public String getTargetId() {
+            return targetId;
+        }
+
+        public String getBuyerId() {
+            return buyerId;
+        }
+
+        public String getReason() {
+            return reason;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public String getStatus() {
+            return status;
+        }
+
+        public String getDate() {
+            return date;
+        }
+
+        public String getCreatedAt() {
+            return createdAt;
+        }
+
+        public String getUpdatedAt() {
+            return updatedAt;
+        }
+
+        private static String safeStatic(
+                String value) {
+
+            return value == null
+                    ? ""
+                    : value;
+        }
+
+        private static String formatStaticDate(
+                String value) {
+
+            if (
+                    value == null ||
+                    value.isBlank()
+            ) {
+
+                return "";
+            }
+
+            try {
+
+                LocalDateTime date =
+                        LocalDateTime.parse(
+                                value
+                        );
+
+                return date.format(
+                        DateTimeFormatter.ofPattern(
+                                "dd MMM yyyy"
+                        )
+                );
+
+            } catch (Exception e) {
+
+                return value;
+            }
+        }
+    }
+}
