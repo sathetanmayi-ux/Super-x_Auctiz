@@ -45,6 +45,8 @@ public class BuyerReports {
     private VBox reportsContainer;
     private StackPane pageRoot;
     private TextField searchField;
+    private ComboBox<String> sortBox;
+    private Label reportsCountLabel;
 
     private Label totalLabel;
     private Label pendingLabel;
@@ -166,27 +168,28 @@ public class BuyerReports {
         resolvedLabel = new Label("0");
         rejectedLabel = new Label("0");
 
-        HBox box = new HBox(8);
+        HBox box = new HBox(12);
+        box.setMaxWidth(Double.MAX_VALUE);
 
         VBox total = createStatCard(
                 "Total Reports", totalLabel, "◈",
-                "#6D43B0", "All reports"
+                "#8B63E6", "All reports"
         );
         VBox pending = createStatCard(
                 "Pending", pendingLabel, "◷",
-                "#D29A25", "Awaiting review"
+                "#E2A33A", "Awaiting review"
         );
         VBox review = createStatCard(
                 "Under Review", reviewLabel, "◉",
-                "#3189E8", "Being reviewed"
+                "#4A9BEE", "Being reviewed"
         );
         VBox resolved = createStatCard(
                 "Resolved", resolvedLabel, "✓",
-                "#45B978", "Completed"
+                "#55C985", "Completed"
         );
         VBox rejected = createStatCard(
                 "Rejected", rejectedLabel, "×",
-                "#D94B59", "Closed"
+                "#E16473", "Closed"
         );
 
         box.getChildren().addAll(
@@ -207,54 +210,84 @@ public class BuyerReports {
             String accent,
             String caption) {
 
-        VBox card = new VBox(3);
-        card.setPadding(new Insets(10, 12, 10, 12));
-        card.setPrefHeight(78);
+        VBox card = new VBox();
+        card.setPadding(new Insets(16, 18, 12, 18));
+        card.setPrefHeight(128);
+        card.setMinHeight(128);
         card.setMaxWidth(Double.MAX_VALUE);
+        card.setStyle(statCardStyle(accent, false));
 
-        card.setStyle(
-                statCardStyle(accent, false)
+        HBox header = new HBox(12);
+        header.setAlignment(Pos.CENTER_LEFT);
+
+        StackPane iconBox = new StackPane();
+        iconBox.setMinSize(38, 38);
+        iconBox.setPrefSize(38, 38);
+        iconBox.setMaxSize(38, 38);
+        iconBox.setStyle(
+                "-fx-background-color:rgba(180,124,255,0.10);" +
+                "-fx-border-color:" + accent + ";" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:11;" +
+                "-fx-background-radius:11;"
         );
-
-        HBox top = new HBox(7);
-        top.setAlignment(Pos.CENTER_LEFT);
 
         Label iconLabel = new Label(icon);
         iconLabel.setStyle(
                 "-fx-text-fill:" + accent + ";" +
-                "-fx-font-size:14px;"
+                "-fx-font-size:18px;" +
+                "-fx-font-weight:bold;"
         );
+        iconBox.getChildren().add(iconLabel);
 
+        VBox textBox = new VBox(2);
         Label titleLabel = new Label(title);
         titleLabel.setStyle(
-                "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-size:8px;"
-        );
-
-        top.getChildren().addAll(iconLabel, titleLabel);
-
-        value.setStyle(
                 "-fx-text-fill:" + WHITE + ";" +
-                "-fx-font-size:18px;" +
+                "-fx-font-size:11px;" +
                 "-fx-font-weight:bold;"
         );
 
         Label captionLabel = new Label(caption);
         captionLabel.setStyle(
-                "-fx-text-fill:" + accent + ";" +
-                "-fx-font-size:7px;" +
-                "-fx-opacity:0.75;"
+                "-fx-text-fill:" + MUTED + ";" +
+                "-fx-font-size:8px;"
+        );
+        textBox.getChildren().addAll(titleLabel, captionLabel);
+
+        header.getChildren().addAll(iconBox, textBox);
+
+        value.setStyle(
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:28px;" +
+                "-fx-font-weight:bold;"
         );
 
-        card.getChildren().addAll(top, value, captionLabel);
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
 
-        card.setOnMouseEntered(e ->
-                card.setStyle(statCardStyle(accent, true))
+        Region accentLine = new Region();
+        accentLine.setPrefHeight(2);
+        accentLine.setMaxWidth(Double.MAX_VALUE);
+        accentLine.setStyle(
+                "-fx-background-color:" + accent + ";" +
+                "-fx-opacity:0.75;" +
+                "-fx-background-radius:2;"
         );
 
-        card.setOnMouseExited(e ->
-                card.setStyle(statCardStyle(accent, false))
-        );
+        card.getChildren().addAll(header, value, spacer, accentLine);
+
+        card.setOnMouseEntered(e -> {
+            card.setStyle(statCardStyle(accent, true));
+            card.setScaleX(1.018);
+            card.setScaleY(1.018);
+        });
+
+        card.setOnMouseExited(e -> {
+            card.setStyle(statCardStyle(accent, false));
+            card.setScaleX(1.0);
+            card.setScaleY(1.0);
+        });
 
         return card;
     }
@@ -264,30 +297,30 @@ public class BuyerReports {
             boolean hover) {
 
         return "-fx-background-color:" +
-                (hover ? CARD_HOVER : CARD) + ";" +
+                (hover ? "#2A1933" : "#241A2D") + ";" +
                 "-fx-border-color:" +
-                (hover ? accent : BORDER) + ";" +
+                (hover ? accent : "#3E2B4B") + ";" +
                 "-fx-border-width:" +
-                (hover ? "1.2" : "1") + ";" +
-                "-fx-border-radius:7;" +
-                "-fx-background-radius:7;" +
+                (hover ? "1.4" : "1") + ";" +
+                "-fx-border-radius:12;" +
+                "-fx-background-radius:12;" +
                 "-fx-cursor:hand;";
     }
 
     private VBox createFilterBar() {
 
         VBox outer = new VBox();
-        outer.setPadding(new Insets(8, 10, 8, 10));
+        outer.setPadding(new Insets(9, 11, 9, 11));
 
         outer.setStyle(
                 "-fx-background-color:linear-gradient(to right, #120A1A, #1A0D22);" +
                 "-fx-border-color:#382246;" +
                 "-fx-border-width:1;" +
-                "-fx-border-radius:10;" +
-                "-fx-background-radius:10;"
+                "-fx-border-radius:11;" +
+                "-fx-background-radius:11;"
         );
 
-        HBox row = new HBox(7);
+        HBox row = new HBox(8);
         row.setAlignment(Pos.CENTER_LEFT);
 
         allButton = createFilterButton("All Reports");
@@ -304,6 +337,23 @@ public class BuyerReports {
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        sortBox = new ComboBox<>();
+        sortBox.getItems().addAll("Newest First", "Oldest First");
+        sortBox.setValue("Newest First");
+        sortBox.setPrefHeight(32);
+        sortBox.setPrefWidth(118);
+        sortBox.setStyle(
+                "-fx-background-color:#0D0914;" +
+                "-fx-border-color:#35213F;" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-font-size:9px;"
+        );
+        sortBox.valueProperty().addListener(
+                (observable, oldValue, newValue) -> renderReports()
+        );
 
         HBox searchBox = new HBox(7);
         searchBox.setAlignment(Pos.CENTER_LEFT);
@@ -371,6 +421,7 @@ public class BuyerReports {
 
         resetButton.setOnAction(e -> {
             searchField.clear();
+            sortBox.setValue("Newest First");
             setActiveFilter("All Reports");
         });
 
@@ -381,6 +432,7 @@ public class BuyerReports {
                 resolvedButton,
                 rejectedButton,
                 spacer,
+                sortBox,
                 searchBox,
                 resetButton
         );
@@ -394,19 +446,21 @@ public class BuyerReports {
     private Button createFilterButton(String text) {
 
         Button button = new Button(text);
+        button.setUserData(text);
         button.setPrefHeight(32);
         button.setPadding(new Insets(0, 13, 0, 13));
         button.setStyle(filterStyle(false));
 
         button.setOnMouseEntered(e -> {
-            if (!text.equals(activeFilter)) {
+            String filter = (String) button.getUserData();
+            if (!filter.equals(activeFilter)) {
                 button.setStyle(filterHoverStyle());
             }
         });
 
         button.setOnMouseExited(e -> {
-            boolean active = text.equals(activeFilter);
-            button.setStyle(filterStyle(active));
+            String filter = (String) button.getUserData();
+            button.setStyle(filterStyle(filter.equals(activeFilter)));
         });
 
         return button;
@@ -477,25 +531,37 @@ public class BuyerReports {
 
     private VBox createRecentReportsSection() {
 
-        VBox section = new VBox(7);
+        VBox section = new VBox(8);
+
+        HBox heading = new HBox(8);
+        heading.setAlignment(Pos.CENTER_LEFT);
 
         Label title = new Label("Recent Reports");
         title.setStyle(
                 "-fx-text-fill:" + WHITE + ";" +
-                "-fx-font-size:9px;" +
+                "-fx-font-size:11px;" +
                 "-fx-font-weight:bold;"
         );
 
-        reportsContainer = new VBox(5);
-        reportsContainer.setPadding(new Insets(7));
+        reportsCountLabel = new Label("0 reports");
+        reportsCountLabel.setStyle(
+                "-fx-text-fill:" + MUTED + ";" +
+                "-fx-font-size:8px;"
+        );
+
+        heading.getChildren().addAll(title, reportsCountLabel);
+
+        reportsContainer = new VBox(6);
+        reportsContainer.setPadding(new Insets(10));
+        reportsContainer.setMinHeight(138);
         reportsContainer.setStyle(
                 "-fx-background-color:" + PANEL + ";" +
                 "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-radius:7;" +
-                "-fx-background-radius:7;"
+                "-fx-border-radius:9;" +
+                "-fx-background-radius:9;"
         );
 
-        section.getChildren().addAll(title, reportsContainer);
+        section.getChildren().addAll(heading, reportsContainer);
         return section;
     }
 
@@ -540,11 +606,27 @@ public class BuyerReports {
             }
         }
 
-        totalLabel.setText(String.valueOf(allReports.size()));
+        int total = allReports.size();
+
+        totalLabel.setText(String.valueOf(total));
         pendingLabel.setText(String.valueOf(pending));
         reviewLabel.setText(String.valueOf(underReview));
         resolvedLabel.setText(String.valueOf(resolved));
         rejectedLabel.setText(String.valueOf(rejected));
+
+        if (reportsCountLabel != null) {
+            reportsCountLabel.setText(
+                    total == 1 ? "1 report" : total + " reports"
+            );
+        }
+
+        if (allButton != null) {
+            allButton.setText("All Reports  " + total);
+            pendingButton.setText("Pending  " + pending);
+            reviewButton.setText("Under Review  " + underReview);
+            resolvedButton.setText("Resolved  " + resolved);
+            rejectedButton.setText("Rejected  " + rejected);
+        }
     }
 
     private void renderReports() {
@@ -572,6 +654,34 @@ public class BuyerReports {
             }
 
             filtered.add(report);
+        }
+
+        if (sortBox != null
+                && "Oldest First".equals(sortBox.getValue())) {
+
+            filtered.sort((first, second) -> {
+                LocalDateTime firstDate = parseDate(first.getCreatedAt());
+                LocalDateTime secondDate = parseDate(second.getCreatedAt());
+
+                if (firstDate == null && secondDate == null) return 0;
+                if (firstDate == null) return 1;
+                if (secondDate == null) return -1;
+
+                return firstDate.compareTo(secondDate);
+            });
+
+        } else {
+
+            filtered.sort((first, second) -> {
+                LocalDateTime firstDate = parseDate(first.getCreatedAt());
+                LocalDateTime secondDate = parseDate(second.getCreatedAt());
+
+                if (firstDate == null && secondDate == null) return 0;
+                if (firstDate == null) return 1;
+                if (secondDate == null) return -1;
+
+                return secondDate.compareTo(firstDate);
+            });
         }
 
         if (filtered.isEmpty()) {
@@ -629,14 +739,14 @@ public class BuyerReports {
 
     private void showEmptyState(String query) {
 
-        VBox empty = new VBox(4);
+        VBox empty = new VBox(7);
         empty.setAlignment(Pos.CENTER);
-        empty.setPadding(new Insets(25, 10, 25, 10));
+        empty.setPadding(new Insets(24, 10, 24, 10));
 
-        Label icon = new Label("⌕");
+        Label icon = new Label(query.isBlank() ? "⚑" : "⌕");
         icon.setStyle(
                 "-fx-text-fill:" + LIGHT_PURPLE + ";" +
-                "-fx-font-size:20px;"
+                "-fx-font-size:28px;"
         );
 
         Label title = new Label(
@@ -646,21 +756,57 @@ public class BuyerReports {
         );
         title.setStyle(
                 "-fx-text-fill:" + WHITE + ";" +
-                "-fx-font-size:11px;" +
+                "-fx-font-size:13px;" +
                 "-fx-font-weight:bold;"
         );
 
         Label text = new Label(
                 query.isBlank()
-                        ? "Reports you submit will appear here."
+                        ? "You haven't submitted any reports yet."
                         : "Try a different search or filter."
         );
         text.setStyle(
                 "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-size:8px;"
+                "-fx-font-size:9px;"
         );
 
         empty.getChildren().addAll(icon, title, text);
+
+        if (query.isBlank()) {
+            Button submitFirstReport =
+                    new Button("+ Submit Your First Report");
+
+            submitFirstReport.setPrefHeight(28);
+            submitFirstReport.setPadding(new Insets(0, 14, 0, 14));
+
+            String normal =
+                    "-fx-background-color:linear-gradient(to right, #6330AE, #8B4DE2);" +
+                    "-fx-background-radius:7;" +
+                    "-fx-text-fill:white;" +
+                    "-fx-font-size:9px;" +
+                    "-fx-font-weight:bold;" +
+                    "-fx-cursor:hand;";
+
+            String hover =
+                    "-fx-background-color:linear-gradient(to right, #7440C5, #9C5AF0);" +
+                    "-fx-background-radius:7;" +
+                    "-fx-text-fill:white;" +
+                    "-fx-font-size:9px;" +
+                    "-fx-font-weight:bold;" +
+                    "-fx-cursor:hand;";
+
+            submitFirstReport.setStyle(normal);
+            submitFirstReport.setOnMouseEntered(
+                    e -> submitFirstReport.setStyle(hover)
+            );
+            submitFirstReport.setOnMouseExited(
+                    e -> submitFirstReport.setStyle(normal)
+            );
+            submitFirstReport.setOnAction(e -> showSubmitForm());
+
+            empty.getChildren().add(submitFirstReport);
+        }
+
         reportsContainer.getChildren().add(empty);
     }
 
