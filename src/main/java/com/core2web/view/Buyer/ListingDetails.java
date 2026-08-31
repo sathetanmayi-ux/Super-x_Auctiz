@@ -345,16 +345,13 @@ public class ListingDetails {
         VBox description =
                 createDescriptionSection();
 
-        VBox specifications =
-                createSpecificationsSection();
-
+       
         content.getChildren().addAll(
                 back,
                 title,
                 id,
                 main,
-                description,
-                specifications
+                description
         );
 
         return content;
@@ -772,124 +769,7 @@ public class ListingDetails {
     // SPECIFICATIONS
     // =========================================================
 
-    private VBox createSpecificationsSection() {
-
-        VBox box =
-                new VBox(12);
-
-        box.setPadding(
-                new Insets(20)
-        );
-
-        box.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-background-radius:14;" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:14;"
-        );
-
-        Label title =
-                new Label(
-                        "Specifications"
-                );
-
-        title.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:16px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        box.getChildren().add(title);
-
-        Map<String, String> specifications =
-                listing.getSpecifications();
-
-        if (specifications == null ||
-                specifications.isEmpty()) {
-
-            Label empty =
-                    new Label(
-                            "No specifications available."
-                    );
-
-            empty.setStyle(
-                    "-fx-text-fill:" +
-                    MUTED +
-                    ";" +
-                    "-fx-font-size:12px;"
-            );
-
-            box.getChildren().add(empty);
-
-            return box;
-        }
-
-        GridPane grid =
-                new GridPane();
-
-        grid.setHgap(30);
-        grid.setVgap(10);
-
-        int row = 0;
-
-        for (Map.Entry<String, String> entry :
-                specifications.entrySet()) {
-
-            Label key =
-                    new Label(
-                            safe(
-                                    entry.getKey(),
-                                    "-"
-                            )
-                    );
-
-            key.setStyle(
-                    "-fx-text-fill:" +
-                    MUTED +
-                    ";" +
-                    "-fx-font-size:11px;"
-            );
-
-            Label value =
-                    new Label(
-                            safe(
-                                    entry.getValue(),
-                                    "-"
-                            )
-                    );
-
-            value.setStyle(
-                    "-fx-text-fill:" +
-                    WHITE +
-                    ";" +
-                    "-fx-font-size:12px;"
-            );
-
-            grid.add(
-                    key,
-                    0,
-                    row
-            );
-
-            grid.add(
-                    value,
-                    1,
-                    row
-            );
-
-            row++;
-        }
-
-        box.getChildren().add(grid);
-
-        return box;
-    }
+   
 
     // =========================================================
     // BUY
@@ -961,10 +841,12 @@ public class ListingDetails {
 
         try {
 
-            price =
-                    Double.parseDouble(
-                            listing.getStartingPrice()
-                    );
+          price =
+        Double.parseDouble(
+                listing.getStartingPrice()
+                        .replace(",", "")
+                        .trim()
+        );
 
         } catch (Exception e) {
 
@@ -1342,10 +1224,12 @@ public class ListingDetails {
 
         try {
 
-            amount =
-                    Double.parseDouble(
-                            listing.getStartingPrice()
-                    );
+             amount =
+        Double.parseDouble(
+                listing.getStartingPrice()
+                        .replace(",", "")
+                        .trim()
+        );
 
         } catch (Exception e) {
 
@@ -1481,10 +1365,12 @@ public class ListingDetails {
 
         try {
 
-            actualAmount =
-                    Double.parseDouble(
-                            listing.getStartingPrice()
-                    );
+         actualAmount =
+        Double.parseDouble(
+                listing.getStartingPrice()
+                        .replace(",", "")
+                        .trim()
+        );
 
         } catch (Exception e) {
 

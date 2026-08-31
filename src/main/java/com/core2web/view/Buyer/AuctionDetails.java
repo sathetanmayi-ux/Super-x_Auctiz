@@ -1949,6 +1949,7 @@ public class AuctionDetails {
                                 Double.parseDouble(
                                         targetField
                                                 .getText()
+                                                .replace(",", "")
                                                 .trim()
                                 );
 
@@ -1993,7 +1994,8 @@ public class AuctionDetails {
 
             double bidAmount =
                     Double.parseDouble(
-                            amount.trim()
+                            amount.replace(",", "")
+                                    .trim()
                     );
 
             if (Double.isNaN(bidAmount) ||
@@ -2122,7 +2124,7 @@ public class AuctionDetails {
                     bidController.placeBid(
                             auctionId,
                             buyerId,
-                            amount.trim()
+                            String.valueOf(bidAmount)
                     );
 
             if (success) {
@@ -2140,7 +2142,7 @@ public class AuctionDetails {
 
                 showSuccess(
                         "Your bid of ₹" +
-                        amount.trim() +
+                        formatMoney(bidAmount) +
                         " was placed successfully!"
                 );
 
@@ -3642,7 +3644,8 @@ private double getBuyerWalletBalance() {
         try {
 
             return Double.parseDouble(
-                    value.trim()
+                    value.replace(",", "")
+                            .trim()
             );
 
         } catch (Exception e) {
