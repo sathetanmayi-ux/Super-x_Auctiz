@@ -1,5 +1,7 @@
 package com.core2web.view.buyer;
 
+import java.io.InputStream;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -8,24 +10,31 @@ import java.util.List;
 
 import com.core2web.controller.AuctionController;
 import com.core2web.controller.BidController;
+import com.core2web.controller.WalletController;
 import com.core2web.model.AuctionModel;
 import com.core2web.model.BidModel;
 import com.core2web.model.UserModel;
 import com.core2web.view.SplashScreen;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -35,16 +44,28 @@ import javafx.scene.shape.Rectangle;
 
 public class AuctionDetails {
 
+    // =========================================================
+    // MODERN PALETTE
+    // =========================================================
+
     private static final String BG = "#18051F";
-    private static final String DARK = "#0A0D18";
-    private static final String CARD = "#111524";
-    private static final String BORDER = "#292338";
-    private static final String PURPLE = "#7020D5";
-    private static final String PURPLE_LIGHT = "#C084FC";
-    private static final String WHITE = "#FFFFFF";
-    private static final String MUTED = "#AAA6B8";
-    private static final String GREEN = "#5EE08C";
-    private static final String RED = "#FF6478";
+    private static final String CARD_BG = "#151122";
+    private static final String CARD_INNER = "#1D172E";
+    private static final String BORDER_COLOR = "#2D2444";
+
+    private static final String ACCENT_PURPLE = "#7C3AED";
+    private static final String ACCENT_PURPLE_HOVER = "#6D28D9";
+    private static final String ACCENT_LIGHT = "#C4B5FD";
+
+    private static final String TEXT_WHITE = "#FFFFFF";
+    private static final String TEXT_MUTED = "#9CA3AF";
+
+    private static final String GREEN_LIVE = "#10B981";
+    private static final String RED_BADGE = "#EF4444";
+
+    // =========================================================
+    // VARIABLES
+    // =========================================================
 
     private final String auctionId;
     private final String buyerId;
@@ -56,17 +77,30 @@ public class AuctionDetails {
     private final BidController bidController =
             new BidController();
 
+        private final WalletController walletController = new WalletController();
+
     private AuctionModel auction;
 
     private Label statusLabel;
+    private Label countdownLabel;
     private Label currentBidLabel;
     private Label bidCountLabel;
+
+    private Button bidActionButton;
+
     private VBox bidHistoryBox;
+
+    private Timeline countdownTimeline;
+
+    // =========================================================
+    // CONSTRUCTOR
+    // =========================================================
 
     public AuctionDetails(
             String auctionId,
             String buyerId,
-            UserModel user) {
+            UserModel user
+    ) {
 
         this.auctionId = auctionId;
         this.buyerId = buyerId;
@@ -74,7 +108,7 @@ public class AuctionDetails {
     }
 
     // =========================================================
-    // SCENE
+    // GET SCENE
     // =========================================================
 
     public Scene getScene() {
@@ -94,7 +128,8 @@ public class AuctionDetails {
         }
 
         if (!"Approved".equalsIgnoreCase(
-                auction.getVerificationStatus())) {
+                auction.getVerificationStatus()
+        )) {
 
             showError(
                     "This auction is not available for buyers."
@@ -103,31 +138,23 @@ public class AuctionDetails {
             return null;
         }
 
-        /*
-         * Synchronize Scheduled -> Live -> Completed.
-         */
+        // Synchronize status before displaying page
         auctionController.synchronizeStatus(
                 auctionId
         );
 
-        /*
-         * Fetch latest version after synchronization.
-         */
         AuctionModel updated =
                 auctionController.getAuction(
                         auctionId
                 );
 
         if (updated != null) {
-
             auction = updated;
         }
 
-        /*
-         * Check approval again after fetching latest data.
-         */
         if (!"Approved".equalsIgnoreCase(
-                auction.getVerificationStatus())) {
+                auction.getVerificationStatus()
+        )) {
 
             showError(
                     "This auction is no longer available."
@@ -140,7 +167,7 @@ public class AuctionDetails {
                 new BorderPane();
 
         root.setStyle(
-                "-fx-background-color:" +
+                "-fx-background-color: " +
                 BG +
                 ";"
         );
@@ -164,16 +191,16 @@ public class AuctionDetails {
         );
 
         scroll.setStyle(
-                "-fx-background-color:" +
+                "-fx-background-color: transparent;" +
+                "-fx-background: " +
                 BG +
                 ";" +
-                "-fx-background:" +
-                BG +
-                ";" +
-                "-fx-border-color:transparent;"
+                "-fx-border-color: transparent;"
         );
 
         root.setCenter(scroll);
+
+        startCountdownTimer();
 
         return new Scene(
                 root,
@@ -196,9 +223,9 @@ public class AuctionDetails {
         top.setPadding(
                 new Insets(
                         0,
-                        25,
+                        50,
                         0,
-                        25
+                        50
                 )
         );
 
@@ -207,68 +234,77 @@ public class AuctionDetails {
         );
 
         top.setStyle(
-                "-fx-background-color:" +
-                "linear-gradient(" +
-                "to bottom," +
-                "#2D1E36 0%," +
-                "#18051F 55%," +
-                "#02060E 100%);" +
-                "-fx-border-color:" +
-                BORDER +
+                "-fx-background-color: rgba(18, 14, 29, 0.95);" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
                 ";" +
-                "-fx-border-width:0 0 1 0;"
+                "-fx-border-width: 0 0 1 0;"
         );
 
-        Button back =
-                new Button(
-                        "← Back"
-                );
+        Node logoNode =
+                createLogoNode();
 
-        back.setStyle(
-                "-fx-background-color:#131728;" +
-                "-fx-border-color:#343A58;" +
-                "-fx-border-radius:8;" +
-                "-fx-background-radius:8;" +
-                "-fx-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:12px;" +
-                "-fx-cursor:hand;"
-        );
-
-        back.setOnAction(
-                e -> goBack()
-        );
-
-        Label logo =
-                new Label(
-                        "◢ AUCTIZ"
-                );
-
-        logo.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:22px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        HBox.setMargin(
-                logo,
-                new Insets(
-                        0,
-                        0,
-                        0,
-                        25
-                )
-        );
-
-        top.getChildren().addAll(
-                back,
-                logo
+        top.getChildren().add(
+                logoNode
         );
 
         return top;
+    }
+
+    // =========================================================
+    // LOGO
+    // =========================================================
+
+    private Node createLogoNode() {
+
+        try {
+
+            InputStream stream =
+                    getClass()
+                            .getResourceAsStream(
+                                    "/assets/images/logoImage.png"
+                            );
+
+            if (stream != null) {
+
+                Image logoImg =
+                        new Image(stream);
+
+                ImageView logoView =
+                        new ImageView(
+                                logoImg
+                        );
+
+                logoView.setFitHeight(34);
+
+                logoView.setPreserveRatio(
+                        true
+                );
+
+                logoView.setSmooth(
+                        true
+                );
+
+                return logoView;
+            }
+
+        } catch (Exception ignored) {
+        }
+
+        Label fallbackLogo =
+                new Label(
+                        "AUCTIZ"
+                );
+
+        fallbackLogo.setStyle(
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 20px;" +
+                "-fx-font-weight: 900;"
+        );
+
+        return fallbackLogo;
     }
 
     // =========================================================
@@ -283,52 +319,136 @@ public class AuctionDetails {
         content.setPadding(
                 new Insets(
                         30,
-                        55,
-                        40,
-                        55
+                        60,
+                        50,
+                        60
                 )
         );
 
         content.setStyle(
-                "-fx-background-color:" +
+                "-fx-background-color: " +
                 BG +
                 ";"
         );
+
+        // -----------------------------------------------------
+        // BACK
+        // -----------------------------------------------------
+
+        Button backBtn =
+                new Button(
+                        "←  Back"
+                );
+
+        backBtn.setStyle(
+                "-fx-background-color: " +
+                CARD_BG +
+                ";" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 20;" +
+                "-fx-background-radius: 20;" +
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 12px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 7 20;" +
+                "-fx-cursor: hand;"
+        );
+
+        backBtn.setOnAction(
+                e -> goBack()
+        );
+
+        // -----------------------------------------------------
+        // HEADER
+        // -----------------------------------------------------
+
+        VBox header =
+                new VBox(6);
 
         Label title =
                 new Label(
                         safe(
                                 auction.getAssetName(),
-                                "Auction"
+                                "Untitled Asset"
                         )
                 );
 
         title.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
+                "-fx-text-fill: " +
+                TEXT_WHITE +
                 ";" +
-                "-fx-font-size:28px;" +
-                "-fx-font-weight:bold;"
+                "-fx-font-size: 32px;" +
+                "-fx-font-weight: 800;"
         );
 
-        Label id =
+        HBox metaRow =
+                new HBox(12);
+
+        metaRow.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        Label idLabel =
                 new Label(
-                        "Auction ID: " +
+                        "ID: " +
                         safe(
                                 auction.getAuctionId(),
                                 "-"
                         )
                 );
 
-        id.setStyle(
-                "-fx-text-fill:" +
-                MUTED +
+        idLabel.setStyle(
+                "-fx-text-fill: " +
+                TEXT_MUTED +
                 ";" +
-                "-fx-font-size:11px;"
+                "-fx-font-size: 13px;"
         );
 
+        Label catBadge =
+                new Label(
+                        safe(
+                                auction.getCategory(),
+                                "General"
+                        ).toUpperCase()
+                );
+
+        catBadge.setStyle(
+                "-fx-background-color: " +
+                CARD_INNER +
+                ";" +
+                "-fx-text-fill: " +
+                ACCENT_LIGHT +
+                ";" +
+                "-fx-font-size: 11px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 4 10;" +
+                "-fx-background-radius: 6;" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 6;"
+        );
+
+        metaRow.getChildren().addAll(
+                idLabel,
+                catBadge
+        );
+
+        header.getChildren().addAll(
+                title,
+                metaRow
+        );
+
+        // -----------------------------------------------------
+        // MAIN
+        // -----------------------------------------------------
+
         HBox main =
-                new HBox(25);
+                new HBox(28);
 
         VBox left =
                 createLeftSection();
@@ -358,8 +478,8 @@ public class AuctionDetails {
                 createBidHistorySection();
 
         content.getChildren().addAll(
-                title,
-                id,
+                backBtn,
+                header,
                 main,
                 description,
                 bidHistory
@@ -377,11 +497,7 @@ public class AuctionDetails {
         VBox box =
                 new VBox(12);
 
-        box.setPrefWidth(
-                650
-        );
-
-        StackPane image =
+        StackPane imageContainer =
                 createMainImage();
 
         Label imageCount =
@@ -390,42 +506,43 @@ public class AuctionDetails {
                 );
 
         imageCount.setStyle(
-                "-fx-text-fill:" +
-                MUTED +
+                "-fx-text-fill: " +
+                TEXT_MUTED +
                 ";" +
-                "-fx-font-size:11px;"
+                "-fx-font-size: 12px;" +
+                "-fx-padding: 0 4;"
         );
 
         box.getChildren().addAll(
-                image,
+                imageContainer,
                 imageCount
         );
 
         return box;
     }
 
+    // =========================================================
+    // IMAGE
+    // =========================================================
+
     private StackPane createMainImage() {
 
         StackPane container =
                 new StackPane();
 
-        container.setPrefHeight(
-                380
-        );
+        container.setPrefHeight(420);
 
-        container.setMinHeight(
-                380
-        );
+        container.setMinHeight(420);
 
         container.setStyle(
-                "-fx-background-color:" +
-                DARK +
+                "-fx-background-color: " +
+                CARD_BG +
                 ";" +
-                "-fx-background-radius:14;" +
-                "-fx-border-color:" +
-                BORDER +
+                "-fx-background-radius: 16;" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
                 ";" +
-                "-fx-border-radius:14;"
+                "-fx-border-radius: 16;"
         );
 
         List<String> images =
@@ -445,8 +562,8 @@ public class AuctionDetails {
                     Image image =
                             new Image(
                                     imageUrl,
-                                    620,
-                                    360,
+                                    680,
+                                    420,
                                     true,
                                     true,
                                     true
@@ -458,11 +575,11 @@ public class AuctionDetails {
                             );
 
                     imageView.setFitWidth(
-                            620
+                            680
                     );
 
                     imageView.setFitHeight(
-                            360
+                            420
                     );
 
                     imageView.setPreserveRatio(
@@ -471,27 +588,25 @@ public class AuctionDetails {
 
                     Rectangle clip =
                             new Rectangle(
-                                    620,
-                                    360
+                                    680,
+                                    420
                             );
 
                     clip.setArcWidth(
-                            25
+                            32
                     );
 
                     clip.setArcHeight(
-                            25
+                            32
                     );
 
                     imageView.setClip(
                             clip
                     );
 
-                    container
-                            .getChildren()
-                            .add(
-                                    imageView
-                            );
+                    container.getChildren().add(
+                            imageView
+                    );
 
                     return container;
 
@@ -504,22 +619,27 @@ public class AuctionDetails {
 
         Label placeholder =
                 new Label(
-                        "▣"
+                        "🖼\nNo Image Preview"
                 );
 
         placeholder.setStyle(
-                "-fx-text-fill:#4A4160;" +
-                "-fx-font-size:60px;"
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 16px;" +
+                "-fx-text-alignment: center;"
         );
 
-        container
-                .getChildren()
-                .add(
-                        placeholder
-                );
+        container.getChildren().add(
+                placeholder
+        );
 
         return container;
     }
+
+    // =========================================================
+    // IMAGE COUNT
+    // =========================================================
 
     private String getImageCountText() {
 
@@ -528,8 +648,11 @@ public class AuctionDetails {
                         ? 0
                         : auction.getImageUrls().size();
 
-        return count +
-                " image(s)";
+        return "📁 " +
+                count +
+                " photo" +
+                (count == 1 ? "" : "s") +
+                " attached";
     }
 
     // =========================================================
@@ -539,93 +662,224 @@ public class AuctionDetails {
     private VBox createRightSection() {
 
         VBox box =
-                new VBox(14);
-
-        box.setPrefWidth(
-                500
-        );
+                new VBox(18);
 
         box.setPadding(
-                new Insets(20)
+                new Insets(24)
         );
 
         box.setStyle(
-                "-fx-background-color:" +
-                CARD +
+                "-fx-background-color: " +
+                CARD_BG +
                 ";" +
-                "-fx-background-radius:14;" +
-                "-fx-border-color:" +
-                BORDER +
+                "-fx-background-radius: 16;" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
                 ";" +
-                "-fx-border-radius:14;"
+                "-fx-border-radius: 16;"
+        );
+
+        // -----------------------------------------------------
+        // STATUS
+        // -----------------------------------------------------
+
+        HBox topStatus =
+                new HBox(12);
+
+        topStatus.setAlignment(
+                Pos.CENTER_LEFT
         );
 
         statusLabel =
                 createStatusLabel();
 
-        Label category =
-                detailLabel(
-                        "Category",
-                        auction.getCategory()
+        countdownLabel =
+                new Label(
+                        "⏳ Calculating..."
                 );
 
-        Label dealer =
-                detailLabel(
-                        "Posted By Dealer",
+        countdownLabel.setStyle(
+                "-fx-background-color: " +
+                CARD_INNER +
+                ";" +
+                "-fx-text-fill: " +
+                ACCENT_LIGHT +
+                ";" +
+                "-fx-font-size: 12px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 6 12;" +
+                "-fx-background-radius: 6;" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 6;"
+        );
+
+        Region statusSpacer =
+                new Region();
+
+        HBox.setHgrow(
+                statusSpacer,
+                Priority.ALWAYS
+        );
+
+        topStatus.getChildren().addAll(
+                statusLabel,
+                statusSpacer,
+                countdownLabel
+        );
+
+        // -----------------------------------------------------
+        // GRID
+        // -----------------------------------------------------
+
+        GridPane grid =
+                new GridPane();
+
+        grid.setHgap(16);
+
+        grid.setVgap(12);
+
+        grid.add(
+                createInfoCard(
+                        "Seller / Dealer",
                         auction.getDealerId()
-                );
+                ),
+                0,
+                0
+        );
 
-        Label location =
-                detailLabel(
+        grid.add(
+                createInfoCard(
                         "Location",
                         location(
                                 auction.getCity(),
                                 auction.getState()
                         )
-                );
+                ),
+                1,
+                0
+        );
 
-        Label type =
-                detailLabel(
-                        "Auction Type",
-                        auction.getAuctionType()
-                );
-
-        Label start =
-                detailLabel(
-                        "Start Time",
-                        formatDateTime(
-                                auction.getStartTime()
+        grid.add(
+                createInfoCard(
+                        "Auction Format",
+                        safe(
+                                auction.getAuctionType(),
+                                "Standard"
                         )
-                );
+                ),
+                0,
+                1
+        );
 
-        Label end =
-                detailLabel(
-                        "End Time",
-                        formatDateTime(
-                                auction.getEndTime()
-                        )
-                );
-
-        Label startingPrice =
-                detailLabel(
+        grid.add(
+                createInfoCard(
                         "Starting Price",
                         "₹ " +
                         safe(
                                 auction.getStartingPrice(),
                                 "0"
                         )
-                );
+                ),
+                1,
+                1
+        );
+
+        grid.add(
+                createInfoCard(
+                        "Start Time",
+                        formatDateTime(
+                                auction.getStartTime()
+                        )
+                ),
+                0,
+                2
+        );
+
+        grid.add(
+                createInfoCard(
+                        "End Time",
+                        formatDateTime(
+                                auction.getEndTime()
+                        )
+                ),
+                1,
+                2
+        );
+
+        // -----------------------------------------------------
+        // CURRENT BID CARD
+        // -----------------------------------------------------
+
+        VBox priceCard =
+                new VBox(8);
+
+        priceCard.setPadding(
+                new Insets(18)
+        );
+
+        priceCard.setStyle(
+                "-fx-background-color: " +
+                CARD_INNER +
+                ";" +
+                "-fx-background-radius: 12;" +
+                "-fx-border-color: " +
+                ACCENT_PURPLE +
+                "44;" +
+                "-fx-border-radius: 12;"
+        );
+
+        HBox bidLabels =
+                new HBox();
+
+        bidLabels.setAlignment(
+                Pos.CENTER_LEFT
+        );
 
         Label currentTitle =
                 new Label(
-                        "Current Bid"
+                        "CURRENT HIGHEST BID"
                 );
 
         currentTitle.setStyle(
-                "-fx-text-fill:" +
-                MUTED +
+                "-fx-text-fill: " +
+                TEXT_MUTED +
                 ";" +
-                "-fx-font-size:11px;"
+                "-fx-font-size: 11px;" +
+                "-fx-font-weight: 700;"
+        );
+
+        Region spacer =
+                new Region();
+
+        HBox.setHgrow(
+                spacer,
+                Priority.ALWAYS
+        );
+
+        bidCountLabel =
+                new Label(
+                        auction.getBidCount() +
+                        " Total Bids"
+                );
+
+        bidCountLabel.setStyle(
+                "-fx-background-color: " +
+                CARD_BG +
+                ";" +
+                "-fx-text-fill: " +
+                ACCENT_LIGHT +
+                ";" +
+                "-fx-padding: 3 8;" +
+                "-fx-background-radius: 6;" +
+                "-fx-font-size: 11px;"
+        );
+
+        bidLabels.getChildren().addAll(
+                currentTitle,
+                spacer,
+                bidCountLabel
         );
 
         currentBidLabel =
@@ -638,86 +892,283 @@ public class AuctionDetails {
                 );
 
         currentBidLabel.setStyle(
-                "-fx-text-fill:" +
-                PURPLE_LIGHT +
+                "-fx-text-fill: " +
+                TEXT_WHITE +
                 ";" +
-                "-fx-font-size:28px;" +
-                "-fx-font-weight:bold;"
+                "-fx-font-size: 34px;" +
+                "-fx-font-weight: 900;"
         );
 
-        bidCountLabel =
-                new Label(
-                        "Bids: " +
-                        auction.getBidCount()
-                );
-
-        bidCountLabel.setStyle(
-                "-fx-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:11px;"
+        priceCard.getChildren().addAll(
+                bidLabels,
+                currentBidLabel
         );
 
-        Button bid =
+        // -----------------------------------------------------
+        // ACTION BUTTON
+        // -----------------------------------------------------
+
+        bidActionButton =
                 new Button(
-                        "Place Bid"
+                        "Bid Now"
                 );
 
-        bid.setMaxWidth(
+        bidActionButton.setMaxWidth(
                 Double.MAX_VALUE
         );
 
-        bid.setPrefHeight(
-                45
+        bidActionButton.setPrefHeight(
+                48
         );
 
-        bid.setStyle(
-                "-fx-background-color:" +
-                PURPLE +
-                ";" +
-                "-fx-text-fill:white;" +
-                "-fx-font-size:13px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:8;" +
-                "-fx-cursor:hand;"
-        );
-
-        if (!"Live".equalsIgnoreCase(
-                auction.getStatus())) {
-
-            bid.setDisable(
-                    true
-            );
-
-            bid.setText(
-                    "Bidding Not Live"
-            );
-        }
-
-        bid.setOnAction(
-                e -> showBidDialog()
+        bidActionButton.setOnAction(
+                e -> handleMainAction()
         );
 
         box.getChildren().addAll(
-                statusLabel,
-                category,
-                dealer,
-                location,
-                type,
-                start,
-                end,
-                startingPrice,
-                currentTitle,
-                currentBidLabel,
-                bidCountLabel,
-                bid
+                topStatus,
+                grid,
+                priceCard,
+                bidActionButton
         );
+
+        updateBidButtonState();
 
         return box;
     }
 
     // =========================================================
-    // STATUS
+    // MAIN ACTION
+    // =========================================================
+
+    private void handleMainAction() {
+
+        String status =
+                getEffectiveAuctionStatus();
+
+        if ("Live".equalsIgnoreCase(status)) {
+
+            showBidDialog();
+
+            return;
+        }
+
+        if ("Completed".equalsIgnoreCase(status)) {
+
+            if (isWinner()) {
+
+                if (isPaymentCompleted()) {
+
+                    showContactDealerDialog();
+
+                } else {
+
+                    showPaymentDialog();
+                }
+
+            } else {
+
+                showInfo(
+                        "Auction Completed",
+                        "This auction has already ended. " +
+                        "The highest bidder has been selected as the winner."
+                );
+            }
+
+            return;
+        }
+
+        showInfo(
+                "Auction Not Live",
+                "Bidding is not currently available."
+        );
+    }
+
+    // =========================================================
+    // UPDATE MAIN BUTTON
+    // =========================================================
+
+    private void updateBidButtonState() {
+
+        if (bidActionButton == null) {
+            return;
+        }
+
+        String status =
+                getEffectiveAuctionStatus();
+
+        if ("Live".equalsIgnoreCase(status)) {
+
+            bidActionButton.setDisable(false);
+
+            bidActionButton.setText(
+                    "Bid Now"
+            );
+
+            stylePrimaryButton();
+
+            return;
+        }
+
+        if ("Upcoming".equalsIgnoreCase(status)) {
+
+            bidActionButton.setDisable(true);
+
+            bidActionButton.setText(
+                    "Bidding Not Live"
+            );
+
+            styleDisabledButton();
+
+            return;
+        }
+
+        // -----------------------------------------------------
+        // AUCTION COMPLETED
+        // -----------------------------------------------------
+
+        if (isWinner()) {
+
+            if (isPaymentCompleted()) {
+
+                bidActionButton.setDisable(false);
+
+                bidActionButton.setText(
+                        "Contact Dealer"
+                );
+
+                stylePrimaryButton();
+
+            } else {
+
+                bidActionButton.setDisable(false);
+
+                bidActionButton.setText(
+                        "Pay Now"
+                );
+
+                stylePrimaryButton();
+            }
+
+        } else {
+
+            bidActionButton.setDisable(true);
+
+            bidActionButton.setText(
+                    "Auction Ended"
+            );
+
+            styleDisabledButton();
+        }
+    }
+
+    // =========================================================
+    // BUTTON STYLE
+    // =========================================================
+
+    private void stylePrimaryButton() {
+
+        bidActionButton.setStyle(
+                "-fx-background-color: " +
+                ACCENT_PURPLE +
+                ";" +
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 15px;" +
+                "-fx-font-weight: 800;" +
+                "-fx-background-radius: 10;" +
+                "-fx-cursor: hand;"
+        );
+    }
+
+    private void styleDisabledButton() {
+
+        bidActionButton.setStyle(
+                "-fx-background-color: #262035;" +
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 14px;" +
+                "-fx-background-radius: 10;"
+        );
+    }
+
+    // =========================================================
+    // INFO CARD
+    // =========================================================
+
+    private VBox createInfoCard(
+            String label,
+            String value
+    ) {
+
+        VBox cell =
+                new VBox(3);
+
+        cell.setPrefWidth(220);
+
+        cell.setPadding(
+                new Insets(
+                        10,
+                        12,
+                        10,
+                        12
+                )
+        );
+
+        cell.setStyle(
+                "-fx-background-color: " +
+                CARD_INNER +
+                ";" +
+                "-fx-background-radius: 8;" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 8;"
+        );
+
+        Label lbl =
+                new Label(
+                        label.toUpperCase()
+                );
+
+        lbl.setStyle(
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 10px;" +
+                "-fx-font-weight: bold;"
+        );
+
+        Label val =
+                new Label(
+                        safe(
+                                value,
+                                "-"
+                        )
+                );
+
+        val.setWrapText(true);
+
+        val.setStyle(
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: 600;"
+        );
+
+        cell.getChildren().addAll(
+                lbl,
+                val
+        );
+
+        return cell;
+    }
+
+    // =========================================================
+    // STATUS LABEL
     // =========================================================
 
     private Label createStatusLabel() {
@@ -732,48 +1183,49 @@ public class AuctionDetails {
 
     private void updateStatusLabel() {
 
-        boolean live =
-                "Live".equalsIgnoreCase(
-                        auction.getStatus()
-                );
+        String status =
+                getEffectiveAuctionStatus();
 
-        boolean completed =
-                "Completed".equalsIgnoreCase(
-                        auction.getStatus()
-                );
-
-        if (live) {
+        if ("Live".equalsIgnoreCase(status)) {
 
             statusLabel.setText(
-                    "● LIVE"
+                    "● LIVE NOW"
             );
 
             statusLabel.setStyle(
-                    "-fx-background-color:#31111A;" +
-                    "-fx-text-fill:" +
-                    RED +
+                    "-fx-background-color: rgba(239, 68, 68, 0.15);" +
+                    "-fx-text-fill: " +
+                    RED_BADGE +
                     ";" +
-                    "-fx-font-size:12px;" +
-                    "-fx-font-weight:bold;" +
-                    "-fx-background-radius:7;" +
-                    "-fx-padding:7 12 7 12;"
+                    "-fx-font-size: 12px;" +
+                    "-fx-font-weight: bold;" +
+                    "-fx-background-radius: 6;" +
+                    "-fx-padding: 6 12;" +
+                    "-fx-border-color: " +
+                    RED_BADGE +
+                    "44;" +
+                    "-fx-border-radius: 6;"
             );
 
-        } else if (completed) {
+        } else if (
+                "Completed".equalsIgnoreCase(status)
+        ) {
 
             statusLabel.setText(
                     "● COMPLETED"
             );
 
             statusLabel.setStyle(
-                    "-fx-background-color:#25252D;" +
-                    "-fx-text-fill:" +
-                    MUTED +
+                    "-fx-background-color: " +
+                    CARD_INNER +
                     ";" +
-                    "-fx-font-size:12px;" +
-                    "-fx-font-weight:bold;" +
-                    "-fx-background-radius:7;" +
-                    "-fx-padding:7 12 7 12;"
+                    "-fx-text-fill: " +
+                    TEXT_MUTED +
+                    ";" +
+                    "-fx-font-size: 12px;" +
+                    "-fx-font-weight: bold;" +
+                    "-fx-background-radius: 6;" +
+                    "-fx-padding: 6 12;"
             );
 
         } else {
@@ -783,324 +1235,246 @@ public class AuctionDetails {
             );
 
             statusLabel.setStyle(
-                    "-fx-background-color:#2D2140;" +
-                    "-fx-text-fill:" +
-                    PURPLE_LIGHT +
+                    "-fx-background-color: rgba(124, 58, 237, 0.15);" +
+                    "-fx-text-fill: " +
+                    ACCENT_LIGHT +
                     ";" +
-                    "-fx-font-size:12px;" +
-                    "-fx-font-weight:bold;" +
-                    "-fx-background-radius:7;" +
-                    "-fx-padding:7 12 7 12;"
+                    "-fx-font-size: 12px;" +
+                    "-fx-font-weight: bold;" +
+                    "-fx-background-radius: 6;" +
+                    "-fx-padding: 6 12;"
             );
         }
     }
 
     // =========================================================
-    // DESCRIPTION
+    // REAL TIME STATUS
     // =========================================================
 
-    private VBox createDescriptionSection() {
+    private String getEffectiveAuctionStatus() {
 
-        VBox box =
-                new VBox(8);
+        if (auction == null) {
+            return "Upcoming";
+        }
 
-        box.setPadding(
-                new Insets(20)
-        );
+        LocalDateTime now =
+                LocalDateTime.now();
 
-        box.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-background-radius:14;" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:14;"
-        );
-
-        Label title =
-                new Label(
-                        "Description"
+        LocalDateTime startTime =
+                parseDateTime(
+                        auction.getStartTime()
                 );
 
-        title.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:16px;" +
-                "-fx-font-weight:bold;"
-        );
+        LocalDateTime endTime =
+                parseDateTime(
+                        auction.getEndTime()
+                );
 
-        Label description =
-                new Label(
-                        safe(
-                                auction.getDescription(),
-                                "No description available."
+        if (endTime != null &&
+                !now.isBefore(endTime)) {
+
+            return "Completed";
+        }
+
+        if (startTime != null &&
+                !now.isBefore(startTime)) {
+
+            if (endTime == null ||
+                    now.isBefore(endTime)) {
+
+                return "Live";
+            }
+        }
+
+        if (startTime != null &&
+                now.isBefore(startTime)) {
+
+            return "Upcoming";
+        }
+
+        return safe(
+                auction.getStatus(),
+                "Upcoming"
+        );
+    }
+
+    // =========================================================
+    // COUNTDOWN
+    // =========================================================
+
+    private void startCountdownTimer() {
+
+        if (countdownTimeline != null) {
+            countdownTimeline.stop();
+        }
+
+        countdownTimeline =
+                new Timeline(
+                        new KeyFrame(
+                                javafx.util.Duration.seconds(1),
+                                e -> updateCountdown()
                         )
                 );
 
-        description.setWrapText(
-                true
+        countdownTimeline.setCycleCount(
+                Timeline.INDEFINITE
         );
 
-        description.setStyle(
-                "-fx-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:13px;"
-        );
+        countdownTimeline.play();
 
-        box.getChildren().addAll(
-                title,
-                description
-        );
-
-        return box;
+        updateCountdown();
     }
 
-    // =========================================================
-    // BID HISTORY
-    // =========================================================
+    private void updateCountdown() {
 
-    private VBox createBidHistorySection() {
+        if (countdownLabel == null ||
+                auction == null) {
 
-        VBox box =
-                new VBox(10);
-
-        box.setPadding(
-                new Insets(20)
-        );
-
-        box.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-background-radius:14;" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:14;"
-        );
-
-        Label title =
-                new Label(
-                        "Bid History"
-                );
-
-        title.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:16px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        bidHistoryBox =
-                new VBox(7);
-
-        loadBidHistory();
-
-        box.getChildren().addAll(
-                title,
-                bidHistoryBox
-        );
-
-        return box;
-    }
-
-    private void loadBidHistory() {
-
-        if (bidHistoryBox == null) {
             return;
         }
 
-        bidHistoryBox
-                .getChildren()
-                .clear();
+        LocalDateTime now =
+                LocalDateTime.now();
 
-        List<BidModel> bids =
-                bidController.getAuctionBids(
+        LocalDateTime startTime =
+                parseDateTime(
+                        auction.getStartTime()
+                );
+
+        LocalDateTime endTime =
+                parseDateTime(
+                        auction.getEndTime()
+                );
+
+        String status =
+                getEffectiveAuctionStatus();
+
+        // -----------------------------------------------------
+        // COMPLETED
+        // -----------------------------------------------------
+
+        if ("Completed".equalsIgnoreCase(status)) {
+
+            countdownLabel.setText(
+                    "🏁 Auction Closed"
+            );
+
+            updateStatusLabel();
+
+            completeAuctionIfRequired();
+
+            updateBidButtonState();
+
+            return;
+        }
+
+        // -----------------------------------------------------
+        // UPCOMING
+        // -----------------------------------------------------
+
+        if (startTime != null &&
+                now.isBefore(startTime)) {
+
+            Duration diff =
+                    Duration.between(
+                            now,
+                            startTime
+                    );
+
+            countdownLabel.setText(
+                    "⏱ Starts in: " +
+                    formatDuration(diff)
+            );
+
+            updateStatusLabel();
+
+            updateBidButtonState();
+
+            return;
+        }
+
+        // -----------------------------------------------------
+        // LIVE
+        // -----------------------------------------------------
+
+        if (endTime != null &&
+                now.isBefore(endTime)) {
+
+            Duration diff =
+                    Duration.between(
+                            now,
+                            endTime
+                    );
+
+            countdownLabel.setText(
+                    "🔥 Ends in: " +
+                    formatDuration(diff)
+            );
+
+            updateStatusLabel();
+
+            updateBidButtonState();
+
+            return;
+        }
+
+        countdownLabel.setText(
+                "🏁 Auction Ended"
+        );
+
+        completeAuctionIfRequired();
+
+        updateStatusLabel();
+
+        updateBidButtonState();
+    }
+
+    // =========================================================
+    // COMPLETE AUCTION
+    // =========================================================
+
+    private void completeAuctionIfRequired() {
+
+        if (auction == null) {
+            return;
+        }
+
+        if (!"Completed".equalsIgnoreCase(
+                auction.getStatus()
+        )) {
+
+            boolean completed =
+                    auctionController.completeAuction(
+                            auctionId
+                    );
+
+            if (!completed) {
+                return;
+            }
+        }
+
+        AuctionModel updated =
+                auctionController.getAuction(
                         auctionId
                 );
 
-        if (bids == null ||
-                bids.isEmpty()) {
-
-            Label empty =
-                    new Label(
-                            "No bids have been placed yet."
-                    );
-
-            empty.setStyle(
-                    "-fx-text-fill:" +
-                    MUTED +
-                    ";" +
-                    "-fx-font-size:11px;"
-            );
-
-            bidHistoryBox
-                    .getChildren()
-                    .add(
-                            empty
-                    );
-
-            return;
+        if (updated != null) {
+            auction = updated;
         }
 
         /*
-         * Latest bids first.
+         * Refreshes winner/payment information
+         * from Firestore/database.
          */
-        bids.sort(
-                Comparator.comparing(
-                        BidModel::getBidTime,
-                        Comparator.nullsLast(
-                                Comparator.reverseOrder()
-                        )
-                )
-        );
-
-        for (BidModel bid : bids) {
-
-            bidHistoryBox
-                    .getChildren()
-                    .add(
-                            createBidRow(
-                                    bid
-                            )
-                    );
-        }
-    }
-
-    private HBox createBidRow(
-            BidModel bid) {
-
-        HBox row =
-                new HBox(10);
-
-        row.setPadding(
-                new Insets(10)
-        );
-
-        row.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        row.setStyle(
-                "-fx-background-color:" +
-                DARK +
-                ";" +
-                "-fx-background-radius:8;" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:8;"
-        );
-
-        Label buyer =
-                new Label(
-                        "Buyer " +
-                        maskBuyerId(
-                                bid.getBuyerId()
-                        )
-                );
-
-        buyer.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:11px;"
-        );
-
-        Label time =
-                new Label(
-                        formatDateTime(
-                                bid.getBidTime()
-                        )
-                );
-
-        time.setStyle(
-                "-fx-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:9px;"
-        );
-
-        VBox details =
-                new VBox(
-                        2,
-                        buyer,
-                        time
-                );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        Label amount =
-                new Label(
-                        "₹ " +
-                        safe(
-                                bid.getBidAmount(),
-                                "0"
-                        )
-                );
-
-        amount.setStyle(
-                "-fx-text-fill:" +
-                PURPLE_LIGHT +
-                ";" +
-                "-fx-font-size:12px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        row.getChildren().addAll(
-                details,
-                spacer,
-                amount
-        );
-
-        return row;
-    }
-
-    private String maskBuyerId(
-            String buyerId) {
-
-        if (buyerId == null ||
-                buyerId.isBlank()) {
-
-            return "Unknown";
-        }
-
-        if (buyerId.length() <= 4) {
-
-            return "****";
-        }
-
-        return buyerId.substring(
-                        0,
-                        2
-                ) +
-                "****" +
-                buyerId.substring(
-                        buyerId.length() - 2
-                );
+        refreshPageData();
     }
 
     // =========================================================
-    // PLACE BID
+    // BID DIALOG
     // =========================================================
 
     private void showBidDialog() {
 
-        /*
-         * Fetch latest auction before opening
-         * the bidding dialog.
-         */
         AuctionModel latest =
                 auctionController.getAuction(
                         auctionId
@@ -1127,12 +1501,12 @@ public class AuctionDetails {
                 );
 
         if (latest != null) {
-
             auction = latest;
         }
 
         if (!"Approved".equalsIgnoreCase(
-                auction.getVerificationStatus())) {
+                auction.getVerificationStatus()
+        )) {
 
             showError(
                     "This auction is no longer available."
@@ -1142,122 +1516,468 @@ public class AuctionDetails {
         }
 
         if (!"Live".equalsIgnoreCase(
-                auction.getStatus())) {
+                getEffectiveAuctionStatus()
+        )) {
 
             showError(
                     "Bidding is currently not live."
             );
 
+            updateCountdown();
+
             return;
         }
 
-        TextField bidField =
-                new TextField();
+        // =====================================================
+        // GET EXISTING BIDS
+        // =====================================================
 
-        bidField.setPromptText(
-                "Enter your bid amount"
-        );
+        List<BidModel> bids =
+                bidController.getAuctionBids(
+                        auctionId
+                );
 
-        bidField.setPrefHeight(
-                40
-        );
+        boolean firstBid =
+                bids == null ||
+                bids.isEmpty();
 
-        bidField.setStyle(
-                "-fx-background-color:" +
-                BG +
-                ";" +
-                "-fx-text-fill:white;" +
-                "-fx-prompt-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:8;" +
-                "-fx-background-radius:8;"
-        );
+        double startingPrice =
+                parseAmount(
+                        auction.getStartingPrice()
+                );
 
-        Label current =
-                new Label(
-                        "Current Bid: ₹" +
+        double currentBid =
+                parseAmount(
                         safe(
                                 auction.getCurrentBid(),
                                 auction.getStartingPrice()
                         )
                 );
 
-        current.setStyle(
-                "-fx-text-fill:" +
-                PURPLE_LIGHT +
-                ";" +
-                "-fx-font-size:13px;" +
-                "-fx-font-weight:bold;"
-        );
+        /*
+         * IMPORTANT:
+         *
+         * First bidder:
+         *     default = starting price
+         *
+         * Existing bids:
+         *     default = current highest bid
+         */
 
-        Label instruction =
-                new Label(
-                        "Your bid must be higher than the current bid."
-                );
+        final double minimumBid =
+                firstBid
+                        ? startingPrice
+                        : currentBid;
 
-        instruction.setWrapText(
-                true
-        );
-
-        instruction.setStyle(
-                "-fx-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:11px;"
-        );
-
-        VBox content =
-                new VBox(
-                        10,
-                        current,
-                        instruction,
-                        bidField
-                );
-
-        content.setPadding(
-                new Insets(15)
-        );
+        // =====================================================
+        // DIALOG
+        // =====================================================
 
         Dialog<ButtonType> dialog =
                 new Dialog<>();
 
         dialog.setTitle(
-                "Place Bid"
+                "Place Your Bid"
         );
 
-        dialog.getDialogPane()
-                .setContent(
-                        content
+        DialogPane dialogPane =
+                dialog.getDialogPane();
+
+        VBox content =
+                new VBox(18);
+
+        content.setPrefWidth(
+                480
+        );
+
+        content.setPadding(
+                new Insets(24)
+        );
+
+        content.setStyle(
+                "-fx-background-color: " +
+                CARD_BG +
+                ";" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 12;" +
+                "-fx-background-radius: 12;"
+        );
+
+        Label headerTitle =
+                new Label(
+                        "⚡ Enter Bid Amount"
                 );
 
-        dialog.getDialogPane()
-                .getButtonTypes()
-                .addAll(
-                        ButtonType.OK,
-                        ButtonType.CANCEL
+        headerTitle.setStyle(
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 18px;" +
+                "-fx-font-weight: bold;"
+        );
+
+        // =====================================================
+        // CURRENT MINIMUM
+        // =====================================================
+
+        HBox baseInfoBox =
+                new HBox();
+
+        baseInfoBox.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        baseInfoBox.setPadding(
+                new Insets(
+                        12,
+                        16,
+                        12,
+                        16
+                )
+        );
+
+        baseInfoBox.setStyle(
+                "-fx-background-color: " +
+                CARD_INNER +
+                ";" +
+                "-fx-background-radius: 8;" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 8;"
+        );
+
+        Label minLbl =
+                new Label(
+                        firstBid
+                                ? "Starting Price:"
+                                : "Current Highest:"
                 );
 
-        dialog.showAndWait()
-                .ifPresent(
-                        result -> {
+        minLbl.setStyle(
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 13px;"
+        );
 
-                            if (result ==
-                                    ButtonType.OK) {
+        Region spacer =
+                new Region();
 
-                                processBid(
-                                        bidField.getText()
-                                );
-                            }
-                        }
+        HBox.setHgrow(
+                spacer,
+                Priority.ALWAYS
+        );
+
+        Label minVal =
+                new Label(
+                        "₹ " +
+                        String.format(
+                                "%.0f",
+                                minimumBid
+                        )
                 );
+
+        minVal.setStyle(
+                "-fx-text-fill: " +
+                ACCENT_LIGHT +
+                ";" +
+                "-fx-font-size: 16px;" +
+                "-fx-font-weight: 800;"
+        );
+
+        baseInfoBox.getChildren().addAll(
+                minLbl,
+                spacer,
+                minVal
+        );
+
+        // =====================================================
+        // BID FIELD
+        // =====================================================
+
+        TextField bidField =
+                new TextField();
+
+        bidField.setPromptText(
+                "Enter bid amount"
+        );
+
+        /*
+         * FIRST BID:
+         * exactly starting price.
+         *
+         * SUBSEQUENT BID:
+         * current highest bid.
+         */
+
+        bidField.setText(
+                String.format(
+                        "%.0f",
+                        minimumBid
+                )
+        );
+
+        bidField.setPrefHeight(
+                50
+        );
+
+        bidField.setStyle(
+                "-fx-background-color: " +
+                BG +
+                ";" +
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-prompt-text-fill: #5B5274;" +
+                "-fx-border-color: " +
+                ACCENT_PURPLE +
+                ";" +
+                "-fx-border-radius: 8;" +
+                "-fx-background-radius: 8;" +
+                "-fx-font-size: 16px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 0 16;"
+        );
+
+        // =====================================================
+        // QUICK INCREMENTS
+        // =====================================================
+
+        VBox incrementSection =
+                new VBox(8);
+
+        Label incLabel =
+                new Label(
+                        "Quick Add Increments:"
+                );
+
+        incLabel.setStyle(
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 11px;" +
+                "-fx-font-weight: 600;"
+        );
+
+        HBox buttonPills =
+                new HBox(10);
+
+        buttonPills.getChildren().addAll(
+
+                createIncrementPill(
+                        "+ ₹1,000",
+                        1000,
+                        minimumBid,
+                        bidField
+                ),
+
+                createIncrementPill(
+                        "+ ₹5,000",
+                        5000,
+                        minimumBid,
+                        bidField
+                ),
+
+                createIncrementPill(
+                        "+ ₹10,000",
+                        10000,
+                        minimumBid,
+                        bidField
+                )
+        );
+
+        incrementSection.getChildren().addAll(
+                incLabel,
+                buttonPills
+        );
+
+        content.getChildren().addAll(
+                headerTitle,
+                baseInfoBox,
+                incrementSection,
+                bidField
+        );
+
+        dialogPane.setContent(
+                content
+        );
+
+        dialogPane.setStyle(
+                "-fx-background-color: " +
+                CARD_BG +
+                ";"
+        );
+
+        // =====================================================
+        // BUTTONS
+        // =====================================================
+
+        ButtonType confirmButtonType =
+                new ButtonType(
+                        "Confirm Bid",
+                        ButtonBar.ButtonData.OK_DONE
+                );
+
+        ButtonType cancelButtonType =
+                new ButtonType(
+                        "Cancel",
+                        ButtonBar.ButtonData.CANCEL_CLOSE
+                );
+
+        dialogPane.getButtonTypes().addAll(
+                confirmButtonType,
+                cancelButtonType
+        );
+
+        Button confirmBtn =
+                (Button) dialogPane.lookupButton(
+                        confirmButtonType
+                );
+
+        confirmBtn.setStyle(
+                "-fx-background-color: " +
+                ACCENT_PURPLE +
+                ";" +
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 10 24;" +
+                "-fx-background-radius: 8;" +
+                "-fx-cursor: hand;"
+        );
+
+        Button cancelBtn =
+                (Button) dialogPane.lookupButton(
+                        cancelButtonType
+                );
+
+        cancelBtn.setStyle(
+                "-fx-background-color: " +
+                CARD_INNER +
+                ";" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 10 20;" +
+                "-fx-background-radius: 8;" +
+                "-fx-border-radius: 8;" +
+                "-fx-cursor: hand;"
+        );
+
+        // =====================================================
+        // SHOW
+        // =====================================================
+
+        dialog.showAndWait().ifPresent(
+                result -> {
+
+                    if (result ==
+                            confirmButtonType) {
+
+                        processBid(
+                                bidField.getText()
+                        );
+                    }
+                }
+        );
     }
 
+    // =========================================================
+    // INCREMENT PILL
+    // =========================================================
+
+    private Button createIncrementPill(
+            String title,
+            double increment,
+            double currentMin,
+            TextField targetField
+    ) {
+
+        Button pill =
+                new Button(
+                        title
+                );
+
+        pill.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        HBox.setHgrow(
+                pill,
+                Priority.ALWAYS
+        );
+
+        pill.setPrefHeight(
+                38
+        );
+
+        pill.setStyle(
+                "-fx-background-color: " +
+                CARD_INNER +
+                ";" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 8;" +
+                "-fx-background-radius: 8;" +
+                "-fx-text-fill: " +
+                ACCENT_LIGHT +
+                ";" +
+                "-fx-font-size: 12px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-cursor: hand;"
+        );
+
+        pill.setOnAction(
+                e -> {
+
+                    double currentValue;
+
+                    try {
+
+                        currentValue =
+                                Double.parseDouble(
+                                        targetField
+                                                .getText()
+                                                .trim()
+                                );
+
+                    } catch (Exception ex) {
+
+                        currentValue =
+                                currentMin;
+                    }
+
+                    targetField.setText(
+                            String.format(
+                                    "%.0f",
+                                    currentValue +
+                                    increment
+                            )
+                    );
+                }
+        );
+
+        return pill;
+    }
+
+    // =========================================================
+    // PROCESS BID
+    // =========================================================
+
     private void processBid(
-            String amount) {
+            String amount
+    ) {
 
         if (amount == null ||
                 amount.isBlank()) {
@@ -1276,6 +1996,16 @@ public class AuctionDetails {
                             amount.trim()
                     );
 
+            if (Double.isNaN(bidAmount) ||
+                    Double.isInfinite(bidAmount)) {
+
+                showError(
+                        "Please enter a valid numeric bid amount."
+                );
+
+                return;
+            }
+
             if (bidAmount <= 0) {
 
                 showError(
@@ -1285,28 +2015,109 @@ public class AuctionDetails {
                 return;
             }
 
+            // =================================================
+            // REFRESH AUCTION
+            // =================================================
+
+            auctionController.synchronizeStatus(
+                    auctionId
+            );
+
+            AuctionModel latest =
+                    auctionController.getAuction(
+                            auctionId
+                    );
+
+            if (latest != null) {
+                auction = latest;
+            }
+
+            // =================================================
+            // LIVE CHECK
+            // =================================================
+
+            if (!"Live".equalsIgnoreCase(
+                    getEffectiveAuctionStatus()
+            )) {
+
+                showError(
+                        "Bidding is currently not live."
+                );
+
+                updateCountdown();
+
+                return;
+            }
+
+            // =================================================
+            // GET BIDS
+            // =================================================
+
+            List<BidModel> bids =
+                    bidController.getAuctionBids(
+                            auctionId
+                    );
+
+            boolean firstBid =
+                    bids == null ||
+                    bids.isEmpty();
+
+            double startingPrice =
+                    parseAmount(
+                            auction.getStartingPrice()
+                    );
+
             double currentBid =
-                    Double.parseDouble(
+                    parseAmount(
                             safe(
                                     auction.getCurrentBid(),
                                     auction.getStartingPrice()
                             )
                     );
 
-            if (bidAmount <= currentBid) {
+            // =================================================
+            // FIRST BID
+            // =================================================
 
-                showError(
-                        "Your bid must be higher than ₹" +
-                        currentBid +
-                        "."
-                );
+            if (firstBid) {
 
-                return;
+                if (bidAmount < startingPrice) {
+
+                    showError(
+                            "The first bid cannot be below " +
+                            "the starting price of ₹" +
+                            formatMoney(startingPrice) +
+                            "."
+                    );
+
+                    return;
+                }
+
             }
 
-            /*
-             * ACTUAL BACKEND CALL.
-             */
+            // =================================================
+            // SUBSEQUENT BID
+            // =================================================
+
+            else {
+
+                if (bidAmount <= currentBid) {
+
+                    showError(
+                            "Your bid must be strictly higher " +
+                            "than the current highest bid of ₹" +
+                            formatMoney(currentBid) +
+                            "."
+                    );
+
+                    return;
+                }
+            }
+
+            // =================================================
+            // PLACE BID
+            // =================================================
+
             boolean success =
                     bidController.placeBid(
                             auctionId,
@@ -1316,16 +2127,12 @@ public class AuctionDetails {
 
             if (success) {
 
-                /*
-                 * Fetch latest auction from Firestore.
-                 */
                 AuctionModel updated =
                         auctionController.getAuction(
                                 auctionId
                         );
 
                 if (updated != null) {
-
                     auction = updated;
                 }
 
@@ -1334,33 +2141,25 @@ public class AuctionDetails {
                 showSuccess(
                         "Your bid of ₹" +
                         amount.trim() +
-                        " was placed successfully."
+                        " was placed successfully!"
                 );
 
             } else {
 
-                /*
-                 * Another buyer may have placed
-                 * a higher bid or the auction may
-                 * have ended.
-                 */
-                AuctionModel latest =
+                AuctionModel refreshed =
                         auctionController.getAuction(
                                 auctionId
                         );
 
-                if (latest != null) {
-
-                    auction = latest;
+                if (refreshed != null) {
+                    auction = refreshed;
                 }
 
                 refreshPageData();
 
                 showError(
                         "Bid could not be placed. " +
-                        "The auction may have ended, " +
-                        "or another buyer may have placed " +
-                        "a higher bid."
+                        "The auction state may have changed."
                 );
             }
 
@@ -1370,6 +2169,920 @@ public class AuctionDetails {
                     "Please enter a valid numeric bid amount."
             );
         }
+    }
+
+    // =========================================================
+    // WINNER
+    // =========================================================
+
+    private boolean isWinner() {
+
+        if (auction == null) {
+            return false;
+        }
+
+        String winnerId =
+                auction.getWinnerId();
+
+        if (winnerId == null ||
+                winnerId.isBlank()) {
+
+            /*
+             * Some versions of your AuctionModel
+             * use highestBidderId before completion.
+             */
+            winnerId =
+                    auction.getHighestBidderId();
+        }
+
+        return buyerId != null &&
+                !buyerId.isBlank() &&
+                buyerId.equals(winnerId);
+    }
+
+    // =========================================================
+    // PAYMENT COMPLETED
+    // =========================================================
+
+    private boolean isPaymentCompleted() {
+
+        if (auction == null) {
+            return false;
+        }
+
+        return "PAID".equalsIgnoreCase(
+                auction.getPaymentStatus()
+        );
+    }
+
+    // =========================================================
+    // PAYMENT DIALOG
+    // =========================================================
+
+    private void showPaymentDialog() {
+
+        if (!isWinner()) {
+
+            showError(
+                    "Only the auction winner can make the payment."
+            );
+
+            return;
+        }
+
+        if (!"Completed".equalsIgnoreCase(
+                getEffectiveAuctionStatus()
+        )) {
+
+            showError(
+                    "Payment is available only after the auction ends."
+            );
+
+            return;
+        }
+
+        double winningAmount =
+                parseAmount(
+                        safe(
+                                auction.getWinningAmount(),
+                                auction.getCurrentBid()
+                        )
+                );
+
+        Dialog<ButtonType> dialog =
+                new Dialog<>();
+
+        dialog.setTitle(
+                "Auction Payment"
+        );
+
+        DialogPane pane =
+                dialog.getDialogPane();
+
+        VBox content =
+                new VBox(18);
+
+        content.setPrefWidth(
+                480
+        );
+
+        content.setPadding(
+                new Insets(24)
+        );
+
+        content.setStyle(
+                "-fx-background-color: " +
+                CARD_BG +
+                ";" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 12;" +
+                "-fx-background-radius: 12;"
+        );
+
+        Label title =
+                new Label(
+                        "💳 Complete Auction Payment"
+                );
+
+        title.setStyle(
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 18px;" +
+                "-fx-font-weight: bold;"
+        );
+
+        Label winner =
+                new Label(
+                        "🏆 You are the winning bidder"
+                );
+
+        winner.setStyle(
+                "-fx-text-fill: " +
+                GREEN_LIVE +
+                ";" +
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: bold;"
+        );
+
+        VBox amountBox =
+                new VBox(5);
+
+        amountBox.setPadding(
+                new Insets(16)
+        );
+
+        amountBox.setStyle(
+                "-fx-background-color: " +
+                CARD_INNER +
+                ";" +
+                "-fx-background-radius: 10;" +
+                "-fx-border-color: " +
+                ACCENT_PURPLE +
+                "55;" +
+                "-fx-border-radius: 10;"
+        );
+
+        Label amountTitle =
+                new Label(
+                        "WINNING AMOUNT"
+                );
+
+        amountTitle.setStyle(
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 10px;" +
+                "-fx-font-weight: bold;"
+        );
+
+        Label amount =
+                new Label(
+                        "₹ " +
+                        formatMoney(
+                                winningAmount
+                        )
+                );
+
+        amount.setStyle(
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 30px;" +
+                "-fx-font-weight: 900;"
+        );
+
+        amountBox.getChildren().addAll(
+                amountTitle,
+                amount
+        );
+
+        Label note =
+                new Label(
+                        "Your wallet will be checked only when " +
+                        "you confirm this payment."
+                );
+
+        note.setWrapText(
+                true
+        );
+
+        note.setStyle(
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 12px;"
+        );
+
+        content.getChildren().addAll(
+                title,
+                winner,
+                amountBox,
+                note
+        );
+
+        pane.setContent(
+                content
+        );
+
+        pane.setStyle(
+                "-fx-background-color: " +
+                CARD_BG +
+                ";"
+        );
+
+        ButtonType payType =
+                new ButtonType(
+                        "Pay Now",
+                        ButtonBar.ButtonData.OK_DONE
+                );
+
+        ButtonType cancelType =
+                new ButtonType(
+                        "Cancel",
+                        ButtonBar.ButtonData.CANCEL_CLOSE
+                );
+
+        pane.getButtonTypes().addAll(
+                payType,
+                cancelType
+        );
+
+        Button payButton =
+                (Button) pane.lookupButton(
+                        payType
+                );
+
+        payButton.setStyle(
+                "-fx-background-color: " +
+                ACCENT_PURPLE +
+                ";" +
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 10 24;" +
+                "-fx-background-radius: 8;" +
+                "-fx-cursor: hand;"
+        );
+
+        Button cancelButton =
+                (Button) pane.lookupButton(
+                        cancelType
+                );
+
+        cancelButton.setStyle(
+                "-fx-background-color: " +
+                CARD_INNER +
+                ";" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 10 20;" +
+                "-fx-background-radius: 8;" +
+                "-fx-border-radius: 8;"
+        );
+
+        dialog.showAndWait().ifPresent(
+                result -> {
+
+                    if (result == payType) {
+
+                        processAuctionPayment(
+                                winningAmount
+                        );
+                    }
+                }
+        );
+    }
+
+    // =========================================================
+    // PROCESS AUCTION PAYMENT
+    // =========================================================
+
+    private void processAuctionPayment(
+            double winningAmount
+    ) {
+
+        /*
+         * IMPORTANT:
+         *
+         * DO NOT check wallet while bidding.
+         *
+         * Wallet is checked only here, after
+         * the winner clicks Pay Now.
+         */
+
+        if (!isWinner()) {
+
+            showError(
+                    "Only the winner can make this payment."
+            );
+
+            return;
+        }
+
+        if (!"Completed".equalsIgnoreCase(
+                getEffectiveAuctionStatus()
+        )) {
+
+            showError(
+                    "Auction is not completed yet."
+            );
+
+            return;
+        }
+
+        if (isPaymentCompleted()) {
+
+            showInfo(
+                    "Payment Already Completed",
+                    "The auction payment has already been completed."
+            );
+
+            return;
+        }
+
+        /*
+         * =====================================================
+         * CONNECT THIS BLOCK TO YOUR EXISTING WALLET PAYMENT
+         * CONTROLLER.
+         * =====================================================
+         *
+         * Your existing backend already has the correct logic:
+         *
+         * 1. Verify auction is completed.
+         * 2. Verify buyer is winner.
+         * 3. Read winning amount.
+         * 4. Check wallet balance.
+         * 5. Deduct wallet.
+         * 6. Create payment record.
+         * 7. Mark auction payment status as PAID.
+         *
+         * Keep that logic in the controller/service.
+         */
+
+        boolean success =
+                payWinningAmountFromWallet(
+                        winningAmount
+                );
+
+        if (success) {
+
+            AuctionModel updated =
+                    auctionController.getAuction(
+                            auctionId
+                    );
+
+            if (updated != null) {
+                auction = updated;
+            }
+
+            refreshPageData();
+
+            showSuccess(
+                    "Payment of ₹" +
+                    formatMoney(
+                            winningAmount
+                    ) +
+                    " was completed successfully."
+            );
+
+            showContactDealerDialog();
+
+       } else {
+
+    double balance =
+            getBuyerWalletBalance();
+
+    showInsufficientBalance(
+            winningAmount,
+            balance
+    );
+}
+    }
+// =========================================================
+// INSUFFICIENT WALLET BALANCE
+// =========================================================
+
+private void showInsufficientBalance(
+        double amount,
+        double balance) {
+
+    double shortage =
+            amount - balance;
+
+    Dialog<ButtonType> dialog =
+            new Dialog<>();
+
+    dialog.setTitle(
+            "Insufficient Wallet Balance"
+    );
+
+    DialogPane pane =
+            dialog.getDialogPane();
+
+    VBox content =
+            new VBox(16);
+
+    content.setPrefWidth(
+            480
+    );
+
+    content.setPadding(
+            new Insets(24)
+    );
+
+    content.setStyle(
+            "-fx-background-color: " +
+            CARD_BG +
+            ";" +
+            "-fx-border-color: " +
+            RED_BADGE +
+            "88;" +
+            "-fx-border-width: 1.5;" +
+            "-fx-border-radius: 12;" +
+            "-fx-background-radius: 12;"
+    );
+
+    // =====================================================
+    // TITLE
+    // =====================================================
+
+    Label title =
+            new Label(
+                    "⚠  Insufficient Wallet Balance"
+            );
+
+    title.setStyle(
+            "-fx-text-fill: " +
+            TEXT_WHITE +
+            ";" +
+            "-fx-font-size: 18px;" +
+            "-fx-font-weight: bold;"
+    );
+
+    // =====================================================
+    // MESSAGE
+    // =====================================================
+
+    Label message =
+            new Label(
+                    "You do not have enough balance " +
+                    "to complete this auction payment."
+            );
+
+    message.setWrapText(
+            true
+    );
+
+    message.setStyle(
+            "-fx-text-fill: " +
+            TEXT_MUTED +
+            ";" +
+            "-fx-font-size: 13px;"
+    );
+
+    // =====================================================
+    // AMOUNT DETAILS
+    // =====================================================
+
+    VBox amountBox =
+            new VBox(10);
+
+    amountBox.setPadding(
+            new Insets(16)
+    );
+
+    amountBox.setStyle(
+            "-fx-background-color: " +
+            CARD_INNER +
+            ";" +
+            "-fx-background-radius: 10;" +
+            "-fx-border-color: " +
+            BORDER_COLOR +
+            ";" +
+            "-fx-border-radius: 10;"
+    );
+
+    HBox winningRow =
+            createWalletAmountRow(
+                    "Winning Amount",
+                    amount,
+                    TEXT_WHITE
+            );
+
+    HBox balanceRow =
+            createWalletAmountRow(
+                    "Wallet Balance",
+                    balance,
+                    ACCENT_LIGHT
+            );
+
+    HBox shortageRow =
+            createWalletAmountRow(
+                    "Amount Required",
+                    shortage,
+                    RED_BADGE
+            );
+
+    amountBox.getChildren().addAll(
+            winningRow,
+            balanceRow,
+            shortageRow
+    );
+
+    // =====================================================
+    // FOOTER
+    // =====================================================
+
+    Label footer =
+            new Label(
+                    "Please recharge your wallet before " +
+                    "paying for this auction."
+            );
+
+    footer.setWrapText(
+            true
+    );
+
+    footer.setStyle(
+            "-fx-text-fill: " +
+            TEXT_MUTED +
+            ";" +
+            "-fx-font-size: 12px;"
+    );
+
+    content.getChildren().addAll(
+            title,
+            message,
+            amountBox,
+            footer
+    );
+
+    pane.setContent(
+            content
+    );
+
+    pane.setStyle(
+            "-fx-background-color: " +
+            CARD_BG +
+            ";"
+    );
+
+    // =====================================================
+    // CLOSE BUTTON
+    // =====================================================
+
+    ButtonType closeType =
+            new ButtonType(
+                    "Close",
+                    ButtonBar.ButtonData.CANCEL_CLOSE
+            );
+
+    pane.getButtonTypes().add(
+            closeType
+    );
+
+    Button closeButton =
+            (Button) pane.lookupButton(
+                    closeType
+            );
+
+    closeButton.setStyle(
+            "-fx-background-color: " +
+            ACCENT_PURPLE +
+            ";" +
+            "-fx-text-fill: " +
+            TEXT_WHITE +
+            ";" +
+            "-fx-font-size: 13px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-padding: 10 24;" +
+            "-fx-background-radius: 8;" +
+            "-fx-cursor: hand;"
+    );
+
+    dialog.showAndWait();
+}
+private HBox createWalletAmountRow(
+        String labelText,
+        double amount,
+        String amountColor) {
+
+    HBox row =
+            new HBox();
+
+    row.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    Label label =
+            new Label(
+                    labelText
+            );
+
+    label.setStyle(
+            "-fx-text-fill: " +
+            TEXT_MUTED +
+            ";" +
+            "-fx-font-size: 12px;"
+    );
+
+    Region spacer =
+            new Region();
+
+    HBox.setHgrow(
+            spacer,
+            Priority.ALWAYS
+    );
+
+    Label value =
+            new Label(
+                    "₹ " +
+                    formatMoney(amount)
+            );
+
+    value.setStyle(
+            "-fx-text-fill: " +
+            amountColor +
+            ";" +
+            "-fx-font-size: 14px;" +
+            "-fx-font-weight: bold;"
+    );
+
+    row.getChildren().addAll(
+            label,
+            spacer,
+            value
+    );
+
+    return row;
+}
+private double getBuyerWalletBalance() {
+
+    if (buyerId == null ||
+            buyerId.isBlank()) {
+
+        return 0.0;
+    }
+
+    return walletController.getBalance(
+            buyerId
+    );
+}
+    // =========================================================
+    // WALLET PAYMENT
+    // =========================================================
+
+    private boolean payWinningAmountFromWallet(
+            double amount
+    ) {
+
+        /*
+         * Replace ONLY this method body with the exact
+         * wallet/payment controller method from your project.
+         *
+         * Do NOT move wallet checking into processBid().
+         *
+         * Example structure:
+         *
+         * AuctionPaymentController controller =
+         *         new AuctionPaymentController();
+         *
+         * return controller.payForAuction(
+         *         auctionId,
+         *         buyerId,
+         *         amount
+         * );
+         */
+
+        System.out.println(
+                "Auction payment requested."
+        );
+
+        System.out.println(
+                "Auction ID: " +
+                auctionId
+        );
+
+        System.out.println(
+                "Buyer ID: " +
+                buyerId
+        );
+
+        System.out.println(
+                "Amount: ₹" +
+                amount
+        );
+
+        /*
+         * IMPORTANT:
+         * Returning false here prevents a fake payment.
+         *
+         * Connect your existing wallet controller here.
+         */
+
+        return false;
+    }
+
+    // =========================================================
+    // CONTACT DEALER
+    // =========================================================
+
+    private void showContactDealerDialog() {
+
+        if (!isWinner()) {
+
+            showError(
+                    "Only the winner can contact the dealer."
+            );
+
+            return;
+        }
+
+        if (!isPaymentCompleted()) {
+
+            showError(
+                    "Please complete payment before contacting the dealer."
+            );
+
+            return;
+        }
+
+        Dialog<ButtonType> dialog =
+                new Dialog<>();
+
+        dialog.setTitle(
+                "Contact Dealer"
+        );
+
+        DialogPane pane =
+                dialog.getDialogPane();
+
+        VBox content =
+                new VBox(14);
+
+        content.setPrefWidth(
+                440
+        );
+
+        content.setPadding(
+                new Insets(24)
+        );
+
+        content.setStyle(
+                "-fx-background-color: " +
+                CARD_BG +
+                ";" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 12;" +
+                "-fx-background-radius: 12;"
+        );
+
+        Label title =
+                new Label(
+                        "✓ Payment Completed"
+                );
+
+        title.setStyle(
+                "-fx-text-fill: " +
+                GREEN_LIVE +
+                ";" +
+                "-fx-font-size: 18px;" +
+                "-fx-font-weight: bold;"
+        );
+
+        Label dealer =
+                new Label(
+                        "Dealer: " +
+                        safe(
+                                auction.getDealerId(),
+                                "Dealer"
+                        )
+                );
+
+        dealer.setStyle(
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 14px;" +
+                "-fx-font-weight: bold;"
+        );
+
+        Label message =
+                new Label(
+                        "You can now contact the dealer regarding " +
+                        "delivery and further transaction details."
+                );
+
+        message.setWrapText(
+                true
+        );
+
+        message.setStyle(
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 12px;"
+        );
+
+        content.getChildren().addAll(
+                title,
+                dealer,
+                message
+        );
+
+        pane.setContent(
+                content
+        );
+
+        pane.setStyle(
+                "-fx-background-color: " +
+                CARD_BG +
+                ";"
+        );
+
+        ButtonType contactType =
+                new ButtonType(
+                        "Contact Dealer",
+                        ButtonBar.ButtonData.OK_DONE
+                );
+
+        ButtonType closeType =
+                new ButtonType(
+                        "Close",
+                        ButtonBar.ButtonData.CANCEL_CLOSE
+                );
+
+        pane.getButtonTypes().addAll(
+                contactType,
+                closeType
+        );
+
+        Button contactButton =
+                (Button) pane.lookupButton(
+                        contactType
+                );
+
+        contactButton.setStyle(
+                "-fx-background-color: " +
+                ACCENT_PURPLE +
+                ";" +
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 10 24;" +
+                "-fx-background-radius: 8;"
+        );
+
+        dialog.showAndWait().ifPresent(
+                result -> {
+
+                    if (result == contactType) {
+
+                        contactDealer();
+                    }
+                }
+        );
+    }
+
+    // =========================================================
+    // CONTACT DEALER ACTION
+    // =========================================================
+
+    private void contactDealer() {
+
+        /*
+         * Connect this to your existing Dealer/contact/chat
+         * screen.
+         *
+         * The important rule is:
+         *
+         * WINNER + PAID = CONTACT ALLOWED
+         */
+
+        showInfo(
+                "Contact Dealer",
+                "You can now contact dealer " +
+                safe(
+                        auction.getDealerId(),
+                        ""
+                ) +
+                " regarding this auction."
+        );
     }
 
     // =========================================================
@@ -1384,7 +3097,6 @@ public class AuctionDetails {
                 );
 
         if (latest != null) {
-
             auction = latest;
         }
 
@@ -1402,17 +3114,344 @@ public class AuctionDetails {
         if (bidCountLabel != null) {
 
             bidCountLabel.setText(
-                    "Bids: " +
-                    auction.getBidCount()
+                    auction.getBidCount() +
+                    " Total Bids"
             );
         }
 
         if (statusLabel != null) {
-
             updateStatusLabel();
         }
 
         loadBidHistory();
+
+        updateBidButtonState();
+    }
+
+    // =========================================================
+    // DESCRIPTION
+    // =========================================================
+
+    private VBox createDescriptionSection() {
+
+        VBox box =
+                new VBox(10);
+
+        box.setPadding(
+                new Insets(24)
+        );
+
+        box.setStyle(
+                "-fx-background-color: " +
+                CARD_BG +
+                ";" +
+                "-fx-background-radius: 16;" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 16;"
+        );
+
+        Label title =
+                new Label(
+                        "Asset Overview & Details"
+                );
+
+        title.setStyle(
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 16px;" +
+                "-fx-font-weight: 700;"
+        );
+
+        Label desc =
+                new Label(
+                        safe(
+                                auction.getDescription(),
+                                "No detailed description provided."
+                        )
+                );
+
+        desc.setWrapText(
+                true
+        );
+
+        desc.setStyle(
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 13px;" +
+                "-fx-line-spacing: 4px;"
+        );
+
+        box.getChildren().addAll(
+                title,
+                desc
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // BID HISTORY
+    // =========================================================
+
+    private VBox createBidHistorySection() {
+
+        VBox box =
+                new VBox(14);
+
+        box.setPadding(
+                new Insets(24)
+        );
+
+        box.setStyle(
+                "-fx-background-color: " +
+                CARD_BG +
+                ";" +
+                "-fx-background-radius: 16;" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 16;"
+        );
+
+        Label title =
+                new Label(
+                        "Recent Activity & Bid Logs"
+                );
+
+        title.setStyle(
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 16px;" +
+                "-fx-font-weight: 700;"
+        );
+
+        bidHistoryBox =
+                new VBox(10);
+
+        loadBidHistory();
+
+        box.getChildren().addAll(
+                title,
+                bidHistoryBox
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // LOAD BID HISTORY
+    // =========================================================
+
+    private void loadBidHistory() {
+
+        if (bidHistoryBox == null) {
+            return;
+        }
+
+        bidHistoryBox
+                .getChildren()
+                .clear();
+
+        List<BidModel> bids =
+                bidController.getAuctionBids(
+                        auctionId
+                );
+
+        if (bids == null ||
+                bids.isEmpty()) {
+
+            Label empty =
+                    new Label(
+                            "No bids recorded yet. " +
+                            "Be the first to place an offer!"
+                    );
+
+            empty.setStyle(
+                    "-fx-text-fill: " +
+                    TEXT_MUTED +
+                    ";" +
+                    "-fx-font-size: 13px;" +
+                    "-fx-padding: 10 0;"
+            );
+
+            bidHistoryBox
+                    .getChildren()
+                    .add(
+                            empty
+                    );
+
+            return;
+        }
+
+        bids.sort(
+                Comparator.comparing(
+                        BidModel::getBidTime,
+                        Comparator.nullsLast(
+                                Comparator.reverseOrder()
+                        )
+                )
+        );
+
+        for (BidModel bid : bids) {
+
+            bidHistoryBox
+                    .getChildren()
+                    .add(
+                            createBidRow(
+                                    bid
+                            )
+                    );
+        }
+    }
+
+    // =========================================================
+    // BID ROW
+    // =========================================================
+
+    private HBox createBidRow(
+            BidModel bid
+    ) {
+
+        HBox row =
+                new HBox(14);
+
+        row.setPadding(
+                new Insets(
+                        12,
+                        16,
+                        12,
+                        16
+                )
+        );
+
+        row.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        row.setStyle(
+                "-fx-background-color: " +
+                CARD_INNER +
+                ";" +
+                "-fx-background-radius: 10;" +
+                "-fx-border-color: " +
+                BORDER_COLOR +
+                ";" +
+                "-fx-border-radius: 10;"
+        );
+
+        Label badge =
+                new Label(
+                        "👤"
+                );
+
+        badge.setStyle(
+                "-fx-font-size: 14px;"
+        );
+
+        VBox details =
+                new VBox(2);
+
+        Label buyer =
+                new Label(
+                        "Buyer #" +
+                        maskBuyerId(
+                                bid.getBuyerId()
+                        )
+                );
+
+        buyer.setStyle(
+                "-fx-text-fill: " +
+                TEXT_WHITE +
+                ";" +
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: 600;"
+        );
+
+        Label time =
+                new Label(
+                        formatDateTime(
+                                bid.getBidTime()
+                        )
+                );
+
+        time.setStyle(
+                "-fx-text-fill: " +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size: 11px;"
+        );
+
+        details.getChildren().addAll(
+                buyer,
+                time
+        );
+
+        Region spacer =
+                new Region();
+
+        HBox.setHgrow(
+                spacer,
+                Priority.ALWAYS
+        );
+
+        Label amount =
+                new Label(
+                        "₹ " +
+                        safe(
+                                bid.getBidAmount(),
+                                "0"
+                        )
+                );
+
+        amount.setStyle(
+                "-fx-text-fill: " +
+                ACCENT_LIGHT +
+                ";" +
+                "-fx-font-size: 14px;" +
+                "-fx-font-weight: bold;"
+        );
+
+        row.getChildren().addAll(
+                badge,
+                details,
+                spacer,
+                amount
+        );
+
+        return row;
+    }
+
+    // =========================================================
+    // MASK BUYER
+    // =========================================================
+
+    private String maskBuyerId(
+            String buyerId
+    ) {
+
+        if (buyerId == null ||
+                buyerId.isBlank()) {
+
+            return "Anonymous";
+        }
+
+        if (buyerId.length() <= 4) {
+            return "****";
+        }
+
+        return buyerId.substring(
+                0,
+                2
+        ) +
+        "****" +
+        buyerId.substring(
+                buyerId.length() - 2
+        );
     }
 
     // =========================================================
@@ -1420,6 +3459,10 @@ public class AuctionDetails {
     // =========================================================
 
     private void goBack() {
+
+        if (countdownTimeline != null) {
+            countdownTimeline.stop();
+        }
 
         if (user == null) {
 
@@ -1449,11 +3492,84 @@ public class AuctionDetails {
     }
 
     // =========================================================
-    // DATE FORMAT
+    // FORMAT DURATION
+    // =========================================================
+
+    private String formatDuration(
+            Duration duration
+    ) {
+
+        long seconds =
+                duration.getSeconds();
+
+        if (seconds <= 0) {
+            return "00:00:00";
+        }
+
+        long days =
+                seconds / 86400;
+
+        long hours =
+                (seconds % 86400) / 3600;
+
+        long minutes =
+                (seconds % 3600) / 60;
+
+        long secs =
+                seconds % 60;
+
+        if (days > 0) {
+
+            return String.format(
+                    "%dd %02dh %02dm %02ds",
+                    days,
+                    hours,
+                    minutes,
+                    secs
+            );
+        }
+
+        return String.format(
+                "%02d:%02d:%02d",
+                hours,
+                minutes,
+                secs
+        );
+    }
+
+    // =========================================================
+    // PARSE DATE
+    // =========================================================
+
+    private LocalDateTime parseDateTime(
+            String value
+    ) {
+
+        if (value == null ||
+                value.isBlank()) {
+
+            return null;
+        }
+
+        try {
+
+            return LocalDateTime.parse(
+                    value
+            );
+
+        } catch (Exception e) {
+
+            return null;
+        }
+    }
+
+    // =========================================================
+    // FORMAT DATE
     // =========================================================
 
     private String formatDateTime(
-            String value) {
+            String value
+    ) {
 
         if (value == null ||
                 value.isBlank()) {
@@ -1468,13 +3584,10 @@ public class AuctionDetails {
                             value
                     );
 
-            DateTimeFormatter formatter =
+            return dateTime.format(
                     DateTimeFormatter.ofPattern(
                             "dd MMM yyyy, hh:mm a"
-                    );
-
-            return dateTime.format(
-                    formatter
+                    )
             );
 
         } catch (DateTimeParseException e) {
@@ -1484,40 +3597,13 @@ public class AuctionDetails {
     }
 
     // =========================================================
-    // HELPERS
+    // LOCATION
     // =========================================================
-
-    private Label detailLabel(
-            String title,
-            String value) {
-
-        Label label =
-                new Label(
-                        title +
-                        "\n" +
-                        safe(
-                                value,
-                                "-"
-                        )
-                );
-
-        label.setWrapText(
-                true
-        );
-
-        label.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:12px;"
-        );
-
-        return label;
-    }
 
     private String location(
             String city,
-            String state) {
+            String state
+    ) {
 
         if (city == null ||
                 city.isBlank()) {
@@ -1539,9 +3625,54 @@ public class AuctionDetails {
                 state;
     }
 
+    // =========================================================
+    // PARSE AMOUNT
+    // =========================================================
+
+    private double parseAmount(
+            String value
+    ) {
+
+        if (value == null ||
+                value.isBlank()) {
+
+            return 0.0;
+        }
+
+        try {
+
+            return Double.parseDouble(
+                    value.trim()
+            );
+
+        } catch (Exception e) {
+
+            return 0.0;
+        }
+    }
+
+    // =========================================================
+    // FORMAT MONEY
+    // =========================================================
+
+    private String formatMoney(
+            double amount
+    ) {
+
+        return String.format(
+                "%.0f",
+                amount
+        );
+    }
+
+    // =========================================================
+    // SAFE
+    // =========================================================
+
     private String safe(
             String value,
-            String fallback) {
+            String fallback
+    ) {
 
         return value == null ||
                 value.isBlank()
@@ -1549,8 +3680,13 @@ public class AuctionDetails {
                 : value;
     }
 
+    // =========================================================
+    // SUCCESS
+    // =========================================================
+
     private void showSuccess(
-            String message) {
+            String message
+    ) {
 
         Alert alert =
                 new Alert(
@@ -1569,19 +3705,30 @@ public class AuctionDetails {
                 message
         );
 
+        stylePopupAlert(
+                alert,
+                GREEN_LIVE
+        );
+
         alert.showAndWait();
     }
 
-    private void showError(
-            String message) {
+    // =========================================================
+    // INFO
+    // =========================================================
+
+    private void showInfo(
+            String title,
+            String message
+    ) {
 
         Alert alert =
                 new Alert(
-                        Alert.AlertType.ERROR
+                        Alert.AlertType.INFORMATION
                 );
 
         alert.setTitle(
-                "Auction"
+                title
         );
 
         alert.setHeaderText(
@@ -1592,6 +3739,108 @@ public class AuctionDetails {
                 message
         );
 
+        stylePopupAlert(
+                alert,
+                ACCENT_PURPLE
+        );
+
         alert.showAndWait();
+    }
+
+    // =========================================================
+    // ERROR
+    // =========================================================
+
+    private void showError(
+            String message
+    ) {
+
+        Alert alert =
+                new Alert(
+                        Alert.AlertType.ERROR
+                );
+
+        alert.setTitle(
+                "Notice"
+        );
+
+        alert.setHeaderText(
+                null
+        );
+
+        alert.setContentText(
+                message
+        );
+
+        stylePopupAlert(
+                alert,
+                RED_BADGE
+        );
+
+        alert.showAndWait();
+    }
+
+    // =========================================================
+    // ALERT STYLE
+    // =========================================================
+
+    private void stylePopupAlert(
+            Alert alert,
+            String accentColor
+    ) {
+
+        DialogPane pane =
+                alert.getDialogPane();
+
+        pane.setStyle(
+                "-fx-background-color: " +
+                CARD_BG +
+                ";" +
+                "-fx-border-color: " +
+                accentColor +
+                "88;" +
+                "-fx-border-width: 1.5;" +
+                "-fx-border-radius: 12;" +
+                "-fx-background-radius: 12;"
+        );
+
+        Label content =
+                (Label) pane.lookup(
+                        ".content"
+                );
+
+        if (content != null) {
+
+            content.setStyle(
+                    "-fx-text-fill: " +
+                    TEXT_WHITE +
+                    ";" +
+                    "-fx-font-size: 14px;" +
+                    "-fx-font-weight: 500;" +
+                    "-fx-padding: 10 0 10 0;"
+            );
+        }
+
+        Button okBtn =
+                (Button) pane.lookupButton(
+                        ButtonType.OK
+                );
+
+        if (okBtn != null) {
+
+            okBtn.setStyle(
+                    "-fx-background-color: " +
+                    ACCENT_PURPLE +
+                    ";" +
+                    "-fx-text-fill: " +
+                    TEXT_WHITE +
+                    ";" +
+                    "-fx-font-size: 13px;" +
+                    "-fx-font-weight: bold;" +
+                    "-fx-padding: 8 20;" +
+                    "-fx-background-radius: 8;" +
+                    "-fx-cursor: hand;"
+            );
+        }
     }
 }
