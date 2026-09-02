@@ -257,73 +257,141 @@ public class Dashboard {
             String title,
             String description) {
 
-        Label valueLabel =
-                new Label(
-                        value
-                );
-
+        Label valueLabel = new Label(value);
         valueLabel.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:24px;" +
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-font-size:25px;" +
                 "-fx-font-weight:bold;"
         );
 
-        Label titleLabel =
-                new Label(
-                        title
-                );
-
+        Label titleLabel = new Label(title);
         titleLabel.setStyle(
-                "-fx-text-fill:#D6D2DE;" +
-                "-fx-font-size:12px;"
+                "-fx-text-fill:#E5E1EA;" +
+                "-fx-font-size:14px;" +
+                "-fx-font-weight:bold;"
         );
 
-        Label descriptionLabel =
-                new Label(
-                        description
-                );
-
+        Label descriptionLabel = new Label(description);
         descriptionLabel.setStyle(
-                "-fx-text-fill:" +
-                PURPLE +
-                ";" +
-                "-fx-font-size:10px;"
+                "-fx-text-fill:" + getCardAccent(title) + ";" +
+                "-fx-font-size:11px;"
         );
 
-        VBox card =
-                new VBox(
-                        5,
-                        valueLabel,
-                        titleLabel,
-                        descriptionLabel
-                );
+        VBox card = new VBox(6, valueLabel, titleLabel, descriptionLabel);
+        card.setPadding(new Insets(16));
+        card.setMinHeight(105);
+        card.setMaxWidth(Double.MAX_VALUE);
 
-        card.setPadding(
-                new Insets(16)
-        );
+        String accent = getCardAccent(title);
 
-        card.setMinHeight(
-                105
-        );
-
-        card.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
+        // NORMAL CARD - clean dark card with only a thin accent border
         card.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:10;" +
-                "-fx-background-radius:10;"
+                "-fx-background-color:" + CARD + ";" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:12;" +
+                "-fx-background-radius:12;" +
+                "-fx-cursor:hand;"
         );
+
+        // SOFT HOVER - small zoom + subtle glow, not a large neon halo
+        card.setOnMouseEntered(e -> {
+
+            card.setScaleX(1.015);
+            card.setScaleY(1.015);
+
+            card.setStyle(
+                    "-fx-background-color:#12101C;" +
+                    "-fx-border-color:" + accent + ";" +
+                    "-fx-border-width:1.5;" +
+                    "-fx-border-radius:12;" +
+                    "-fx-background-radius:12;" +
+                    "-fx-effect:dropshadow(gaussian," + accent + ",8,0.28,0,0);" +
+                    "-fx-cursor:hand;"
+            );
+
+            valueLabel.setStyle(
+                    "-fx-text-fill:#FFFFFF;" +
+                    "-fx-font-size:26px;" +
+                    "-fx-font-weight:bold;"
+            );
+
+            titleLabel.setStyle(
+                    "-fx-text-fill:#FFFFFF;" +
+                    "-fx-font-size:14px;" +
+                    "-fx-font-weight:bold;"
+            );
+
+            descriptionLabel.setStyle(
+                    "-fx-text-fill:" + accent + ";" +
+                    "-fx-font-size:11px;" +
+                    "-fx-font-weight:bold;"
+            );
+        });
+
+        card.setOnMouseExited(e -> {
+
+            card.setScaleX(1.0);
+            card.setScaleY(1.0);
+
+            card.setStyle(
+                    "-fx-background-color:" + CARD + ";" +
+                    "-fx-border-color:" + BORDER + ";" +
+                    "-fx-border-width:1;" +
+                    "-fx-border-radius:12;" +
+                    "-fx-background-radius:12;" +
+                    "-fx-cursor:hand;"
+            );
+
+            valueLabel.setStyle(
+                    "-fx-text-fill:" + WHITE + ";" +
+                    "-fx-font-size:25px;" +
+                    "-fx-font-weight:bold;"
+            );
+
+            titleLabel.setStyle(
+                    "-fx-text-fill:#E5E1EA;" +
+                    "-fx-font-size:14px;" +
+                    "-fx-font-weight:bold;"
+            );
+
+            descriptionLabel.setStyle(
+                    "-fx-text-fill:" + accent + ";" +
+                    "-fx-font-size:11px;"
+            );
+        });
 
         return card;
+    }
+
+    // Different accent for each dashboard card. Backend/data calls are untouched.
+    private String getCardAccent(String title) {
+
+        if ("Total Users".equals(title)) {
+            return "#A855F7";
+        }
+
+        if ("Total Dealers".equals(title)) {
+            return "#3B82F6";
+        }
+
+        if ("Total Listings".equals(title)) {
+            return "#F59E0B";
+        }
+
+        if ("Active Auctions".equals(title)) {
+            return "#10B981";
+        }
+
+        if ("Completed Auctions".equals(title)) {
+            return "#06B6D4";
+        }
+
+        if ("Pending Verification".equals(title)) {
+            return "#EC4899";
+        }
+
+        return PURPLE;
     }
 
     private HBox createMiddleSection() {
@@ -376,7 +444,11 @@ public class Dashboard {
         );
 
         chart.setPrefHeight(
-                300
+                245
+        );
+
+        chart.setMinHeight(
+                225
         );
 
         XYChart.Series<String, Number> created =
@@ -438,7 +510,7 @@ public class Dashboard {
                 "-fx-text-fill:" +
                 WHITE +
                 ";" +
-                "-fx-font-size:15px;" +
+                "-fx-font-size:19px;" +
                 "-fx-font-weight:bold;"
         );
 
@@ -471,8 +543,10 @@ public class Dashboard {
         );
 
         box.setPrefWidth(
-                300
+                285
         );
+
+        box.setMinHeight(225);
 
         box.setStyle(
                 "-fx-background-color:" +
@@ -481,8 +555,10 @@ public class Dashboard {
                 "-fx-border-color:" +
                 BORDER +
                 ";" +
+                "-fx-border-width:1;" +
                 "-fx-border-radius:10;" +
-                "-fx-background-radius:10;"
+                "-fx-background-radius:10;" +
+                "-fx-cursor:hand;"
         );
 
         return box;
@@ -501,7 +577,7 @@ public class Dashboard {
                 "-fx-text-fill:" +
                 GREY +
                 ";" +
-                "-fx-font-size:11px;"
+                "-fx-font-size:14px;"
         );
 
         Region spacer =
@@ -521,7 +597,7 @@ public class Dashboard {
                 "-fx-text-fill:" +
                 WHITE +
                 ";" +
-                "-fx-font-size:13px;" +
+                "-fx-font-size:16px;" +
                 "-fx-font-weight:bold;"
         );
 
@@ -545,53 +621,60 @@ public class Dashboard {
     }
 
     private VBox chartCard(
-            String title,
-            javafx.scene.Node node) {
+        String title,
+        javafx.scene.Node node) {
 
-        Label label =
-                new Label(
-                        title
-                );
+    Label label =
+            new Label(
+                    title
+            );
 
-        label.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:14px;" +
-                "-fx-font-weight:bold;"
-        );
+    label.setStyle(
+            "-fx-text-fill:" +
+            WHITE +
+            ";" +
+            "-fx-font-size:15px;" +
+            "-fx-font-weight:bold;"
+    );
 
-        VBox box =
-                new VBox(
-                        10,
-                        label,
-                        node
-                );
+    VBox box =
+            new VBox(
+                    10,
+                    label,
+                    node
+            );
 
-        box.setPadding(
-                new Insets(16)
-        );
+    box.setPadding(
+            new Insets(16)
+    );
 
-        box.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:10;" +
-                "-fx-background-radius:10;"
-        );
+    // NORMAL
+    box.setStyle(
+            "-fx-background-color:" +
+            CARD +
+            ";" +
+            "-fx-border-color:" +
+            BORDER +
+            ";" +
+            "-fx-border-width:1;" +
+            "-fx-border-radius:10;" +
+            "-fx-background-radius:10;" +
+            "-fx-cursor:hand;"
+    );
 
-        return box;
-    }
+    return box;
+}
 
     private VBox createRecentActivity() {
 
         recentActivity =
                 new VBox(
-                        8
+                        10
                 );
+
+        recentActivity.setPadding(
+                new Insets(0, 0, 18, 0)
+        );
 
         Label title =
                 new Label(
@@ -602,7 +685,7 @@ public class Dashboard {
                 "-fx-text-fill:" +
                 WHITE +
                 ";" +
-                "-fx-font-size:15px;" +
+                "-fx-font-size:19px;" +
                 "-fx-font-weight:bold;"
         );
 
@@ -627,7 +710,7 @@ public class Dashboard {
                 );
 
         card.setPadding(
-                new Insets(15)
+                new Insets(14, 16, 14, 16)
         );
 
         card.setStyle(
@@ -637,8 +720,10 @@ public class Dashboard {
                 "-fx-border-color:" +
                 BORDER +
                 ";" +
+                "-fx-border-width:1;" +
                 "-fx-border-radius:10;" +
-                "-fx-background-radius:10;"
+                "-fx-background-radius:10;" +
+                "-fx-cursor:hand;"
         );
 
         int count = 0;
@@ -715,6 +800,8 @@ public class Dashboard {
         recentActivity.getChildren().add(
                 card
         );
+
+        recentActivity.setMinHeight(235);
     }
 
     private HBox activityRow(
@@ -731,7 +818,8 @@ public class Dashboard {
                 "-fx-text-fill:" +
                 PURPLE +
                 ";" +
-                "-fx-font-size:10px;"
+                "-fx-font-size:12px;" +
+                "-fx-font-weight:bold;"
         );
 
         Label nameLabel =
@@ -743,7 +831,8 @@ public class Dashboard {
                 "-fx-text-fill:" +
                 WHITE +
                 ";" +
-                "-fx-font-size:11px;"
+                "-fx-font-size:14px;" +
+                "-fx-font-weight:bold;"
         );
 
         Region spacer =
@@ -763,7 +852,7 @@ public class Dashboard {
                 "-fx-text-fill:" +
                 GREY +
                 ";" +
-                "-fx-font-size:10px;"
+                "-fx-font-size:12px;"
         );
 
         HBox row =
@@ -780,7 +869,34 @@ public class Dashboard {
         );
 
         row.setPadding(
-                new Insets(8)
+                new Insets(11, 10, 11, 10)
+        );
+
+        row.setMinHeight(44);
+
+        row.setStyle(
+                "-fx-background-color:#0D101B;" +
+                "-fx-background-radius:8;" +
+                "-fx-border-color:#242033;" +
+                "-fx-border-width:0 0 1 0;"
+        );
+
+        row.setOnMouseEntered(e ->
+                row.setStyle(
+                        "-fx-background-color:#151122;" +
+                        "-fx-background-radius:8;" +
+                        "-fx-border-color:#3A2B4D;" +
+                        "-fx-border-width:0 0 1 0;"
+                )
+        );
+
+        row.setOnMouseExited(e ->
+                row.setStyle(
+                        "-fx-background-color:#0D101B;" +
+                        "-fx-background-radius:8;" +
+                        "-fx-border-color:#242033;" +
+                        "-fx-border-width:0 0 1 0;"
+                )
         );
 
         return row;
@@ -910,7 +1026,7 @@ public class Dashboard {
                     "-fx-text-fill:" +
                     WHITE +
                     ";" +
-                    "-fx-font-size:15px;" +
+                    "-fx-font-size:19px;" +
                     "-fx-font-weight:bold;"
             );
 

@@ -60,6 +60,7 @@ public class Listings {
 
     private ListingModel selectedListing;
 
+
     public BorderPane getlistingScene() {
 
         BorderPane root =
@@ -89,7 +90,10 @@ public class Listings {
 
         cardsGrid =
                 new GridPane();
-                cardsGrid.setAlignment(Pos.CENTER);
+
+        cardsGrid.setAlignment(
+                Pos.CENTER
+        );
 
         cardsGrid.setHgap(
                 18
@@ -199,6 +203,7 @@ public class Listings {
         return root;
     }
 
+
     private HBox createTopBar() {
 
         Label title =
@@ -250,13 +255,13 @@ public class Listings {
         Button reject =
                 button(
                         "✕ Reject",
-                        "#4A1825"
+                        "#b31f1f"
                 );
 
         Button delete =
                 button(
                         "Delete",
-                        "#35121B"
+                        "#b31f1f"
                 );
 
         Button refresh =
@@ -298,6 +303,7 @@ public class Listings {
 
         return bar;
     }
+
 
     private HBox createFilterBar() {
 
@@ -370,6 +376,7 @@ public class Listings {
         );
     }
 
+
     private ComboBox<String> combo(
             String first) {
 
@@ -400,11 +407,87 @@ public class Listings {
                 CARD_BORDER +
                 ";" +
                 "-fx-border-radius:8;" +
-                "-fx-background-radius:8;"
+                "-fx-background-radius:8;" +
+                "-fx-font-size:13px;"
         );
+
+        combo.setButtonCell(
+                new javafx.scene.control.ListCell<String>() {
+
+            @Override
+            protected void updateItem(
+                    String item,
+                    boolean empty) {
+
+                super.updateItem(
+                        item,
+                        empty
+                );
+
+                if (empty || item == null) {
+
+                    setText(null);
+
+                } else {
+
+                    setText(item);
+
+                    setTextFill(
+                            Color.WHITE
+                    );
+
+                    setStyle(
+                            "-fx-background-color:" +
+                            FIELD +
+                            ";" +
+                            "-fx-text-fill:#FFFFFF;" +
+                            "-fx-font-size:13px;"
+                    );
+                }
+            }
+        });
+
+
+        combo.setCellFactory(
+                cb ->
+                new javafx.scene.control.ListCell<String>() {
+
+            @Override
+            protected void updateItem(
+                    String item,
+                    boolean empty) {
+
+                super.updateItem(
+                        item,
+                        empty
+                );
+
+                if (empty || item == null) {
+
+                    setText(null);
+
+                } else {
+
+                    setText(item);
+
+                    setTextFill(
+                            Color.WHITE
+                    );
+
+                    setStyle(
+                            "-fx-background-color:" +
+                            CARD_BG +
+                            ";" +
+                            "-fx-text-fill:#FFFFFF;" +
+                            "-fx-font-size:13px;"
+                    );
+                }
+            }
+        });
 
         return combo;
     }
+
 
     private void loadListings() {
 
@@ -422,6 +505,7 @@ public class Listings {
 
         applyFilters();
     }
+
 
     private void applyFilters() {
 
@@ -445,8 +529,10 @@ public class Listings {
         filteredListings =
                 new ArrayList<>();
 
-        for (ListingModel listing :
-                allListings) {
+        for (
+                ListingModel listing :
+                allListings
+        ) {
 
             if (!matchesSearch(
                     listing,
@@ -491,6 +577,7 @@ public class Listings {
 
         refreshCards();
     }
+
 
     private void refreshCards() {
 
@@ -571,411 +658,174 @@ public class Listings {
             int row =
                     i / 4;
 
-           VBox card =
-        createListingCard(
-                listing
-        );
+            VBox card =
+                    createListingCard(
+                            listing
+                    );
 
-GridPane.setHalignment(
-        card,
-        javafx.geometry.HPos.CENTER
-);
+            GridPane.setHalignment(
+                    card,
+                    javafx.geometry.HPos.CENTER
+            );
 
-cardsGrid.add(
-        card,
-        column,
-        row
-);
+            cardsGrid.add(
+                    card,
+                    column,
+                    row
+            );
         }
     }
 
-   private VBox createListingCard(
-        ListingModel listing) {
 
-    VBox card =
-            new VBox(
-                    14
-            );
+    private VBox createListingCard(
+            ListingModel listing) {
 
-    card.setPrefWidth(
-            300
-    );
-
-    card.setMaxWidth(
-            300
-    );
-
-    String normal =
-            "-fx-background-color:" +
-            CARD_BG +
-            ";" +
-            "-fx-background-radius:16;" +
-            "-fx-border-color:" +
-            CARD_BORDER +
-            ";" +
-            "-fx-border-radius:16;" +
-            "-fx-border-width:1.5px;";
-
-    String hover =
-            "-fx-background-color:#170F26;" +
-            "-fx-background-radius:16;" +
-            "-fx-border-color:#8B5CF6;" +
-            "-fx-border-radius:16;" +
-            "-fx-border-width:1.5px;";
-
-    card.setStyle(
-            normal
-    );
-
-    DropShadow normalShadow =
-            new DropShadow(
-                    10,
-                    Color.web(
-                            "#000000",
-                            0.40
-                    )
-            );
-
-    normalShadow.setOffsetY(
-            4
-    );
-
-    DropShadow hoverShadow =
-            new DropShadow(
-                    22,
-                    Color.web(
-                            "#8B5CF6",
-                            0.50
-                    )
-            );
-
-    hoverShadow.setOffsetY(
-            4
-    );
-
-    card.setEffect(
-            normalShadow
-    );
-
-    ScaleTransition transition =
-            new ScaleTransition(
-                    Duration.millis(
-                            140
-                    ),
-                    card
-            );
-
-    card.setOnMouseEntered(
-            e -> {
-
-                if (isSelected(
-                        listing
-                )) {
-                    return;
-                }
-
-                transition.stop();
-
-                transition.setToX(
-                        1.02
+        VBox card =
+                new VBox(
+                        14
                 );
 
-                transition.setToY(
-                        1.02
+        card.setPrefWidth(
+                300
+        );
+
+        card.setMaxWidth(
+                300
+        );
+
+
+        String normal =
+                "-fx-background-color:" +
+                CARD_BG +
+                ";" +
+                "-fx-background-radius:16;" +
+                "-fx-border-color:" +
+                CARD_BORDER +
+                ";" +
+                "-fx-border-radius:16;" +
+                "-fx-border-width:1.5px;";
+
+
+        /*
+         * DIFFERENT GLOW FOR EACH CATEGORY
+         */
+        String glowColor =
+                getListingGlowColor(
+                        listing.getCategory()
                 );
 
-                transition.play();
 
-                card.setStyle(
-                        hover
+        String hover =
+                "-fx-background-color:#170F26;" +
+                "-fx-background-radius:16;" +
+                "-fx-border-color:" +
+                glowColor +
+                ";" +
+                "-fx-border-radius:16;" +
+                "-fx-border-width:1.5px;";
+
+
+        card.setStyle(
+                normal
+        );
+
+
+        DropShadow normalShadow =
+                new DropShadow(
+                        10,
+                        Color.web(
+                                "#000000",
+                                0.40
+                        )
                 );
 
-                card.setEffect(
-                        hoverShadow
-                );
-            }
-    );
+        normalShadow.setOffsetY(
+                4
+        );
 
-    card.setOnMouseExited(
-            e -> {
 
-                if (isSelected(
-                        listing
-                )) {
-                    return;
-                }
-
-                transition.stop();
-
-                transition.setToX(
-                        1
+        DropShadow hoverShadow =
+                new DropShadow(
+                        22,
+                        Color.web(
+                                glowColor,
+                                0.50
+                        )
                 );
 
-                transition.setToY(
-                        1
+        hoverShadow.setOffsetY(
+                4
+        );
+
+
+        card.setEffect(
+                normalShadow
+        );
+
+
+        ScaleTransition transition =
+                new ScaleTransition(
+                        Duration.millis(
+                                140
+                        ),
+                        card
                 );
 
-                transition.play();
 
-                card.setStyle(
-                        normal
-                );
+        card.setOnMouseEntered(
+                e -> {
 
-                card.setEffect(
-                        normalShadow
-                );
-            }
-    );
-
-    StackPane image =
-            createImagePreview(
-                    listing
-            );
-
-    HBox badge =
-            new HBox(
-                    createStatusBadge(
-                            listing.getStatus()
-                    )
-            );
-
-    badge.setAlignment(
-            Pos.TOP_RIGHT
-    );
-
-    badge.setPadding(
-            new Insets(
-                    8
-            )
-    );
-
-    image.getChildren()
-            .add(
-                    badge
-            );
-
-    Label asset =
-            new Label(
-                    safe(
-                            listing.getAssetName()
-                    )
-            );
-
-    asset.setWrapText(
-            true
-    );
-
-    asset.setStyle(
-            "-fx-text-fill:" +
-            TEXT_PRIMARY +
-            ";" +
-            "-fx-font-size:16px;" +
-            "-fx-font-weight:700;"
-    );
-
-    Label category =
-            createCategoryBadge(
-                    safe(
-                            listing.getCategory()
-                    )
-            );
-
-    HBox titleRow =
-            new HBox(
-                    8,
-                    asset,
-                    category
-            );
-
-    titleRow.setAlignment(
-            Pos.CENTER_LEFT
-    );
-
-    titleRow.setMaxWidth(
-            Double.MAX_VALUE
-    );
-
-    HBox.setHgrow(
-            asset,
-            Priority.ALWAYS
-    );
-
-    Label id =
-            new Label(
-                    "ID: #" +
-                    safe(
-                            listing.getListingId()
-                    )
-            );
-
-    id.setStyle(
-            "-fx-text-fill:" +
-            TEXT_DIM +
-            ";" +
-            "-fx-font-size:11px;"
-    );
-
-    VBox priceBox =
-            new VBox(
-                    4
-            );
-
-    priceBox.setMaxWidth(
-            Double.MAX_VALUE
-    );
-
-    priceBox.setPadding(
-            new Insets(
-                    10,
-                    12,
-                    10,
-                    12
-            )
-    );
-
-    priceBox.setStyle(
-            "-fx-background-color:#0A0D18;" +
-            "-fx-background-radius:10;" +
-            "-fx-border-color:#192033;" +
-            "-fx-border-radius:10;"
-    );
-
-    Label priceTitle =
-            new Label(
-                    "LISTING PRICE"
-            );
-
-    priceTitle.setStyle(
-            "-fx-text-fill:" +
-            TEXT_MUTED +
-            ";" +
-            "-fx-font-size:11px;"
-    );
-
-    Label price =
-            new Label(
-                    "₹" +
-                    safe(
-                            listing.getStartingPrice()
-                    )
-            );
-
-    price.setStyle(
-            "-fx-text-fill:#38BDF8;" +
-            "-fx-font-size:18px;" +
-            "-fx-font-weight:800;"
-    );
-
-    priceBox.getChildren().addAll(
-            priceTitle,
-            price
-    );
-
-    Label dealer =
-            new Label(
-                    "Dealer: " +
-                    safe(
-                            listing.getDealerId()
-                    )
-            );
-
-    dealer.setStyle(
-            "-fx-text-fill:" +
-            TEXT_MUTED +
-            ";" +
-            "-fx-font-size:10.5px;"
-    );
-
-    Label location =
-            new Label(
-                    "📍  " +
-                    getLocation(
+                    if (isSelected(
                             listing
-                    )
-            );
+                    )) {
 
-    location.setStyle(
-            "-fx-text-fill:" +
-            TEXT_MUTED +
-            ";" +
-            "-fx-font-size:10.5px;"
-    );
+                        return;
+                    }
 
-    Label verification =
-            new Label(
-                    "Verification: " +
-                    safe(
-                            listing.getVerificationStatus()
-                    )
-            );
+                    transition.stop();
 
-    verification.setStyle(
-            "-fx-text-fill:" +
-            getVerificationColor(
-                    listing.getVerificationStatus()
-            ) +
-            ";" +
-            "-fx-font-size:10.5px;" +
-            "-fx-font-weight:bold;"
-    );
+                    transition.setToX(
+                            1.02
+                    );
 
-    Label views =
-            new Label(
-                    "Views: " +
-                    listing.getViewCount()
-            );
+                    transition.setToY(
+                            1.02
+                    );
 
-    views.setStyle(
-            "-fx-text-fill:" +
-            TEXT_DIM +
-            ";" +
-            "-fx-font-size:10px;"
-    );
+                    transition.play();
 
-    VBox content =
-            new VBox(
-                    12
-            );
+                    card.setStyle(
+                            hover
+                    );
 
-    content.setPadding(
-            new Insets(
-                    0,
-                    14,
-                    10,
-                    14
-            )
-    );
+                    card.setEffect(
+                            hoverShadow
+                    );
+                }
+        );
 
-    content.setMaxWidth(
-            Double.MAX_VALUE
-    );
 
-    content.getChildren().addAll(
-            titleRow,
-            id,
-            priceBox,
-            dealer,
-            location,
-            verification,
-            views
-    );
+        card.setOnMouseExited(
+                e -> {
 
-    card.getChildren().addAll(
-            image,
-            content
-    );
+                    if (isSelected(
+                            listing
+                    )) {
 
-    card.setOnMouseClicked(
-            e -> {
+                        return;
+                    }
 
-                if (selectedListing != null &&
-                        selectedListing.getListingId()
-                                .equals(
-                                        listing.getListingId()
-                                )) {
+                    transition.stop();
 
-                    selectedListing =
-                            null;
+                    transition.setToX(
+                            1
+                    );
+
+                    transition.setToY(
+                            1
+                    );
+
+                    transition.play();
 
                     card.setStyle(
                             normal
@@ -984,30 +834,362 @@ cardsGrid.add(
                     card.setEffect(
                             normalShadow
                     );
-
-                } else {
-
-                    selectedListing =
-                            listing;
-
-                    selectCard(
-                            card
-                    );
                 }
-            }
-    );
-
-    if (isSelected(
-            listing
-    )) {
-
-        selectCard(
-                card
         );
+
+
+        StackPane image =
+                createImagePreview(
+                        listing
+                );
+
+
+        HBox badge =
+                new HBox(
+                        createStatusBadge(
+                                listing.getStatus()
+                        )
+                );
+
+        badge.setAlignment(
+                Pos.TOP_RIGHT
+        );
+
+        badge.setPadding(
+                new Insets(
+                        8
+                )
+        );
+
+        image.getChildren()
+                .add(
+                        badge
+                );
+
+
+        Label asset =
+                new Label(
+                        safe(
+                                listing.getAssetName()
+                        )
+                );
+
+        asset.setWrapText(
+                true
+        );
+
+        asset.setStyle(
+                "-fx-text-fill:" +
+                TEXT_PRIMARY +
+                ";" +
+                "-fx-font-size:16px;" +
+                "-fx-font-weight:700;"
+        );
+
+
+        Label category =
+                createCategoryBadge(
+                        safe(
+                                listing.getCategory()
+                        )
+                );
+
+
+        HBox titleRow =
+                new HBox(
+                        8,
+                        asset,
+                        category
+                );
+
+        titleRow.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        titleRow.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        HBox.setHgrow(
+                asset,
+                Priority.ALWAYS
+        );
+
+
+        Label id =
+                new Label(
+                        "ID: #" +
+                        safe(
+                                listing.getListingId()
+                        )
+                );
+
+        id.setStyle(
+                "-fx-text-fill:" +
+                TEXT_DIM +
+                ";" +
+                "-fx-font-size:11px;"
+        );
+
+
+        VBox priceBox =
+                new VBox(
+                        4
+                );
+
+        priceBox.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        priceBox.setPadding(
+                new Insets(
+                        10,
+                        12,
+                        10,
+                        12
+                )
+        );
+
+        priceBox.setStyle(
+                "-fx-background-color:#0A0D18;" +
+                "-fx-background-radius:10;" +
+                "-fx-border-color:#192033;" +
+                "-fx-border-radius:10;"
+        );
+
+
+        Label priceTitle =
+                new Label(
+                        "LISTING PRICE"
+                );
+
+        priceTitle.setStyle(
+                "-fx-text-fill:" +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size:11px;"
+        );
+
+
+        Label price =
+                new Label(
+                        "₹" +
+                        safe(
+                                listing.getStartingPrice()
+                        )
+                );
+
+        price.setStyle(
+                "-fx-text-fill:#38BDF8;" +
+                "-fx-font-size:18px;" +
+                "-fx-font-weight:800;"
+        );
+
+
+        priceBox.getChildren().addAll(
+                priceTitle,
+                price
+        );
+
+
+        Label dealer =
+                new Label(
+                        "Dealer: " +
+                        safe(
+                                listing.getDealerId()
+                        )
+                );
+
+        dealer.setStyle(
+                "-fx-text-fill:" +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size:10.5px;"
+        );
+
+
+        Label location =
+                new Label(
+                        "📍  " +
+                        getLocation(
+                                listing
+                        )
+                );
+
+        location.setStyle(
+                "-fx-text-fill:" +
+                TEXT_MUTED +
+                ";" +
+                "-fx-font-size:10.5px;"
+        );
+
+
+        Label verification =
+                new Label(
+                        "Verification: " +
+                        safe(
+                                listing.getVerificationStatus()
+                        )
+                );
+
+        verification.setStyle(
+                "-fx-text-fill:" +
+                getVerificationColor(
+                        listing.getVerificationStatus()
+                ) +
+                ";" +
+                "-fx-font-size:10.5px;" +
+                "-fx-font-weight:bold;"
+        );
+
+
+        Label views =
+                new Label(
+                        "Views: " +
+                        listing.getViewCount()
+                );
+
+        views.setStyle(
+                "-fx-text-fill:" +
+                TEXT_DIM +
+                ";" +
+                "-fx-font-size:10px;"
+        );
+
+
+        VBox content =
+                new VBox(
+                        12
+                );
+
+        content.setPadding(
+                new Insets(
+                        0,
+                        14,
+                        10,
+                        14
+                )
+        );
+
+        content.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        content.getChildren().addAll(
+                titleRow,
+                id,
+                priceBox,
+                dealer,
+                location,
+                verification,
+                views
+        );
+
+
+        card.getChildren().addAll(
+                image,
+                content
+        );
+
+
+        /*
+         * EXISTING CARD SELECTION
+         */
+        card.setOnMouseClicked(
+                e -> {
+
+                    if (selectedListing != null &&
+                            selectedListing
+                                    .getListingId()
+                                    .equals(
+                                            listing.getListingId()
+                                    )) {
+
+                        selectedListing =
+                                null;
+
+                        card.setStyle(
+                                normal
+                        );
+
+                        card.setEffect(
+                                normalShadow
+                        );
+
+                    } else {
+
+                        selectedListing =
+                                listing;
+
+                        selectCard(
+                                card
+                        );
+                    }
+                }
+        );
+
+
+        if (isSelected(
+                listing
+        )) {
+
+            selectCard(
+                    card
+            );
+        }
+
+
+        return card;
     }
 
-    return card;
-}
+
+    /*
+     * DIFFERENT GLOW COLORS
+     */
+    private String getListingGlowColor(
+            String category) {
+
+        if (category == null) {
+
+            return "#38BDF8";
+        }
+
+
+        if ("Housing".equalsIgnoreCase(
+                category
+        )) {
+
+            return "#38BDF8";
+        }
+
+
+        if ("Electronics".equalsIgnoreCase(
+                category
+        )) {
+
+            return "#A855F7";
+        }
+
+
+        if ("Vehicle".equalsIgnoreCase(
+                category
+        )) {
+
+            return "#F59E0B";
+        }
+
+
+        if ("Land".equalsIgnoreCase(
+                category
+        )) {
+
+            return "#22C55E";
+        }
+
+
+        return "#38BDF8";
+    }
+
 
     private void selectCard(
             VBox card) {
@@ -1019,6 +1201,7 @@ cardsGrid.add(
                 "-fx-border-radius:16;" +
                 "-fx-border-width:2.5px;"
         );
+
 
         DropShadow selectedShadow =
                 new DropShadow(
@@ -1038,16 +1221,19 @@ cardsGrid.add(
         );
     }
 
+
     private boolean isSelected(
             ListingModel listing) {
 
         return selectedListing != null &&
                 listing != null &&
-                selectedListing.getListingId()
+                selectedListing
+                        .getListingId()
                         .equals(
                                 listing.getListingId()
                         );
     }
+
 
     private StackPane createImagePreview(
             ListingModel listing) {
@@ -1072,8 +1258,10 @@ cardsGrid.add(
                 "-fx-background-radius:12;"
         );
 
+
         List<String> images =
                 listing.getImageUrls();
+
 
         if (images != null &&
                 !images.isEmpty() &&
@@ -1127,6 +1315,7 @@ cardsGrid.add(
             }
         }
 
+
         Label fallback =
                 new Label(
                         safe(
@@ -1159,6 +1348,7 @@ cardsGrid.add(
 
         return container;
     }
+
 
     private Label createStatusBadge(
             String status) {
@@ -1194,6 +1384,7 @@ cardsGrid.add(
         return label;
     }
 
+
     private Label createCategoryBadge(
             String category) {
 
@@ -1224,6 +1415,7 @@ cardsGrid.add(
         return label;
     }
 
+
     private String getStatusColor(
             String status) {
 
@@ -1243,6 +1435,7 @@ cardsGrid.add(
 
         return "#7136A0";
     }
+
 
     private String getVerificationColor(
             String verification) {
@@ -1271,6 +1464,7 @@ cardsGrid.add(
         return TEXT_MUTED;
     }
 
+
     private String getLocation(
             ListingModel listing) {
 
@@ -1284,6 +1478,7 @@ cardsGrid.add(
                         listing.getState()
                 );
 
+
         if (!city.isBlank() &&
                 !state.isBlank()) {
 
@@ -1292,13 +1487,16 @@ cardsGrid.add(
                     state;
         }
 
+
         if (!city.isBlank()) {
 
             return city;
         }
 
+
         return state;
     }
+
 
     private boolean matchesSearch(
             ListingModel listing,
@@ -1308,6 +1506,7 @@ cardsGrid.add(
 
             return true;
         }
+
 
         return contains(
                         listing.getListingId(),
@@ -1335,6 +1534,7 @@ cardsGrid.add(
                 );
     }
 
+
     private boolean contains(
             String value,
             String search) {
@@ -1343,6 +1543,7 @@ cardsGrid.add(
                 value.toLowerCase()
                         .contains(search);
     }
+
 
     private void acceptSelected() {
 
@@ -1355,6 +1556,7 @@ cardsGrid.add(
 
             return;
         }
+
 
         if ("Approved".equalsIgnoreCase(
                 safe(
@@ -1371,12 +1573,15 @@ cardsGrid.add(
             return;
         }
 
+
         boolean success =
                 listingsController
                         .updateVerificationStatus(
-                                selectedListing.getListingId(),
+                                selectedListing
+                                        .getListingId(),
                                 "Approved"
                         );
+
 
         if (success) {
 
@@ -1399,6 +1604,7 @@ cardsGrid.add(
         }
     }
 
+
     private void rejectSelected() {
 
         if (selectedListing == null) {
@@ -1410,6 +1616,7 @@ cardsGrid.add(
 
             return;
         }
+
 
         if ("Rejected".equalsIgnoreCase(
                 safe(
@@ -1426,8 +1633,10 @@ cardsGrid.add(
             return;
         }
 
+
         ListingModel listing =
                 selectedListing;
+
 
         Alert alert =
                 new Alert(
@@ -1450,6 +1659,7 @@ cardsGrid.add(
                 "The listing will be marked as rejected."
         );
 
+
         alert.showAndWait()
                 .ifPresent(
                         result -> {
@@ -1463,6 +1673,7 @@ cardsGrid.add(
                                                         listing.getListingId(),
                                                         "Rejected"
                                                 );
+
 
                                 if (success) {
 
@@ -1488,6 +1699,7 @@ cardsGrid.add(
                 );
     }
 
+
     private void deleteSelected() {
 
         if (selectedListing == null) {
@@ -1500,8 +1712,10 @@ cardsGrid.add(
             return;
         }
 
+
         ListingModel listing =
                 selectedListing;
+
 
         Alert alert =
                 new Alert(
@@ -1524,6 +1738,7 @@ cardsGrid.add(
                 "This action cannot be undone."
         );
 
+
         alert.showAndWait()
                 .ifPresent(
                         result -> {
@@ -1537,6 +1752,7 @@ cardsGrid.add(
                                                         listing.getDealerId(),
                                                         listing.getListingId()
                                                 );
+
 
                                 if (success) {
 
@@ -1562,6 +1778,7 @@ cardsGrid.add(
                 );
     }
 
+
     private void styleField(
             TextField field) {
 
@@ -1569,15 +1786,17 @@ cardsGrid.add(
                 "-fx-background-color:" +
                 FIELD +
                 ";" +
-                "-fx-text-fill:white;" +
-                "-fx-prompt-text-fill:#777384;" +
+                "-fx-text-fill:#FFFFFF;" +
+                "-fx-prompt-text-fill:#FFFFFF;" +
                 "-fx-border-color:" +
                 CARD_BORDER +
                 ";" +
                 "-fx-border-radius:8;" +
-                "-fx-background-radius:8;"
+                "-fx-background-radius:8;" +
+                "-fx-font-size:13px;"
         );
     }
+
 
     private Button button(
             String text,
@@ -1613,6 +1832,7 @@ cardsGrid.add(
         return button;
     }
 
+
     private String safe(
             String value) {
 
@@ -1620,6 +1840,7 @@ cardsGrid.add(
                 ? ""
                 : value;
     }
+
 
     private void show(
             String title,

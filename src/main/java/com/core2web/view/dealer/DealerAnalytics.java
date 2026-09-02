@@ -26,6 +26,7 @@ import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -64,6 +65,13 @@ public class DealerAnalytics {
     private static final String YELLOW = "#FBBF24";
     private static final String RED = "#F87171";
     private static final String PURPLE = "#A78BFA";
+
+    // Card hover colours
+    private static final String HOVER_PURPLE = "#A78BFA";
+    private static final String HOVER_BLUE = "#38BDF8";
+    private static final String HOVER_GREEN = "#34D399";
+    private static final String HOVER_YELLOW = "#FBBF24";
+    private static final String HOVER_PINK = "#FB7185";
 
    
     private final ListingsController listingsController =
@@ -909,6 +917,105 @@ public class DealerAnalytics {
                 content
         );
 
+        String normalStyle =
+                "-fx-background-color: " +
+                CARD_BG +
+                ";" +
+                "-fx-border-color: " +
+                CARD_BORDER +
+                ";" +
+                "-fx-border-radius: 14;" +
+                "-fx-background-radius: 14;";
+
+        content.setStyle(
+                normalStyle
+        );
+
+        /*
+         * Every KPI gets its own hover character:
+         * Listings = purple halo
+         * Auctions = blue halo
+         * Bids = green halo
+         * Views = warm yellow halo
+         * Rating = pink halo
+         */
+        double glowRadius = 24;
+        double glowSpread = 0.06;
+        double glowOpacity = 0.40;
+
+        if ("Total Listings".equals(title)) {
+            glowRadius = 26;
+            glowSpread = 0.10;
+            glowOpacity = 0.42;
+        } else if ("Auctions".equals(title)) {
+            glowRadius = 20;
+            glowSpread = 0.16;
+            glowOpacity = 0.45;
+        } else if ("Total Bids".equals(title)) {
+            glowRadius = 30;
+            glowSpread = 0.04;
+            glowOpacity = 0.36;
+        } else if ("Listing Views".equals(title)) {
+            glowRadius = 22;
+            glowSpread = 0.12;
+            glowOpacity = 0.40;
+        } else if ("Dealer Rating".equals(title)) {
+            glowRadius = 28;
+            glowSpread = 0.08;
+            glowOpacity = 0.44;
+        }
+
+        DropShadow cardGlow =
+                new DropShadow(
+                        glowRadius,
+                        Color.web(
+                                iconColor,
+                                glowOpacity
+                        )
+                );
+
+        cardGlow.setSpread(glowSpread);
+
+        content.setOnMouseEntered(
+                e -> {
+                    content.setEffect(cardGlow);
+
+                    String hoverTint = "#21183A";
+
+                    if ("Total Listings".equals(title)) {
+                        hoverTint = "#21183A";
+                    } else if ("Auctions".equals(title)) {
+                        hoverTint = "#10263A";
+                    } else if ("Total Bids".equals(title)) {
+                        hoverTint = "#102D26";
+                    } else if ("Listing Views".equals(title)) {
+                        hoverTint = "#322713";
+                    } else if ("Dealer Rating".equals(title)) {
+                        hoverTint = "#321521";
+                    }
+
+                    content.setStyle(
+                            "-fx-background-color: " + hoverTint + ";" +
+                            "-fx-border-color: " + iconColor + ";" +
+                            "-fx-border-width: 1;" +
+                            "-fx-border-radius: 14;" +
+                            "-fx-background-radius: 14;"
+                    );
+
+                    content.setScaleX(1.006);
+                    content.setScaleY(1.006);
+                }
+        );
+
+        content.setOnMouseExited(
+                e -> {
+                    content.setEffect(null);
+                    content.setStyle(normalStyle);
+                    content.setScaleX(1.0);
+                    content.setScaleY(1.0);
+                }
+        );
+
         return root;
     }
 
@@ -943,6 +1050,14 @@ public class DealerAnalytics {
 
         NumberAxis yAxis =
                 new NumberAxis();
+
+        xAxis.setLabel(
+                "Auctions"
+        );
+
+        yAxis.setLabel(
+                "Number of Bids"
+        );
 
         yAxis.setForceZeroInRange(
                 true
@@ -1029,6 +1144,53 @@ public class DealerAnalytics {
                 series
         );
 
+        // Show the bid count directly on every graph point.
+        for (XYChart.Data<String, Number> data :
+                series.getData()) {
+
+            StackPane point =
+                    new StackPane();
+
+            Circle dot =
+                    new Circle(
+                            5,
+                            Color.web(
+                                    ACCENT_PURPLE
+                            )
+                    );
+
+            Label valueLabel =
+                    new Label(
+                            String.valueOf(
+                                    data.getYValue()
+                            )
+                    );
+
+            valueLabel.setStyle(
+                    "-fx-text-fill: " +
+                    TEXT_PRIMARY +
+                    ";" +
+                    "-fx-font-size: 10px;" +
+                    "-fx-font-weight: 800;" +
+                    "-fx-background-color: #121624;" +
+                    "-fx-background-radius: 5;" +
+                    "-fx-padding: 2 5;"
+            );
+
+            point.getChildren().addAll(
+                    dot,
+                    valueLabel
+            );
+
+            point.setTranslateY(
+                    -18
+            );
+
+            data.setNode(
+                    point
+            );
+        }
+
         VBox content =
                 new VBox(
                         14,
@@ -1037,7 +1199,8 @@ public class DealerAnalytics {
                 );
 
         styleCard(
-                content
+                content,
+                HOVER_PURPLE
         );
 
         root.getChildren().add(
@@ -1070,7 +1233,7 @@ public class DealerAnalytics {
                 new PieChart();
 
         chart.setLabelsVisible(
-                false
+                true
         );
 
         chart.setLegendVisible(
@@ -1144,7 +1307,8 @@ public class DealerAnalytics {
                 );
 
         styleCard(
-                content
+                content,
+                HOVER_BLUE
         );
 
         root.getChildren().add(
@@ -1243,7 +1407,8 @@ public class DealerAnalytics {
                 );
 
         styleCard(
-                content
+                content,
+                HOVER_GREEN
         );
 
         root.getChildren().add(
@@ -1443,7 +1608,8 @@ public class DealerAnalytics {
                 );
 
         styleCard(
-                content
+                content,
+                HOVER_YELLOW
         );
 
         root.getChildren().add(
@@ -1590,6 +1756,30 @@ public class DealerAnalytics {
                 )
         );
 
+        String rowNormal =
+                "-fx-background-color: transparent;" +
+                "-fx-background-radius: 8;";
+
+        String rowHover =
+                "-fx-background-color: #21183A;" +
+                "-fx-background-radius: 8;";
+
+        row.setStyle(
+                rowNormal
+        );
+
+        row.setOnMouseEntered(
+                e -> row.setStyle(
+                        rowHover
+                )
+        );
+
+        row.setOnMouseExited(
+                e -> row.setStyle(
+                        rowNormal
+                )
+        );
+
         return row;
     }
 
@@ -1651,6 +1841,31 @@ public class DealerAnalytics {
 
         root.getChildren().add(
                 content
+        );
+
+        DropShadow summaryGlow =
+                new DropShadow(
+                        20,
+                        Color.web(
+                                HOVER_PINK,
+                                0.50
+                        )
+                );
+
+        content.setOnMouseEntered(
+                e -> {
+                    content.setEffect(summaryGlow);
+                    content.setScaleX(1.008);
+                    content.setScaleY(1.008);
+                }
+        );
+
+        content.setOnMouseExited(
+                e -> {
+                    content.setEffect(null);
+                    content.setScaleX(1.0);
+                    content.setScaleY(1.0);
+                }
         );
 
         return root;
@@ -1738,13 +1953,14 @@ public class DealerAnalytics {
     }
 
     private void styleCard(
-            VBox card) {
+            VBox card,
+            String hoverColor) {
 
         card.setPadding(
                 new Insets(18)
         );
 
-        card.setStyle(
+        String normalStyle =
                 "-fx-background-color: " +
                 CARD_BG +
                 ";" +
@@ -1752,7 +1968,35 @@ public class DealerAnalytics {
                 CARD_BORDER +
                 ";" +
                 "-fx-border-radius: 14;" +
-                "-fx-background-radius: 14;"
+                "-fx-background-radius: 14;";
+
+        card.setStyle(
+                normalStyle
+        );
+
+        DropShadow cardGlow =
+                new DropShadow(
+                        20,
+                        Color.web(
+                                hoverColor,
+                                0.50
+                        )
+                );
+
+        card.setOnMouseEntered(
+                e -> {
+                    card.setEffect(cardGlow);
+                    card.setScaleX(1.008);
+                    card.setScaleY(1.008);
+                }
+        );
+
+        card.setOnMouseExited(
+                e -> {
+                    card.setEffect(null);
+                    card.setScaleX(1.0);
+                    card.setScaleY(1.0);
+                }
         );
 
         VBox.setVgrow(

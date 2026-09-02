@@ -1058,36 +1058,37 @@ public class DealerDashboard {
                 "-fx-text-fill: " +
                 accentColor +
                 ";" +
-                "-fx-font-size: 18px;" +
+                "-fx-font-size: 17px;" +
                 "-fx-font-weight: bold;"
         );
 
-
         StackPane iconBox =
-                new StackPane(
-                        iconLabel
-                );
+                new StackPane(iconLabel);
 
         iconBox.setMinSize(
-                42,
-                42
+                40,
+                40
         );
 
         iconBox.setPrefSize(
-                42,
-                42
+                40,
+                40
         );
 
         iconBox.setMaxSize(
-                42,
-                42
+                40,
+                40
         );
 
         iconBox.setStyle(
                 "-fx-background-color: #2A2130;" +
-                "-fx-background-radius: 10;"
+                "-fx-background-radius: 10;" +
+                "-fx-border-color: " +
+                accentColor +
+                ";" +
+                "-fx-border-width: 1;" +
+                "-fx-border-radius: 10;"
         );
-
 
         Label titleLabel =
                 new Label(title);
@@ -1098,7 +1099,6 @@ public class DealerDashboard {
                 "-fx-font-weight: bold;"
         );
 
-
         Label descriptionLabel =
                 new Label(description);
 
@@ -1107,7 +1107,6 @@ public class DealerDashboard {
                 "-fx-font-size: 11px;"
         );
 
-
         VBox textBox =
                 new VBox(
                         3,
@@ -1115,6 +1114,9 @@ public class DealerDashboard {
                         descriptionLabel
                 );
 
+        textBox.setAlignment(
+                Pos.CENTER_LEFT
+        );
 
         Label statusLabel =
                 new Label(status);
@@ -1123,57 +1125,72 @@ public class DealerDashboard {
                 "-fx-text-fill: " +
                 accentColor +
                 ";" +
-                "-fx-font-size: 11px;" +
-                "-fx-font-weight: bold;"
+                "-fx-font-size: 10px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-background-color: #2A2130;" +
+                "-fx-background-radius: 12;" +
+                "-fx-padding: 5 9 5 9;"
         );
-
 
         HBox row =
                 new HBox(
-                        13,
+                        12,
                         iconBox,
                         textBox,
                         statusLabel
                 );
-
 
         HBox.setHgrow(
                 textBox,
                 Priority.ALWAYS
         );
 
-
         row.setAlignment(
                 Pos.CENTER_LEFT
         );
 
+        row.setMinHeight(
+                62
+        );
+
+        row.setPrefHeight(
+                62
+        );
+
+        row.setMaxHeight(
+                62
+        );
 
         row.setPadding(
                 new Insets(
-                        11,
+                        8,
                         10,
-                        11,
+                        8,
                         10
                 )
         );
 
-
         String normalStyle =
-                "-fx-background-color: transparent;" +
-                "-fx-background-radius: 9;" +
+                "-fx-background-color: #261A2C;" +
+                "-fx-background-radius: 10;" +
+                "-fx-border-color: #39263F;" +
+                "-fx-border-width: 1;" +
+                "-fx-border-radius: 10;" +
                 "-fx-cursor: hand;";
-
 
         String hoverStyle =
-                "-fx-background-color: #2A1B31;" +
-                "-fx-background-radius: 9;" +
+                "-fx-background-color: #30203A;" +
+                "-fx-background-radius: 10;" +
+                "-fx-border-color: " +
+                accentColor +
+                ";" +
+                "-fx-border-width: 1;" +
+                "-fx-border-radius: 10;" +
                 "-fx-cursor: hand;";
-
 
         row.setStyle(
                 normalStyle
         );
-
 
         row.setOnMouseEntered(
                 e -> {
@@ -1188,7 +1205,6 @@ public class DealerDashboard {
                 }
         );
 
-
         row.setOnMouseExited(
                 e -> {
 
@@ -1201,7 +1217,6 @@ public class DealerDashboard {
                     );
                 }
         );
-
 
         return row;
     }

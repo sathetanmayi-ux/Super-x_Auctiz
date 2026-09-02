@@ -20,6 +20,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -63,6 +64,7 @@ public class Buyers {
     private List<AuctionModel> allAuctions =
             new ArrayList<>();
 
+
     public BorderPane getBuyerScene() {
 
         BorderPane root =
@@ -73,12 +75,14 @@ public class Buyers {
                         DARK + ";"
         );
 
+
         VBox main =
                 new VBox(16);
 
         main.setPadding(
                 new Insets(24)
         );
+
 
         Label title =
                 new Label("Buyers");
@@ -88,6 +92,7 @@ public class Buyers {
                 "-fx-font-size:27px;" +
                 "-fx-font-weight:bold;"
         );
+
 
         Label subtitle =
                 new Label(
@@ -99,6 +104,7 @@ public class Buyers {
                 "-fx-font-size:13px;"
         );
 
+
         main.getChildren().add(
                 new VBox(
                         4,
@@ -106,6 +112,11 @@ public class Buyers {
                         subtitle
                 )
         );
+
+
+        // =====================================================
+        // SEARCH
+        // =====================================================
 
         searchField =
                 new TextField();
@@ -120,17 +131,23 @@ public class Buyers {
                 "-fx-background-color:" +
                         FIELD + ";" +
                 "-fx-text-fill:white;" +
-                "-fx-prompt-text-fill:#777384;" +
+                "-fx-prompt-text-fill:#AAA6B8;" +
                 "-fx-border-color:" +
                         BORDER + ";" +
                 "-fx-border-radius:8;" +
-                "-fx-background-radius:8;"
+                "-fx-background-radius:8;" +
+                "-fx-font-size:13px;"
         );
 
         HBox.setHgrow(
                 searchField,
                 Priority.ALWAYS
         );
+
+
+        // =====================================================
+        // BUYER VIEW FILTER
+        // =====================================================
 
         viewFilter =
                 new ComboBox<>();
@@ -151,6 +168,11 @@ public class Buyers {
                 viewFilter
         );
 
+
+        // =====================================================
+        // AUCTION FILTER
+        // =====================================================
+
         auctionFilter =
                 new ComboBox<>();
 
@@ -165,15 +187,35 @@ public class Buyers {
                 auctionFilter
         );
 
-        auctionFilter.setDisable(
-                true
-        );
+        /*
+         * IMPORTANT:
+         * Do NOT disable this ComboBox.
+         *
+         * The previous code had:
+         *
+         * auctionFilter.setDisable(true);
+         *
+         * which made the Select Auction field impossible
+         * to click.
+         *
+         * It is intentionally removed.
+         */
+
+
+        // =====================================================
+        // DELETE BUTTON
+        // =====================================================
 
         Button delete =
                 button(
                         "Delete",
-                        "#35121B"
+                        "#b90e0e"
                 );
+
+
+        // =====================================================
+        // REFRESH BUTTON
+        // =====================================================
 
         Button refresh =
                 button(
@@ -185,8 +227,18 @@ public class Buyers {
                 42
         );
 
+
+        // =====================================================
+        // TABLE
+        // =====================================================
+
         tableView =
                 createTable();
+
+
+        // =====================================================
+        // SEARCH LISTENER
+        // =====================================================
 
         searchField.textProperty()
                 .addListener(
@@ -194,11 +246,21 @@ public class Buyers {
                                 applyFilters()
                 );
 
+
+        // =====================================================
+        // VIEW FILTER LISTENER
+        // =====================================================
+
         viewFilter.valueProperty()
                 .addListener(
                         (o, a, b) ->
                                 handleViewFilter()
                 );
+
+
+        // =====================================================
+        // AUCTION FILTER LISTENER
+        // =====================================================
 
         auctionFilter.valueProperty()
                 .addListener(
@@ -206,15 +268,30 @@ public class Buyers {
                                 applyFilters()
                 );
 
+
+        // =====================================================
+        // DELETE ACTION
+        // =====================================================
+
         delete.setOnAction(
                 e ->
                         deleteSelected()
         );
 
+
+        // =====================================================
+        // REFRESH ACTION
+        // =====================================================
+
         refresh.setOnAction(
                 e ->
                         loadData()
         );
+
+
+        // =====================================================
+        // TOOLBAR
+        // =====================================================
 
         HBox toolbar =
                 new HBox(
@@ -230,9 +307,15 @@ public class Buyers {
                 Pos.CENTER_LEFT
         );
 
+
         main.getChildren().add(
                 toolbar
         );
+
+
+        // =====================================================
+        // TABLE CARD
+        // =====================================================
 
         VBox tableCard =
                 new VBox(
@@ -257,18 +340,31 @@ public class Buyers {
                 Priority.ALWAYS
         );
 
+
         main.getChildren().add(
                 tableCard
         );
+
 
         root.setCenter(
                 main
         );
 
+
+        // =====================================================
+        // LOAD DATA
+        // =====================================================
+
         loadData();
+
 
         return root;
     }
+
+
+    // =========================================================
+    // TABLE
+    // =========================================================
 
     private TableView<BuyerModel> createTable() {
 
@@ -310,16 +406,24 @@ public class Buyers {
                 statusColumn()
         );
 
+
         table.setStyle(
                 "-fx-background-color:transparent;" +
                 "-fx-control-inner-background:" +
                         CARD + ";" +
                 "-fx-table-cell-border-color:#211D2A;" +
-                "-fx-border-color:transparent;"
+                "-fx-border-color:transparent;" +
+                "-fx-font-size:13px;"
         );
+
 
         return table;
     }
+
+
+    // =========================================================
+    // TABLE COLUMN
+    // =========================================================
 
     private TableColumn<BuyerModel, String> column(
             String title,
@@ -339,6 +443,11 @@ public class Buyers {
         return column;
     }
 
+
+    // =========================================================
+    // STATUS COLUMN
+    // =========================================================
+
     private TableColumn<BuyerModel, String>
             statusColumn() {
 
@@ -347,6 +456,7 @@ public class Buyers {
                         "STATUS",
                         "status"
                 );
+
 
         column.setCellFactory(
                 col ->
@@ -362,20 +472,24 @@ public class Buyers {
                                         empty
                                 );
 
+
                                 if (
                                         empty ||
                                         value == null
                                 ) {
 
                                     setText(null);
+
                                     setStyle("");
 
                                     return;
                                 }
 
+
                                 setText(
                                         value
                                 );
+
 
                                 if (
                                         "Active"
@@ -412,8 +526,14 @@ public class Buyers {
                         }
         );
 
+
         return column;
     }
+
+
+    // =========================================================
+    // LOAD DATA
+    // =========================================================
 
     private void loadData() {
 
@@ -424,10 +544,16 @@ public class Buyers {
         handleViewFilter();
     }
 
+
+    // =========================================================
+    // LOAD BUYERS
+    // =========================================================
+
     private void loadBuyers() {
 
         List<BuyerModel> result =
                 buyerController.getAllBuyers();
+
 
         allBuyers =
                 result == null
@@ -436,21 +562,29 @@ public class Buyers {
                                 result
                         );
 
+
         buyers =
                 FXCollections.observableArrayList(
                         allBuyers
                 );
+
 
         tableView.setItems(
                 buyers
         );
     }
 
+
+    // =========================================================
+    // LOAD AUCTIONS
+    // =========================================================
+
     private void loadAuctions() {
 
         List<AuctionModel> result =
                 auctionController
                         .getAllAuctions();
+
 
         allAuctions =
                 result == null
@@ -459,8 +593,10 @@ public class Buyers {
                                 result
                         );
 
+
         auctionFilter.getItems()
                 .clear();
+
 
         for (
                 AuctionModel auction :
@@ -470,6 +606,7 @@ public class Buyers {
             if (auction == null) {
                 continue;
             }
+
 
             auctionFilter.getItems().add(
                     new AuctionItem(
@@ -481,10 +618,16 @@ public class Buyers {
         }
     }
 
+
+    // =========================================================
+    // VIEW FILTER
+    // =========================================================
+
     private void handleViewFilter() {
 
         String selected =
                 viewFilter.getValue();
+
 
         boolean participants =
                 "Auction Participants"
@@ -492,9 +635,25 @@ public class Buyers {
                                 selected
                         );
 
-        auctionFilter.setDisable(
-                !participants
-        );
+
+        /*
+         * IMPORTANT:
+         *
+         * Select Auction is ALWAYS enabled.
+         *
+         * Previously this was:
+         *
+         * auctionFilter.setDisable(!participants);
+         *
+         * That made the field look disabled when
+         * "All Buyers" was selected.
+         *
+         * We are keeping it enabled so the user can
+         * open the dropdown normally.
+         */
+
+        auctionFilter.setDisable(false);
+
 
         if (!participants) {
 
@@ -507,8 +666,14 @@ public class Buyers {
             return;
         }
 
+
         applyFilters();
     }
+
+
+    // =========================================================
+    // APPLY FILTERS
+    // =========================================================
 
     private void applyFilters() {
 
@@ -519,13 +684,16 @@ public class Buyers {
             return;
         }
 
+
         String search =
                 safe(
                         searchField.getText()
                 ).toLowerCase();
 
+
         String selectedView =
                 viewFilter.getValue();
+
 
         boolean participantMode =
                 "Auction Participants"
@@ -533,13 +701,16 @@ public class Buyers {
                                 selectedView
                         );
 
+
         TreeSet<String> participantIds =
                 new TreeSet<>();
+
 
         if (participantMode) {
 
             AuctionItem selectedAuction =
                     auctionFilter.getValue();
+
 
             if (
                     selectedAuction == null
@@ -552,6 +723,11 @@ public class Buyers {
                 return;
             }
 
+
+            /*
+             * BACKEND CALL - UNCHANGED
+             */
+
             participantIds =
                     bidController
                             .getUniqueBuyerIds(
@@ -560,9 +736,11 @@ public class Buyers {
                             );
         }
 
+
         ObservableList<BuyerModel>
                 filtered =
                 FXCollections.observableArrayList();
+
 
         for (
                 BuyerModel buyer :
@@ -572,6 +750,7 @@ public class Buyers {
             if (buyer == null) {
                 continue;
             }
+
 
             if (participantMode) {
 
@@ -584,6 +763,7 @@ public class Buyers {
                     continue;
                 }
             }
+
 
             boolean matchesSearch =
                     search.isBlank()
@@ -608,6 +788,7 @@ public class Buyers {
                             search
                     );
 
+
             if (matchesSearch) {
 
                 filtered.add(
@@ -616,10 +797,16 @@ public class Buyers {
             }
         }
 
+
         tableView.setItems(
                 filtered
         );
     }
+
+
+    // =========================================================
+    // CONTAINS
+    // =========================================================
 
     private boolean contains(
             String value,
@@ -630,12 +817,18 @@ public class Buyers {
                         .contains(search);
     }
 
+
+    // =========================================================
+    // DELETE BUYER
+    // =========================================================
+
     private void deleteSelected() {
 
         BuyerModel selected =
                 tableView
                         .getSelectionModel()
                         .getSelectedItem();
+
 
         if (
                 selected == null
@@ -649,14 +842,17 @@ public class Buyers {
             return;
         }
 
+
         Alert alert =
                 new Alert(
                         Alert.AlertType.CONFIRMATION
                 );
 
+
         alert.setTitle(
                 "Delete Buyer"
         );
+
 
         alert.setHeaderText(
                 "Delete " +
@@ -666,9 +862,11 @@ public class Buyers {
                         "?"
         );
 
+
         alert.setContentText(
                 "This will remove the buyer account."
         );
+
 
         alert.showAndWait()
                 .ifPresent(
@@ -679,12 +877,18 @@ public class Buyers {
                                             ButtonType.OK
                             ) {
 
+
+                                /*
+                                 * BACKEND CALL - UNCHANGED
+                                 */
+
                                 boolean deleted =
                                         buyerController
                                                 .deleteBuyer(
                                                         selected
                                                                 .getBuyerId()
                                                 );
+
 
                                 if (deleted) {
 
@@ -707,8 +911,18 @@ public class Buyers {
                 );
     }
 
-    private void styleCombo(
-            ComboBox<?> combo) {
+
+    // =========================================================
+    // COMBO BOX STYLE
+    // =========================================================
+
+    private <T> void styleCombo(
+            ComboBox<T> combo) {
+
+
+        /*
+         * MAIN COMBO BOX
+         */
 
         combo.setStyle(
                 "-fx-background-color:" +
@@ -717,22 +931,160 @@ public class Buyers {
                         BORDER + ";" +
                 "-fx-border-radius:8;" +
                 "-fx-background-radius:8;" +
-                "-fx-text-fill:white;"
+                "-fx-font-size:13px;"
+        );
+
+
+        /*
+         * DISPLAYED VALUE / BUTTON CELL
+         *
+         * This fixes the problem where:
+         *
+         * All Buyers
+         *
+         * and
+         *
+         * Select Auction
+         *
+         * were too dark / invisible.
+         */
+
+        combo.setButtonCell(
+                new ListCell<T>() {
+
+                    @Override
+                    protected void updateItem(
+                            T item,
+                            boolean empty) {
+
+                        super.updateItem(
+                                item,
+                                empty
+                        );
+
+
+                        if (
+                                empty ||
+                                item == null
+                        ) {
+
+                            setText(
+                                    combo.getPromptText()
+                            );
+
+                        } else {
+
+                            setText(
+                                    item.toString()
+                            );
+                        }
+
+
+                        setStyle(
+                                "-fx-background-color:" +
+                                        FIELD + ";" +
+                                "-fx-text-fill:white;" +
+                                "-fx-font-size:13px;" +
+                                "-fx-padding:0 8 0 8;"
+                        );
+                    }
+                }
+        );
+
+
+        /*
+         * DROPDOWN LIST CELLS
+         */
+
+        combo.setCellFactory(
+                cb ->
+                        new ListCell<T>() {
+
+                            @Override
+                            protected void updateItem(
+                                    T item,
+                                    boolean empty) {
+
+                                super.updateItem(
+                                        item,
+                                        empty
+                                );
+
+
+                                if (
+                                        empty ||
+                                        item == null
+                                ) {
+
+                                    setText(null);
+
+                                } else {
+
+                                    setText(
+                                            item.toString()
+                                    );
+                                }
+
+
+                                setStyle(
+                                        "-fx-background-color:" +
+                                                CARD + ";" +
+                                        "-fx-text-fill:white;" +
+                                        "-fx-font-size:13px;" +
+                                        "-fx-padding:8 10 8 10;"
+                                );
+
+
+                                /*
+                                 * Hover effect for dropdown item
+                                 */
+
+                                setOnMouseEntered(
+                                        e ->
+                                                setStyle(
+                                                        "-fx-background-color:#3A0750;" +
+                                                        "-fx-text-fill:white;" +
+                                                        "-fx-font-size:13px;" +
+                                                        "-fx-padding:8 10 8 10;"
+                                                )
+                                );
+
+
+                                setOnMouseExited(
+                                        e ->
+                                                setStyle(
+                                                        "-fx-background-color:" +
+                                                                CARD + ";" +
+                                                        "-fx-text-fill:white;" +
+                                                        "-fx-font-size:13px;" +
+                                                        "-fx-padding:8 10 8 10;"
+                                                )
+                                );
+                            }
+                        }
         );
     }
+
+
+    // =========================================================
+    // BUTTON
+    // =========================================================
 
     private Button button(
             String text,
             String background) {
+
 
         Button button =
                 new Button(
                         text
                 );
 
+
         button.setPrefHeight(
                 40
         );
+
 
         button.setPadding(
                 new Insets(
@@ -743,16 +1095,53 @@ public class Buyers {
                 )
         );
 
+
         button.setStyle(
                 "-fx-background-color:" +
                         background + ";" +
                 "-fx-text-fill:white;" +
                 "-fx-background-radius:7;" +
-                "-fx-cursor:hand;"
+                "-fx-cursor:hand;" +
+                "-fx-font-size:13px;"
         );
+
+
+        /*
+         * BUTTON HOVER
+         */
+
+        button.setOnMouseEntered(
+                e ->
+                        button.setStyle(
+                                "-fx-background-color:#3A0750;" +
+                                "-fx-text-fill:white;" +
+                                "-fx-background-radius:7;" +
+                                "-fx-cursor:hand;" +
+                                "-fx-font-size:13px;"
+                        )
+        );
+
+
+        button.setOnMouseExited(
+                e ->
+                        button.setStyle(
+                                "-fx-background-color:" +
+                                        background + ";" +
+                                "-fx-text-fill:white;" +
+                                "-fx-background-radius:7;" +
+                                "-fx-cursor:hand;" +
+                                "-fx-font-size:13px;"
+                        )
+        );
+
 
         return button;
     }
+
+
+    // =========================================================
+    // SAFE
+    // =========================================================
 
     private String safe(
             String value) {
@@ -762,35 +1151,53 @@ public class Buyers {
                 : value;
     }
 
+
+    // =========================================================
+    // ALERT
+    // =========================================================
+
     private void show(
             String title,
             String message) {
+
 
         Alert alert =
                 new Alert(
                         Alert.AlertType.INFORMATION
                 );
 
+
         alert.setTitle(
                 title
         );
+
 
         alert.setHeaderText(
                 null
         );
 
+
         alert.setContentText(
                 message
         );
 
+
         alert.showAndWait();
     }
+
+
+    // =========================================================
+    // AUCTION ITEM
+    // =========================================================
 
     private static class AuctionItem {
 
         private final String auctionId;
+
         private final String assetName;
+
         private final String status;
+
 
         AuctionItem(
                 String auctionId,
@@ -807,9 +1214,12 @@ public class Buyers {
                     status;
         }
 
+
         public String getAuctionId() {
+
             return auctionId;
         }
+
 
         @Override
         public String toString() {
@@ -827,6 +1237,7 @@ public class Buyers {
                     ) +
                     ")";
         }
+
 
         private static String safeStatic(
                 String value) {

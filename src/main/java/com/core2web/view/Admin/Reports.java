@@ -16,6 +16,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -234,6 +235,24 @@ public class Reports {
                 "-fx-font-size:11px;"
         );
 
+        String glowColor = "#A855F7";
+        String hoverTextColor = "#D8A8FF";
+
+        if ("Pending".equalsIgnoreCase(title)) {
+            glowColor = "#F59E0B";
+            hoverTextColor = "#FFD166";
+        } else if ("Under Review".equalsIgnoreCase(title)) {
+            glowColor = "#38BDF8";
+            hoverTextColor = "#8DDFFF";
+        } else if ("Resolved".equalsIgnoreCase(title)) {
+            glowColor = "#35D978";
+            hoverTextColor = "#8AFFB5";
+        }
+
+        final String cardGlowColor = glowColor;
+        final String cardHoverTextColor = hoverTextColor;
+
+
         VBox card =
                 new VBox(
                         5,
@@ -264,6 +283,50 @@ public class Reports {
                 card,
                 Priority.ALWAYS
         );
+
+        card.setOnMouseEntered(e -> {
+            card.setStyle(
+                    "-fx-background-color:" + CARD + ";" +
+                    "-fx-border-color:" + cardGlowColor + ";" +
+                    "-fx-border-width:2;" +
+                    "-fx-border-radius:9;" +
+                    "-fx-background-radius:9;" +
+                    "-fx-effect:dropshadow(gaussian," + cardGlowColor + ",18,0.7,0,0);"
+            );
+
+            valueLabel.setStyle(
+                    "-fx-text-fill:" + cardHoverTextColor + ";" +
+                    "-fx-font-size:23px;" +
+                    "-fx-font-weight:bold;"
+            );
+
+            titleLabel.setStyle(
+                    "-fx-text-fill:" + cardHoverTextColor + ";" +
+                    "-fx-font-size:11px;" +
+                    "-fx-font-weight:bold;"
+            );
+        });
+
+        card.setOnMouseExited(e -> {
+            card.setStyle(
+                    "-fx-background-color:" + CARD + ";" +
+                    "-fx-border-color:" + BORDER + ";" +
+                    "-fx-border-width:1;" +
+                    "-fx-border-radius:9;" +
+                    "-fx-background-radius:9;"
+            );
+
+            valueLabel.setStyle(
+                    "-fx-text-fill:white;" +
+                    "-fx-font-size:23px;" +
+                    "-fx-font-weight:bold;"
+            );
+
+            titleLabel.setStyle(
+                    "-fx-text-fill:" + GREY + ";" +
+                    "-fx-font-size:11px;"
+            );
+        });
 
         return card;
     }
@@ -366,7 +429,40 @@ public class Reports {
                 "-fx-text-fill:white;"
         );
 
-        return combo;
+        
+        // Keep the selected filter value clearly visible.
+        combo.setButtonCell(new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+
+                setText(empty || item == null ? null : item);
+
+                setStyle(
+                        "-fx-background-color:" + FIELD + ";" +
+                        "-fx-text-fill:white;" +
+                        "-fx-font-size:13px;"
+                );
+            }
+        });
+
+        // Keep all drop-down options clearly visible.
+        combo.setCellFactory(list -> new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+
+                setText(empty || item == null ? null : item);
+
+                setStyle(
+                        "-fx-background-color:" + CARD + ";" +
+                        "-fx-text-fill:white;" +
+                        "-fx-font-size:13px;"
+                );
+            }
+        });
+
+return combo;
     }
 
     private VBox createTableCard() {
@@ -515,12 +611,11 @@ public class Reports {
         );
 
         reportTable.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-control-inner-background:" +
-                        CARD + ";" +
-                "-fx-table-cell-border-color:#211D2A;" +
-                "-fx-border-color:transparent;"
-        );
+        "-fx-background-color:transparent;" +
+        "-fx-control-inner-background:" + CARD + ";" +
+        "-fx-table-cell-border-color:#211D2A;" +
+        "-fx-border-color:transparent;"
+    );
     }
 
     private TableColumn<ReportRow, String> column(
@@ -536,6 +631,41 @@ public class Reports {
                 new PropertyValueFactory<>(
                         property
                 )
+        );
+
+        // Keep table header text clearly visible.
+        column.setStyle(
+                "-fx-background-color:#000000;" +
+                "-fx-text-fill:white;" +
+                "-fx-font-weight:bold;" +
+                "-fx-alignment:CENTER;"
+        );
+
+        // Keep table row text clearly visible.
+        column.setCellFactory(col ->
+                new TableCell<ReportRow, String>() {
+                    @Override
+                    protected void updateItem(
+                            String value,
+                            boolean empty) {
+
+                        super.updateItem(
+                                value,
+                                empty
+                        );
+
+                        if (empty || value == null) {
+                            setText(null);
+                        } else {
+                            setText(value);
+                        }
+
+                        setStyle(
+                                "-fx-text-fill:white;" +
+                                "-fx-font-size:12px;"
+                        );
+                    }
+                }
         );
 
         return column;
@@ -864,7 +994,7 @@ public class Reports {
         details.setStyle(
                 "-fx-control-inner-background:" +
                         FIELD + ";" +
-                "-fx-text-fill:white;" +
+                "-fx-text-fill:black;" +
                 "-fx-border-color:" +
                         BORDER + ";"
         );
@@ -989,7 +1119,7 @@ public class Reports {
                 "-fx-background-color:" +
                         FIELD + ";" +
                 "-fx-text-fill:white;" +
-                "-fx-prompt-text-fill:#777384;" +
+                "-fx-prompt-text-fill:white;" +
                 "-fx-border-color:" +
                         BORDER + ";" +
                 "-fx-border-radius:8;" +

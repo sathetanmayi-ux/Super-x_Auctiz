@@ -252,13 +252,13 @@ public class Auctions {
         Button reject =
                 button(
                         "✕ Reject",
-                        "#4A1825"
+                        "#bd1b1b"
                 );
 
         Button delete =
                 button(
                         "Delete",
-                        "#35121B"
+                        "#bd1b1b"
                 );
 
         Button refresh =
@@ -421,8 +421,30 @@ public class Auctions {
                 CARD_BORDER +
                 ";" +
                 "-fx-border-radius:8;" +
-                "-fx-background-radius:8;"
+                "-fx-background-radius:8;" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:13px;"
         );
+
+        combo.setButtonCell(new javafx.scene.control.ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item);
+                setTextFill(Color.WHITE);
+                setStyle("-fx-background-color:" + FIELD + ";-fx-text-fill:white;-fx-font-size:13px;");
+            }
+        });
+
+        combo.setCellFactory(listView -> new javafx.scene.control.ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item);
+                setTextFill(Color.WHITE);
+                setStyle("-fx-background-color:" + FIELD + ";-fx-text-fill:white;-fx-font-size:13px;");
+            }
+        });
 
         return combo;
     }
@@ -648,6 +670,8 @@ private VBox createAuctionCard(
             Pos.TOP_CENTER
     );
 
+    String glowColor = getCategoryGlowColor(auction.getCategory());
+
     String normal =
             "-fx-background-color:" +
             CARD_BG +
@@ -662,7 +686,9 @@ private VBox createAuctionCard(
     String hover =
             "-fx-background-color:#170F26;" +
             "-fx-background-radius:16;" +
-            "-fx-border-color:#8B5CF6;" +
+            "-fx-border-color:" +
+            glowColor +
+            ";" +
             "-fx-border-radius:16;" +
             "-fx-border-width:1.5px;";
 
@@ -687,7 +713,7 @@ private VBox createAuctionCard(
             new DropShadow(
                     22,
                     Color.web(
-                            "#8B5CF6",
+                            glowColor,
                             0.50
                     )
             );
@@ -1091,7 +1117,8 @@ private VBox createAuctionCard(
                             auction;
 
                     selectCard(
-                            card
+                            card,
+                            auction
                     );
                 }
             }
@@ -1102,7 +1129,8 @@ private VBox createAuctionCard(
     )) {
 
         selectCard(
-                card
+                card,
+                auction
         );
     }
 
@@ -1110,12 +1138,17 @@ private VBox createAuctionCard(
 }
 
     private void selectCard(
-            VBox card) {
+            VBox card,
+            AuctionModel auction) {
+
+        String glowColor = getCategoryGlowColor(
+                auction == null ? "" : auction.getCategory()
+        );
 
         card.setStyle(
                 "-fx-background-color:#170F26;" +
                 "-fx-background-radius:16;" +
-                "-fx-border-color:#A78BFA;" +
+                "-fx-border-color:" + glowColor + ";" +
                 "-fx-border-radius:16;" +
                 "-fx-border-width:2.5px;"
         );
@@ -1124,7 +1157,7 @@ private VBox createAuctionCard(
                 new DropShadow(
                         24,
                         Color.web(
-                                "#8B5CF6",
+                                glowColor,
                                 0.65
                         )
                 );
@@ -1320,6 +1353,23 @@ private VBox createAuctionCard(
         );
 
         return label;
+    }
+
+
+    private String getCategoryGlowColor(String category) {
+        if ("Housing".equalsIgnoreCase(safe(category))) {
+            return "#38BDF8"; // blue
+        }
+        if ("Electronics".equalsIgnoreCase(safe(category))) {
+            return "#22D3EE"; // cyan
+        }
+        if ("Vehicle".equalsIgnoreCase(safe(category))) {
+            return "#F59E0B"; // orange
+        }
+        if ("Land".equalsIgnoreCase(safe(category))) {
+            return "#34D399"; // green
+        }
+        return "#A78BFA"; // default
     }
 
     private String getStatusColor(
@@ -1650,7 +1700,7 @@ private VBox createAuctionCard(
                 FIELD +
                 ";" +
                 "-fx-text-fill:white;" +
-                "-fx-prompt-text-fill:#777384;" +
+                "-fx-prompt-text-fill:#FFFFFF;" +
                 "-fx-border-color:" +
                 CARD_BORDER +
                 ";" +

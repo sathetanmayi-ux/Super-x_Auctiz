@@ -218,7 +218,7 @@ public class AdminHomePage {
         search.setPromptText("Search anything...");
         search.setPrefWidth(340);
         search.setPrefHeight(44);
-        search.setStyle("-fx-background-color: #080B14; -fx-text-fill: white;-fx-prompt-text-fill: #777384;-fx-border-color: #30283D; -fx-border-radius: 9;-fx-background-radius: 9;-fx-padding: 0 15;-fx-font-size: 13px;");
+        search.setStyle("-fx-background-color: #080B14; -fx-text-fill: white;-fx-prompt-text-fill: #f0eef7;-fx-border-color: #30283D; -fx-border-radius: 9;-fx-background-radius: 9;-fx-padding: 0 15;-fx-font-size: 13px;");
 
         Region spacer = new Region();
 

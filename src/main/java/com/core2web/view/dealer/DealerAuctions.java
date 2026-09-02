@@ -465,6 +465,12 @@ public class DealerAuctions {
                 300
         );
 
+        // Different glow for each auction category
+        String glowColor =
+                getCardGlowColor(
+                        auction.getCategory()
+                );
+
         card.setMaxWidth(
                 300
         );
@@ -489,7 +495,9 @@ public class DealerAuctions {
         String hover =
                 "-fx-background-color: #170F26;" +
                 "-fx-background-radius: 16;" +
-                "-fx-border-color: #8B5CF6;" +
+                "-fx-border-color: " +
+                glowColor +
+                ";" +
                 "-fx-border-radius: 16;" +
                 "-fx-border-width: 1.5px;";
 
@@ -512,10 +520,10 @@ public class DealerAuctions {
 
         DropShadow hoverShadow =
                 new DropShadow(
-                        22,
+                        28,
                         Color.web(
-                                "#8B5CF6",
-                                0.50
+                                glowColor,
+                                0.65
                         )
                 );
 
@@ -2954,6 +2962,32 @@ public class DealerAuctions {
     // =====================================================
     // HELPERS
     // =====================================================
+
+    private String getCardGlowColor(
+            String category) {
+
+        if (category == null) {
+            return "#8B5CF6";
+        }
+
+        if ("Electronics".equalsIgnoreCase(category)) {
+            return "#38BDF8";       // Cyan / blue
+        }
+
+        if ("Vehicle".equalsIgnoreCase(category)) {
+            return "#F59E0B";       // Amber / orange
+        }
+
+        if ("Watches".equalsIgnoreCase(category)) {
+            return "#A78BFA";       // Violet
+        }
+
+        if ("Jewellery".equalsIgnoreCase(category)) {
+            return "#F472B6";       // Pink
+        }
+
+        return "#8B5CF6";           // Default purple
+    }
 
     private String getVerificationColor(
             String status) {

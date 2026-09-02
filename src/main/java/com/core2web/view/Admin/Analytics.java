@@ -32,6 +32,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.paint.Color;
 
 public class Analytics {
 
@@ -92,8 +94,29 @@ public class Analytics {
         refresh.setStyle(
             "-fx-background-color:#7020D5;" +
             "-fx-text-fill:white;" +
-            "-fx-background-radius:7;"
+            "-fx-background-radius:7;" +
+            "-fx-cursor:hand;"
         );
+
+        refresh.setOnMouseEntered(e -> {
+            refresh.setStyle(
+                "-fx-background-color:#8B3BE6;" +
+                "-fx-text-fill:white;" +
+                "-fx-background-radius:7;" +
+                "-fx-cursor:hand;" +
+                "-fx-effect:dropshadow(gaussian, #A855F7, 18, 0.35, 0, 0);"
+            );
+        });
+
+        refresh.setOnMouseExited(e -> {
+            refresh.setStyle(
+                "-fx-background-color:#7020D5;" +
+                "-fx-text-fill:white;" +
+                "-fx-background-radius:7;" +
+                "-fx-cursor:hand;"
+            );
+        });
+
         refresh.setOnAction(e -> loadAnalyticsData());
 
         HBox refreshBox = new HBox(refresh);
@@ -155,6 +178,33 @@ public class Analytics {
         );
 
         HBox.setHgrow(box, Priority.ALWAYS);
+
+        // Different glow colour for each statistic card.
+        String glowColor;
+        String hoverTextColor;
+
+        if ("Total Revenue".equals(title)) {
+            glowColor = "#A855F7";
+            hoverTextColor = "#D8B4FE";
+        } else if ("Completed Auctions".equals(title)) {
+            glowColor = "#22C55E";
+            hoverTextColor = "#86EFAC";
+        } else if ("Success Rate".equals(title)) {
+            glowColor = "#06B6D4";
+            hoverTextColor = "#67E8F9";
+        } else if ("Active Auctions".equals(title)) {
+            glowColor = "#F59E0B";
+            hoverTextColor = "#FCD34D";
+        } else if ("Users".equals(title)) {
+            glowColor = "#3B82F6";
+            hoverTextColor = "#93C5FD";
+        } else {
+            glowColor = "#EC4899";
+            hoverTextColor = "#F9A8D4";
+        }
+
+        addCardHoverEffect(box, glowColor, hoverTextColor);
+
         return box;
     }
 
@@ -199,6 +249,8 @@ public class Analytics {
         chart.setAnimated(false);
         chart.setLegendVisible(false);
         chart.setPrefHeight(250);
+        chart.setCategoryGap(35);
+        chart.setBarGap(5);
 
         XYChart.Series<String, Number> series = new XYChart.Series<>();
 
@@ -241,12 +293,84 @@ public class Analytics {
         return chart;
     }
 
+    /*
+     * Make all JavaFX chart text readable on the dark AUCTIZ theme.
+     * UI styling only - no data/backend logic is changed.
+     */
+    private void makeChartTextVisible(javafx.scene.Node chart) {
+
+        chart.applyCss();
+
+        for (javafx.scene.Node node :
+                chart.lookupAll(".axis .tick-label")) {
+
+            node.setStyle(
+                "-fx-fill:white;" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:11px;"
+            );
+        }
+
+        for (javafx.scene.Node node :
+                chart.lookupAll(".axis-label")) {
+
+            node.setStyle(
+                "-fx-text-fill:white;" +
+                "-fx-fill:white;" +
+                "-fx-font-size:12px;" +
+                "-fx-font-weight:bold;"
+            );
+        }
+
+        for (javafx.scene.Node node :
+                chart.lookupAll(".chart-pie-label")) {
+
+            node.setStyle(
+                "-fx-fill:white;" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:12px;" +
+                "-fx-font-weight:bold;"
+            );
+        }
+
+        for (javafx.scene.Node node :
+                chart.lookupAll(".chart-legend-item-text")) {
+
+            node.setStyle(
+                "-fx-fill:white;" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:11px;"
+            );
+        }
+
+        for (javafx.scene.Node node :
+                chart.lookupAll(".chart-title")) {
+
+            node.setStyle(
+                "-fx-fill:white;" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:13px;" +
+                "-fx-font-weight:bold;"
+            );
+        }
+
+        for (javafx.scene.Node node :
+                chart.lookupAll(".chart-pie-label-line")) {
+
+            node.setStyle(
+                "-fx-stroke:white;"
+            );
+        }
+    }
+
     private VBox chartCard(String title, javafx.scene.Node chart) {
         Label label = new Label(title);
         label.setStyle("-fx-text-fill:white;-fx-font-size:13px;-fx-font-weight:bold;");
 
         VBox box = new VBox(10, label, chart);
         box.setPadding(new Insets(14));
+
+        makeChartTextVisible(chart);
         box.setStyle(
             "-fx-background-color:" + CARD + ";" +
             "-fx-border-color:" + BORDER + ";" +
@@ -255,15 +379,40 @@ public class Analytics {
         );
 
         HBox.setHgrow(box, Priority.ALWAYS);
+
+        String glowColor;
+
+        if ("Revenue - Last 7 Days".equals(title)) {
+            glowColor = "#A855F7";
+        } else if ("Auctions - Last 7 Days".equals(title)) {
+            glowColor = "#06B6D4";
+        } else {
+            glowColor = "#22C55E";
+        }
+
+        addSimpleCardHoverEffect(box, glowColor);
+
         return box;
     }
 
     private HBox createDistributionRow() {
+        VBox revenueCard = revenueByCategory();
+        VBox listingCard = listingDistribution();
+        VBox dealerCard = dealerPerformance();
+
+        // Keep the Top Dealers card wide enough for dealer IDs to remain readable.
+        dealerCard.setMinWidth(230);
+        dealerCard.setPrefWidth(250);
+
+        HBox.setHgrow(revenueCard, Priority.ALWAYS);
+        HBox.setHgrow(listingCard, Priority.ALWAYS);
+        HBox.setHgrow(dealerCard, Priority.NEVER);
+
         return new HBox(
             12,
-            revenueByCategory(),
-            listingDistribution(),
-            dealerPerformance()
+            revenueCard,
+            listingCard,
+            dealerCard
         );
     }
 
@@ -353,15 +502,18 @@ public class Analytics {
                     + "  ₹" + formatNumber(entry.getValue())
             );
 
-            label.setStyle("-fx-text-fill:#D6D2DE;-fx-font-size:10px;");
+            label.setStyle("-fx-text-fill:white;-fx-font-size:11px;-fx-font-weight:bold;");
+            label.setMaxWidth(Double.MAX_VALUE);
             rows.getChildren().add(label);
         }
 
-        if (limit == 0)
-            rows.getChildren().add(
-                new Label("No completed auction data.")
-            );
+        if (limit == 0) {
+            Label empty = new Label("No completed auction data.");
+            empty.setStyle("-fx-text-fill:white;-fx-font-size:11px;");
+            rows.getChildren().add(empty);
+        }
 
+        rows.setFillWidth(true);
         return distributionCard("Top Dealers", rows);
     }
 
@@ -371,6 +523,8 @@ public class Analytics {
 
         VBox box = new VBox(10, label, content);
         box.setPadding(new Insets(14));
+
+        makeChartTextVisible(content);
         box.setMinHeight(280);
         box.setStyle(
             "-fx-background-color:" + CARD + ";" +
@@ -381,6 +535,114 @@ public class Analytics {
 
         HBox.setHgrow(box, Priority.ALWAYS);
         return box;
+    }
+
+    /*
+     * Adds a smooth hover effect with a different glow colour.
+     * The normal card appearance is restored when the mouse leaves.
+     */
+    private void addCardHoverEffect(
+            VBox card,
+            String glowColor,
+            String hoverTextColor) {
+
+        String normalStyle =
+            "-fx-background-color:" + CARD + ";" +
+            "-fx-border-color:" + BORDER + ";" +
+            "-fx-border-radius:9;" +
+            "-fx-background-radius:9;";
+
+        String hoverStyle =
+            "-fx-background-color:" + CARD + ";" +
+            "-fx-border-color:" + glowColor + ";" +
+            "-fx-border-width:1.5;" +
+            "-fx-border-radius:9;" +
+            "-fx-background-radius:9;";
+
+        DropShadow glow = new DropShadow();
+        glow.setRadius(22);
+        glow.setSpread(0.18);
+        glow.setColor(Color.web(glowColor));
+
+        card.setOnMouseEntered(e -> {
+            card.setStyle(hoverStyle);
+            card.setEffect(glow);
+
+            for (javafx.scene.Node node : card.getChildren()) {
+                if (node instanceof Label) {
+                    ((Label) node).setStyle(
+                        "-fx-text-fill:" + hoverTextColor + ";" +
+                        "-fx-font-size:" +
+                        (((Label) node).getFont().getSize()) + "px;" +
+                        "-fx-font-weight:" +
+                        (((Label) node).getFont().getStyle().contains("Bold")
+                            ? "bold;" : "normal;")
+                    );
+                }
+            }
+        });
+
+        card.setOnMouseExited(e -> {
+            card.setStyle(normalStyle);
+            card.setEffect(null);
+
+            for (javafx.scene.Node node : card.getChildren()) {
+                if (node instanceof Label) {
+                    Label label = (Label) node;
+
+                    if (label == card.getChildren().get(0)) {
+                        label.setStyle(
+                            "-fx-text-fill:white;" +
+                            "-fx-font-size:20px;" +
+                            "-fx-font-weight:bold;"
+                        );
+                    } else if (label == card.getChildren().get(1)) {
+                        label.setStyle(
+                            "-fx-text-fill:#D6D2DE;" +
+                            "-fx-font-size:11px;"
+                        );
+                    } else {
+                        label.setStyle(
+                            "-fx-text-fill:#C05CFF;" +
+                            "-fx-font-size:9px;"
+                        );
+                    }
+                }
+            }
+        });
+    }
+
+    private void addSimpleCardHoverEffect(
+            VBox card,
+            String glowColor) {
+
+        String normalStyle =
+            "-fx-background-color:" + CARD + ";" +
+            "-fx-border-color:" + BORDER + ";" +
+            "-fx-border-radius:9;" +
+            "-fx-background-radius:9;";
+
+        String hoverStyle =
+            "-fx-background-color:" + CARD + ";" +
+            "-fx-border-color:" + glowColor + ";" +
+            "-fx-border-width:1.5;" +
+            "-fx-border-radius:9;" +
+            "-fx-background-radius:9;";
+
+        DropShadow glow = new DropShadow();
+        glow.setRadius(22);
+        glow.setSpread(0.18);
+        glow.setColor(Color.web(glowColor));
+
+        card.setOnMouseEntered(e -> {
+            card.setStyle(hoverStyle);
+            card.setEffect(glow);
+        });
+
+        card.setOnMouseExited(e -> {
+            card.setStyle(normalStyle);
+            card.setEffect(null);
+        });
     }
 
     private int activeAuctions() {
