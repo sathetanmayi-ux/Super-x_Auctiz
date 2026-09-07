@@ -16,6 +16,7 @@ import com.core2web.model.AuctionModel;
 import com.core2web.model.DealerModel;
 import com.core2web.model.ListingModel;
 
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -24,6 +25,7 @@ import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -45,11 +47,10 @@ import javafx.scene.shape.Rectangle;
 public class DealerAnalytics {
 
     private static final String BG_MAIN = "#18051F";
-    private static final String CARD_BG = "#1A0B2E";
-    private static final String CARD_BG_DARK = "#1A0B2E";
-    private static final String CARD_BORDER = "#1E2438";
+    private static final String CARD_BG = "#21102C";
+    private static final String CARD_BORDER = "#63367A";
 
-    private static final String FIELD_BG = "#0D101C";
+    private static final String FIELD_BG = "#18051F";
     private static final String FIELD_BORDER = "#252C44";
 
     private static final String ACCENT_PURPLE = "#6366F1";
@@ -64,6 +65,8 @@ public class DealerAnalytics {
     private static final String YELLOW = "#FBBF24";
     private static final String RED = "#F87171";
     private static final String PURPLE = "#A78BFA";
+
+    // Card hover colours
 
    
     private final ListingsController listingsController =
@@ -106,10 +109,7 @@ public class DealerAnalytics {
         this.dealerId = dealerId;
     }
 
-    /* =========================================================
-       MAIN SCENE
-       ========================================================= */
-
+   
     public StackPane getAnalyticsScene() {
 
         StackPane root =
@@ -164,10 +164,7 @@ public class DealerAnalytics {
         return root;
     }
 
-    /* =========================================================
-       CSS
-       ========================================================= */
-
+   
     private String createStylesheet() {
 
         return "data:text/css," +
@@ -250,9 +247,15 @@ public class DealerAnalytics {
                 "}" +
 
                 ".axis {" +
-                "-fx-tick-label-fill: #64748B;" +
-                "-fx-font-size: 10px;" +
+                "-fx-tick-label-fill: #CBD5E1;" +
+                "-fx-font-size: 11px;" +
                 "-fx-tick-mark-visible: false;" +
+                "}" +
+
+                ".axis-label {" +
+                "-fx-text-fill: #FFFFFF;" +
+                "-fx-font-size: 11px;" +
+                "-fx-font-weight: 700;" +
                 "}" +
 
                 ".axis:bottom {" +
@@ -264,15 +267,15 @@ public class DealerAnalytics {
                 "}" +
 
                 ".chart-series-line {" +
-                "-fx-stroke: #6366F1;" +
-                "-fx-stroke-width: 3px;" +
+                "-fx-stroke: #22D3EE;" +
+                "-fx-stroke-width: 4px;" +
                 "}" +
 
                 ".chart-line-symbol {" +
-                "-fx-background-color: #6366F1, #121624;" +
+                "-fx-background-color: #22D3EE, #121624;" +
                 "-fx-background-insets: 0, 2;" +
-                "-fx-background-radius: 6px;" +
-                "-fx-padding: 4px;" +
+                "-fx-background-radius: 9px;" +
+                "-fx-padding: 7px;" +
                 "}" +
 
                 ".chart-legend {" +
@@ -305,10 +308,7 @@ public class DealerAnalytics {
                 "}";
     }
 
-    /* =========================================================
-       LOADING
-       ========================================================= */
-
+   
     private StackPane createLoadingOverlay() {
 
         StackPane overlay =
@@ -357,10 +357,7 @@ public class DealerAnalytics {
         return overlay;
     }
 
-    /* =========================================================
-       DATA LOADING
-       ========================================================= */
-
+   
     private void loadAnalyticsData() {
 
         if (loadingOverlay != null) {
@@ -404,10 +401,7 @@ public class DealerAnalytics {
         }
     }
 
-    /* =========================================================
-       REFRESH
-       ========================================================= */
-
+   
     public void refreshAnalytics() {
 
         if (mainContent == null) {
@@ -546,10 +540,7 @@ public class DealerAnalytics {
         return header;
     }
 
-    /* =========================================================
-       TIME FILTER
-       ========================================================= */
-
+   
     private ComboBox<String> createTimeFilter() {
 
         ComboBox<String> combo =
@@ -570,19 +561,22 @@ public class DealerAnalytics {
                 38
         );
 
-        combo.setStyle(
-                "-fx-background-color: #151A29;" +
-                "-fx-text-fill: white;" +
-                "-fx-border-color: #27314C;" +
-                "-fx-border-radius: 10;" +
-                "-fx-background-radius: 10;" +
-                "-fx-font-size: 12px;" +
-                "-fx-font-weight: 600;" +
-                "-fx-cursor: hand;"
+        combo.setPrefHeight(
+                40
         );
 
+        combo.setMaxWidth(
+                Double.MAX_VALUE
+        );
+        combo.setStyle(
+               "-fx-background-color: #2B0E38;" +
+                "-fx-border-color: #4C1D6B;" +
+                "-fx-border-radius: 10;" +
+                "-fx-background-radius: 10;" +
+                "-fx-mark-color: #FFFFFF;"
+        );
         combo.setButtonCell(
-                new ListCell<>() {
+                new ListCell<String>() {
 
                     @Override
                     protected void updateItem(
@@ -604,13 +598,52 @@ public class DealerAnalytics {
                             setText(item);
 
                             setStyle(
-                                    "-fx-text-fill: white;" +
-                                    "-fx-font-size: 12px;" +
-                                    "-fx-font-weight: 600;"
+                                    "-fx-text-fill: #FFFFFF;" +
+                                    "-fx-font-size: 13px;" +
+                                    "-fx-font-weight: bold;"
                             );
                         }
                     }
                 }
+        );
+
+
+        combo.setCellFactory(
+                lv ->
+                        new ListCell<String>() {
+
+                            @Override
+                            protected void updateItem(
+                                    String item,
+                                    boolean empty) {
+
+                                super.updateItem(
+                                        item,
+                                        empty
+                                );
+
+                                if (empty ||
+                                        item == null) {
+
+                                    setText(null);
+
+                                    setStyle(
+                                            "-fx-background-color: #21092B;"
+                                    );
+
+                                } else {
+
+                                    setText(item);
+
+                                    setStyle(
+                                            "-fx-background-color: #21092B;" +
+                                            "-fx-text-fill: #FFFFFF;" +
+                                            "-fx-font-size: 13px;" +
+                                            "-fx-padding: 8 12;"
+                                    );
+                                }
+                            }
+                        }
         );
 
         combo.setOnAction(
@@ -909,13 +942,62 @@ public class DealerAnalytics {
                 content
         );
 
+        String normalStyle =
+                "-fx-background-color: " +
+                CARD_BG +
+                ";" +
+                "-fx-border-color: " +
+                CARD_BORDER +
+                ";" +
+                "-fx-border-radius: 14;" +
+                "-fx-background-radius: 14;";
+
+        content.setStyle(
+                normalStyle
+        );
+
+
+        // Small KPI-card hover effect only.
+        // Each KPI card uses its existing icon colour for the hover glow.
+        DropShadow kpiGlow = new DropShadow();
+        kpiGlow.setRadius(22);
+        kpiGlow.setSpread(0.12);
+        kpiGlow.setOffsetX(0);
+        kpiGlow.setOffsetY(0);
+
+        root.setOnMouseEntered(e -> {
+            kpiGlow.setColor(Color.web(iconColor));
+            root.setEffect(kpiGlow);
+            root.setScaleX(1.025);
+            root.setScaleY(1.025);
+
+            content.setStyle(
+                    "-fx-background-color:" + CARD_BG + ";" +
+                    "-fx-border-color:" + iconColor + ";" +
+                    "-fx-border-width:1.4;" +
+                    "-fx-border-radius:14;" +
+                    "-fx-background-radius:14;"
+            );
+        });
+
+        root.setOnMouseExited(e -> {
+            root.setEffect(null);
+            root.setScaleX(1.0);
+            root.setScaleY(1.0);
+
+            content.setStyle(
+                    "-fx-background-color:" + CARD_BG + ";" +
+                    "-fx-border-color:" + CARD_BORDER + ";" +
+                    "-fx-border-width:1;" +
+                    "-fx-border-radius:14;" +
+                    "-fx-background-radius:14;"
+            );
+        });
+
         return root;
     }
 
-    /* =========================================================
-       BIDDING PERFORMANCE
-       ========================================================= */
-
+   
     private StackPane createBiddingPerformanceCard() {
 
         StackPane root =
@@ -944,6 +1026,14 @@ public class DealerAnalytics {
         NumberAxis yAxis =
                 new NumberAxis();
 
+        xAxis.setLabel(
+                "Auctions"
+        );
+
+        yAxis.setLabel(
+                "Number of Bids"
+        );
+
         yAxis.setForceZeroInRange(
                 true
         );
@@ -966,8 +1056,12 @@ public class DealerAnalytics {
                 true
         );
 
+       
         chart.setPrefHeight(
-                260
+                330
+        );
+        chart.setMinHeight(
+                300
         );
 
         XYChart.Series<String, Number>
@@ -997,13 +1091,7 @@ public class DealerAnalytics {
                         index;
             }
 
-            if (label.length() > 12) {
-                label =
-                        label.substring(
-                                0,
-                                12
-                        ) + "...";
-            }
+           
 
             series.getData().add(
                     new XYChart.Data<>(
@@ -1029,6 +1117,53 @@ public class DealerAnalytics {
                 series
         );
 
+      
+        for (XYChart.Data<String, Number> data :
+                series.getData()) {
+
+            StackPane point =
+                    new StackPane();
+
+            Circle dot =
+                    new Circle(
+                            7,
+                            Color.web(
+                                    "#22D3EE"
+                            )
+                    );
+
+            Label valueLabel =
+                    new Label(
+                            String.valueOf(
+                                    data.getYValue()
+                            )
+                    );
+
+            valueLabel.setStyle(
+                    "-fx-text-fill: #FFFFFF;" +
+                    "-fx-font-size: 13px;" +
+                    "-fx-font-weight: 900;" +
+                    "-fx-background-color: #121624;" +
+                    "-fx-background-radius: 6;" +
+                    "-fx-border-color: #22D3EE;" +
+                    "-fx-border-radius: 6;" +
+                    "-fx-padding: 3 7;"
+            );
+
+            point.getChildren().addAll(
+                    dot,
+                    valueLabel
+            );
+
+            point.setTranslateY(
+                    -24
+            );
+
+            data.setNode(
+                    point
+            );
+        }
+
         VBox content =
                 new VBox(
                         14,
@@ -1037,7 +1172,8 @@ public class DealerAnalytics {
                 );
 
         styleCard(
-                content
+                content,
+                PURPLE
         );
 
         root.getChildren().add(
@@ -1047,9 +1183,7 @@ public class DealerAnalytics {
         return root;
     }
 
-    /* =========================================================
-       INVENTORY DISTRIBUTION
-       ========================================================= */
+ 
 
     private StackPane createInventoryDistributionCard() {
 
@@ -1070,7 +1204,7 @@ public class DealerAnalytics {
                 new PieChart();
 
         chart.setLabelsVisible(
-                false
+                true
         );
 
         chart.setLegendVisible(
@@ -1143,8 +1277,41 @@ public class DealerAnalytics {
                         chart
                 );
 
+        /* Make PieChart labels and legend readable on the dark theme.
+           This only changes presentation; the data/backend logic is untouched. */
+        Platform.runLater(() -> {
+            chart.lookupAll(".chart-pie-label").forEach(node -> {
+                node.setStyle(
+                        "-fx-fill: #FFFFFF;" +
+                        "-fx-text-fill: #FFFFFF;" +
+                        "-fx-font-size: 12px;" +
+                        "-fx-font-weight: bold;"
+                );
+            });
+
+            chart.lookupAll(".chart-pie-label-line").forEach(node -> {
+                node.setStyle(
+                        "-fx-stroke: #FFFFFF;" +
+                        "-fx-fill: #FFFFFF;"
+                );
+            });
+
+            chart.lookupAll(".chart-legend-item").forEach(node -> {
+                node.setStyle(
+                        "-fx-text-fill: #FFFFFF;"
+                );
+            });
+
+            chart.lookupAll(".chart-legend-item-symbol").forEach(node -> {
+                node.setStyle(
+                        "-fx-border-color: #FFFFFF;"
+                );
+            });
+        });
+
         styleCard(
-                content
+                content,
+                BLUE
         );
 
         root.getChildren().add(
@@ -1243,7 +1410,8 @@ public class DealerAnalytics {
                 );
 
         styleCard(
-                content
+                content,
+                GREEN
         );
 
         root.getChildren().add(
@@ -1443,7 +1611,8 @@ public class DealerAnalytics {
                 );
 
         styleCard(
-                content
+                content,
+                YELLOW
         );
 
         root.getChildren().add(
@@ -1709,9 +1878,7 @@ public class DealerAnalytics {
                 );
 
         label.setStyle(
-                "-fx-text-fill: " +
-                TEXT_PRIMARY +
-                ";" +
+                "-fx-text-fill: #FFFFFF;" +
                 "-fx-font-size: 16px;" +
                 "-fx-font-weight: 800;"
         );
@@ -1728,9 +1895,7 @@ public class DealerAnalytics {
                 );
 
         label.setStyle(
-                "-fx-text-fill: " +
-                TEXT_DIM +
-                ";" +
+                "-fx-text-fill: #B8AFC7;" +
                 "-fx-font-size: 11px;"
         );
 
@@ -1738,23 +1903,23 @@ public class DealerAnalytics {
     }
 
     private void styleCard(
-            VBox card) {
+            VBox card,
+            String hoverColor) {
 
         card.setPadding(
                 new Insets(18)
         );
 
         card.setStyle(
-                "-fx-background-color: " +
-                CARD_BG +
-                ";" +
-                "-fx-border-color: " +
-                CARD_BORDER +
-                ";" +
+                "-fx-background-color: #21102C;" +
+                "-fx-border-color: #63367A;" +
+                "-fx-border-width: 1.2;" +
                 "-fx-border-radius: 14;" +
-                "-fx-background-radius: 14;"
+                "-fx-background-radius: 14;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 10, 0.15, 0, 2);"
         );
 
+      
         VBox.setVgrow(
                 card,
                 Priority.ALWAYS
@@ -2008,9 +2173,6 @@ public class DealerAnalytics {
         return result;
     }
 
-    /* =========================================================
-       STATUS COLOR
-       ========================================================= */
 
     private String getStatusColor(
             String status) {
@@ -2050,10 +2212,7 @@ public class DealerAnalytics {
         return TEXT_MUTED;
     }
 
-    /* =========================================================
-       PERCENTAGE
-       ========================================================= */
-
+   
     private String getPercentageText(
             int value,
             int total) {
@@ -2073,10 +2232,7 @@ public class DealerAnalytics {
         );
     }
 
-    /* =========================================================
-       SAFE STRING
-       ========================================================= */
-
+   
     private String safe(
             String value) {
 

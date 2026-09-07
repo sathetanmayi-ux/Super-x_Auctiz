@@ -32,14 +32,12 @@ public class DealerHomePage {
 
     private StackPane contentArea;
 
+    private HBox selectedNavItem;
+
     private static final String PURPLE = "#3A0750";
     private static final String DARK = "#18051F";
 
-    /*
-     * Sidebar navigation items
-     *
-     * UI is kept exactly as provided by the team.
-     */
+    
 
     private final HBox dashboardItem =
             createNavItem(
@@ -78,13 +76,7 @@ public class DealerHomePage {
             );
 
 
-    /*
-     * Constructor
-     *
-     * User comes from Login.
-     * Dealer information is then fetched from Firebase
-     * using the user's email.
-     */
+   
 
     public DealerHomePage(UserModel user) {
 
@@ -94,10 +86,7 @@ public class DealerHomePage {
     }
 
 
-    /*
-     * Fetch dealer information from backend.
-     */
-
+  
     private void loadDealer() {
 
         if (user == null) {
@@ -130,10 +119,7 @@ public class DealerHomePage {
     }
 
 
-    /*
-     * Main Dealer Scene
-     */
-
+   
     public Scene getDealerScene() {
 
         BorderPane root =
@@ -146,19 +132,7 @@ public class DealerHomePage {
         );
 
 
-        /*
-         * Sidebar
-         */
-
-        root.setLeft(
-                createSidebar()
-        );
-
-
-        /*
-         * Main content area
-         */
-
+      
         contentArea =
                 new StackPane();
 
@@ -177,26 +151,20 @@ public class DealerHomePage {
         );
 
 
-        /*
-         * Top bar
-         */
+       
 
         root.setTop(
                 createTopBar()
         );
 
 
-        /*
-         * Setup navigation
-         */
+       
 
         setupNavigation();
 
 
-        /*
-         * Open dashboard by default
-         */
-
+       
+        selectNavItem(dashboardItem);
         showDashboard();
 
 
@@ -208,9 +176,7 @@ public class DealerHomePage {
     }
 
 
-    /*
-     * Dashboard
-     */
+   
 
     private void showDashboard() {
 
@@ -246,9 +212,7 @@ public class DealerHomePage {
     }
 
 
-    /*
-     * Dealer not found screen
-     */
+   
 
     private void showDealerNotFound() {
 
@@ -293,57 +257,12 @@ public class DealerHomePage {
     }
 
 
-    /*
-     * Sidebar
-     */
+   
 
-    private VBox createSidebar() {
-
-        VBox sidebar =
-                new VBox(8);
-
-        sidebar.setPrefWidth(
-                240
-        );
-
-        sidebar.setPadding(
-                new Insets(
-                        20,
-                        12,
-                        20,
-                        12
-                )
-        );
-
-        sidebar.setStyle(
-                "-fx-background-color:" +
-                        "linear-gradient(" +
-                        "to bottom," +
-                        "#02060E 0%," +
-                        "#18051F 45%," +
-                        "#2D1E36 100%);" +
-                        "-fx-border-color:#B85CFF;" +
-                        "-fx-border-width:0 1 0 0;"
-        );
-
-        sidebar.getChildren().addAll(
-                dashboardItem,
-                inventoryItem,
-                auctionsItem,
-                analyticsItem,
-                profileItem,
-                logoutItem
-        );
-
-        return sidebar;
-    }
+   
 
 
-    /*
-     * Top bar
-     *
-     * Dealer name comes from DealerModel.
-     */
+   
 
     private HBox createTopBar() {
 
@@ -366,15 +285,41 @@ public class DealerHomePage {
         HBox logoBox =
                 createLogoSection();
 
+       
+        HBox navigation =
+                new HBox(
+                        4,
+                        dashboardItem,
+                        inventoryItem,
+                        auctionsItem,
+                        analyticsItem,
+                        profileItem,
+                        logoutItem
+                );
+
+        navigation.setAlignment(
+                Pos.CENTER
+        );
+
+        navigation.setPadding(
+                new Insets(
+                        0,
+                        8,
+                        0,
+                        18
+                )
+        );
+
         Label welcome =
                 new Label(
                         "Welcome, " +
-                                name
+                                name +
+                                "  👋"
                 );
 
         welcome.setStyle(
                 "-fx-text-fill:white;" +
-                "-fx-font-size:18px;" +
+                "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;"
         );
 
@@ -388,7 +333,9 @@ public class DealerHomePage {
 
         HBox bar =
                 new HBox(
+                        8,
                         logoBox,
+                        navigation,
                         spacer,
                         welcome
                 );
@@ -399,12 +346,15 @@ public class DealerHomePage {
 
         bar.setPadding(
                 new Insets(
-                        15,
+                        10,
                         22,
-                        15,
+                        10,
                         22
                 )
         );
+
+        bar.setMinHeight(76);
+        bar.setPrefHeight(76);
 
         bar.setStyle(
                 "-fx-background-color:" +
@@ -421,9 +371,7 @@ public class DealerHomePage {
     }
 
 
-    /*
-     * Navigation item
-     */
+    
 
     private HBox createNavItem(
             String imagePath,
@@ -477,50 +425,49 @@ public class DealerHomePage {
                 Pos.CENTER_LEFT
         );
 
+      
         box.setPrefHeight(
-                48
+                42
         );
 
-        box.setMaxWidth(
-                Double.MAX_VALUE
+        box.setMinHeight(
+                42
+        );
+
+        box.setPrefWidth(
+                Region.USE_COMPUTED_SIZE
         );
 
         box.setPadding(
                 new Insets(
                         0,
-                        15,
+                        10,
                         0,
-                        15
+                        10
                 )
         );
 
         box.setStyle(
                 "-fx-background-color:transparent;" +
-                        "-fx-background-radius:8;" +
+                        "-fx-background-radius:10;" +
                         "-fx-cursor:hand;"
         );
 
         box.setOnMouseEntered(
                 e -> {
 
-                    box.setStyle(
-                            "-fx-background-color:" +
-                                    PURPLE +
-                                    ";" +
-                                    "-fx-background-radius:8;" +
-                                    "-fx-cursor:hand;"
-                    );
+                    setSelectedNavStyle(box);
                 }
         );
 
         box.setOnMouseExited(
                 e -> {
 
-                    box.setStyle(
-                            "-fx-background-color:transparent;" +
-                                    "-fx-background-radius:8;" +
-                                    "-fx-cursor:hand;"
-                    );
+                    if (box != selectedNavItem) {
+                        setNormalNavStyle(box);
+                    } else {
+                        setSelectedNavStyle(box);
+                    }
                 }
         );
 
@@ -528,24 +475,15 @@ public class DealerHomePage {
     }
 
 
-    /*
-     * Navigation
-     */
 
     private void setupNavigation() {
 
-        /*
-         * Dashboard
-         */
-
         dashboardItem.setOnMouseClicked(
-                e -> showDashboard()
+                e -> {
+                    selectNavItem(dashboardItem);
+                    showDashboard();
+                }
         );
-
-
-        /*
-         * Inventory
-         */
 
         inventoryItem.setOnMouseClicked(
                 e -> {
@@ -554,25 +492,20 @@ public class DealerHomePage {
                         return;
                     }
 
+                    selectNavItem(inventoryItem);
+
                     DealerInventory inventory =
                             new DealerInventory(
-                                    dealerModel
-                                            .getDealerId()
+                                    dealerModel.getDealerId()
                             );
 
                     contentArea
                             .getChildren()
                             .setAll(
-                                    inventory
-                                            .getInventoryScene()
+                                    inventory.getInventoryScene()
                             );
                 }
         );
-
-
-        /*
-         * Auctions
-         */
 
         auctionsItem.setOnMouseClicked(
                 e -> {
@@ -581,25 +514,20 @@ public class DealerHomePage {
                         return;
                     }
 
+                    selectNavItem(auctionsItem);
+
                     DealerAuctions auctions =
                             new DealerAuctions(
-                                    dealerModel
-                                            .getDealerId()
+                                    dealerModel.getDealerId()
                             );
 
                     contentArea
                             .getChildren()
                             .setAll(
-                                    auctions
-                                            .getAuctionScene()
+                                    auctions.getAuctionScene()
                             );
                 }
         );
-
-
-        /*
-         * Analytics
-         */
 
         analyticsItem.setOnMouseClicked(
                 e -> {
@@ -608,25 +536,20 @@ public class DealerHomePage {
                         return;
                     }
 
+                    selectNavItem(analyticsItem);
+
                     DealerAnalytics analytics =
                             new DealerAnalytics(
-                                    dealerModel
-                                            .getDealerId()
+                                    dealerModel.getDealerId()
                             );
 
                     contentArea
                             .getChildren()
                             .setAll(
-                                    analytics
-                                            .getAnalyticsScene()
+                                    analytics.getAnalyticsScene()
                             );
                 }
         );
-
-
-        /*
-         * Profile
-         */
 
         profileItem.setOnMouseClicked(
                 e -> {
@@ -635,35 +558,85 @@ public class DealerHomePage {
                         return;
                     }
 
+                    selectNavItem(profileItem);
+
                     DealerProfile profile =
                             new DealerProfile(
-                                    dealerModel
-                                            .getDealerId()
+                                    dealerModel.getDealerId()
                             );
 
                     contentArea
                             .getChildren()
                             .setAll(
-                                    profile
-                                            .getProfileScene()
+                                    profile.getProfileScene()
                             );
                 }
         );
-
-
-        /*
-         * Logout
-         */
 
         logoutItem.setOnMouseClicked(
                 e -> logout()
         );
     }
 
+    private void selectNavItem(HBox item) {
 
-    /*
-     * Check whether dealer data is available.
-     */
+        if (selectedNavItem != null) {
+            setNormalNavStyle(selectedNavItem);
+        }
+
+        selectedNavItem = item;
+        setSelectedNavStyle(item);
+    }
+
+    private void setSelectedNavStyle(HBox box) {
+
+        box.setStyle(
+                "-fx-background-color:" +
+                        PURPLE +
+                        ";" +
+                        "-fx-background-radius:10;" +
+                        "-fx-cursor:hand;" +
+                        "-fx-effect:dropshadow(gaussian, rgba(168,107,232,0.28), 12, 0.2, 0, 2);"
+        );
+
+        box.setScaleX(1.02);
+        box.setScaleY(1.02);
+
+        if (box.getChildren().size() > 1 &&
+                box.getChildren().get(1) instanceof Text) {
+
+            Text label =
+                    (Text) box.getChildren().get(1);
+
+            label.setFill(Color.WHITE);
+        }
+    }
+
+    private void setNormalNavStyle(HBox box) {
+
+        box.setStyle(
+                "-fx-background-color:transparent;" +
+                        "-fx-background-radius:10;" +
+                        "-fx-cursor:hand;"
+        );
+
+        box.setScaleX(1);
+        box.setScaleY(1);
+
+        if (box.getChildren().size() > 1 &&
+                box.getChildren().get(1) instanceof Text) {
+
+            Text label =
+                    (Text) box.getChildren().get(1);
+
+            label.setFill(
+                    Color.web("#C8C5D3")
+            );
+        }
+    }
+
+
+   
 
     private boolean hasDealer() {
 
@@ -675,9 +648,7 @@ public class DealerHomePage {
     }
 
 
-    /*
-     * Logout
-     */
+   
 
     private void logout() {
 
@@ -713,11 +684,11 @@ public class DealerHomePage {
                 );
 
         logo.setFitWidth(
-                60
+                52
         );
 
         logo.setFitHeight(
-                40
+                38
         );
 
         logo.setPreserveRatio(
@@ -737,7 +708,7 @@ public class DealerHomePage {
         );
 
         title.setStyle(
-                "-fx-font-size:20px;" +
+                "-fx-font-size:19px;" +
                         "-fx-font-weight:bold;" +
                         "-fx-letter-spacing:3px;"
         );
@@ -754,7 +725,7 @@ public class DealerHomePage {
         );
 
         subtitle.setStyle(
-                "-fx-font-size:14px;"
+                "-fx-font-size:12px;"
         );
 
         titleBox

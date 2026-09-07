@@ -498,9 +498,7 @@ public class AuctionDetails {
         container.setMinHeight(420);
 
         container.setStyle(
-                "-fx-background-color: " +
-                CARD_BG +
-                ";" +
+                "-fx-background-color: #21172C;" +
                 "-fx-background-radius: 16;" +
                 "-fx-border-color: " +
                 BORDER_COLOR +
@@ -813,9 +811,7 @@ public class AuctionDetails {
                 );
 
         bidCountLabel.setStyle(
-                "-fx-background-color: " +
-                CARD_BG +
-                ";" +
+                "-fx-background-color: #21172C;" +
                 "-fx-text-fill: " +
                 ACCENT_LIGHT +
                 ";" +
@@ -1480,9 +1476,7 @@ public class AuctionDetails {
         );
 
         content.setStyle(
-                "-fx-background-color: " +
-                CARD_BG +
-                ";" +
+                "-fx-background-color: #21172C;" +
                 "-fx-border-color: " +
                 BORDER_COLOR +
                 ";" +
@@ -2097,9 +2091,7 @@ public class AuctionDetails {
         );
 
         content.setStyle(
-                "-fx-background-color: " +
-                CARD_BG +
-                ";" +
+                "-fx-background-color: #21172C;" +
                 "-fx-border-color: " +
                 BORDER_COLOR +
                 ";" +

@@ -8,15 +8,19 @@ import com.core2web.controller.AuctionController;
 import com.core2web.controller.ImageUploadController;
 import com.core2web.model.AuctionModel;
 
+
 import javafx.animation.ScaleTransition;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
+
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -34,22 +38,17 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
-import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 import javafx.stage.Window;
 import javafx.util.Duration;
 
 public class DealerAuctions {
 
-    // =====================================================
-    // COLORS
-    // =====================================================
-
+    
     private static final String BG_MAIN = "#18051F";
-    private static final String CARD_BG = "#1A0B2E";
-    private static final String CARD_BORDER = "#1E2438";
+    private static final String CARD_BG = "#21102C";
+    private static final String CARD_BORDER = "#63367A";
 
-    private static final String FIELD_BG = "#0D101C";
+    private static final String FIELD_BG = "#18051F";
     private static final String FIELD_BORDER = "#252C44";
 
     private static final String ACCENT_PURPLE = "#6366F1";
@@ -58,10 +57,7 @@ public class DealerAuctions {
     private static final String TEXT_MUTED = "#94A3B8";
     private static final String TEXT_DIM = "#64748B";
 
-    // =====================================================
-    // SCROLL CSS
-    // =====================================================
-
+   
     private static final String SCROLL_STYLE =
             "data:text/css," +
 
@@ -102,10 +98,7 @@ public class DealerAuctions {
             " -fx-padding: 0;" +
             "}";
 
-    // =====================================================
-    // CONTROLLERS
-    // =====================================================
-
+   
     private final String dealerId;
 
     private final AuctionController auctionController =
@@ -119,10 +112,7 @@ public class DealerAuctions {
 
     private StackPane rootPane;
 
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
-
+  
     public DealerAuctions(
             String dealerId) {
 
@@ -130,10 +120,7 @@ public class DealerAuctions {
                 dealerId;
     }
 
-    // =====================================================
-    // MAIN SCENE
-    // =====================================================
-
+ 
     public StackPane getAuctionScene() {
 
         rootPane =
@@ -159,10 +146,7 @@ public class DealerAuctions {
                 )
         );
 
-        // =================================================
-        // HEADER
-        // =================================================
-
+     
         Label title =
                 new Label(
                         "Manage Auctions"
@@ -243,10 +227,6 @@ public class DealerAuctions {
                 Priority.ALWAYS
         );
 
-        // =================================================
-        // CARDS
-        // =================================================
-
         cardsContainer.setHgap(
                 28
         );
@@ -320,10 +300,7 @@ public class DealerAuctions {
         return rootPane;
     }
 
-    // =====================================================
-    // LOAD AUCTIONS
-    // =====================================================
-
+ 
     private void loadAuctions() {
 
         cardsContainer
@@ -364,10 +341,7 @@ public class DealerAuctions {
         }
     }
 
-    // =====================================================
-    // EMPTY STATE
-    // =====================================================
-
+  
     private void createEmptyState() {
 
         VBox box =
@@ -449,10 +423,6 @@ public class DealerAuctions {
                 );
     }
 
-    // =====================================================
-    // AUCTION CARD
-    // =====================================================
-
     private VBox createAuctionCard(
             AuctionModel auction) {
 
@@ -464,6 +434,11 @@ public class DealerAuctions {
         card.setPrefWidth(
                 300
         );
+
+             String glowColor =
+                getCardGlowColor(
+                        auction.getCategory()
+                );
 
         card.setMaxWidth(
                 300
@@ -489,7 +464,9 @@ public class DealerAuctions {
         String hover =
                 "-fx-background-color: #170F26;" +
                 "-fx-background-radius: 16;" +
-                "-fx-border-color: #8B5CF6;" +
+                "-fx-border-color: " +
+                glowColor +
+                ";" +
                 "-fx-border-radius: 16;" +
                 "-fx-border-width: 1.5px;";
 
@@ -512,10 +489,10 @@ public class DealerAuctions {
 
         DropShadow hoverShadow =
                 new DropShadow(
-                        22,
+                        28,
                         Color.web(
-                                "#8B5CF6",
-                                0.50
+                                glowColor,
+                                0.65
                         )
                 );
 
@@ -585,10 +562,7 @@ public class DealerAuctions {
                 }
         );
 
-        // =================================================
-        // IMAGE
-        // =================================================
-
+   
         StackPane image =
                 createImagePreview(
                         auction
@@ -616,10 +590,7 @@ public class DealerAuctions {
                         badge
                 );
 
-        // =================================================
-        // TITLE
-        // =================================================
-
+     
         Label asset =
                 new Label(
                         safe(
@@ -658,10 +629,7 @@ public class DealerAuctions {
                 Priority.ALWAYS
         );
 
-        // =================================================
-        // ID
-        // =================================================
-
+     
         Label id =
                 new Label(
                         "ID: #" +
@@ -677,10 +645,7 @@ public class DealerAuctions {
                 "-fx-font-size: 11px;"
         );
 
-        // =================================================
-        // PRICE BOX
-        // =================================================
-
+      
         VBox priceBox =
                 new VBox(
                         4
@@ -696,7 +661,7 @@ public class DealerAuctions {
         );
 
         priceBox.setStyle(
-                "-fx-background-color: #0A0D18;" +
+                "-fx-background-color: #18051F;" +
                 "-fx-background-radius: 10;" +
                 "-fx-border-color: #192033;" +
                 "-fx-border-radius: 10;"
@@ -790,11 +755,7 @@ public class DealerAuctions {
                 starting
         );
 
-        // =================================================
-        // SCHEDULE
-        // =================================================
-
-        Label schedule =
+          Label schedule =
                 new Label(
                         "🕒  " +
                         safe(
@@ -812,10 +773,6 @@ public class DealerAuctions {
                 ";" +
                 "-fx-font-size: 10.5px;"
         );
-
-        // =================================================
-        // VERIFICATION
-        // =================================================
 
         Label verification =
                 new Label(
@@ -835,10 +792,7 @@ public class DealerAuctions {
                 "-fx-font-weight: bold;"
         );
 
-        // =================================================
-        // ACTIONS
-        // =================================================
-
+     
         Button edit =
                 createCardButton(
                         "Edit",
@@ -933,10 +887,7 @@ public class DealerAuctions {
         return card;
     }
 
-    // =====================================================
-    // IMAGE
-    // =====================================================
-
+   
     private StackPane createImagePreview(
             AuctionModel auction) {
 
@@ -1055,10 +1006,7 @@ public class DealerAuctions {
         return container;
     }
 
-    // =====================================================
-    // STATUS BADGE
-    // =====================================================
-
+   
     private Label createStatusBadge(
             String status) {
 
@@ -1125,10 +1073,7 @@ public class DealerAuctions {
         return badge;
     }
 
-    // =====================================================
-    // CATEGORY
-    // =====================================================
-
+  
     private Label createCategoryBadge(
             String category) {
 
@@ -1159,373 +1104,400 @@ public class DealerAuctions {
         return badge;
     }
 
-    // =====================================================
-    // CREATE / EDIT AUCTION
-    // =====================================================
+   
+   private void openAuctionDialog(
+        AuctionModel existing,
+        boolean addMode) {
 
-    private void openAuctionDialog(
-            AuctionModel existing,
-            boolean addMode) {
+    VBox form =
+            createAuctionForm(existing);
 
-        VBox form =
-                createAuctionForm(
-                        existing
-                );
+    Button cancel =
+            createSecondaryButton("Cancel");
 
-        Button cancel =
-                createSecondaryButton(
-                        "Cancel"
-                );
+    Button save =
+            createPrimaryButton(
+                    addMode
+                            ? "Create Auction"
+                            : "Save Changes"
+            );
 
-        Button save =
-                createPrimaryButton(
-                        addMode
-                                ? "Create Auction"
-                                : "Save Changes"
-                );
+    HBox buttons =
+            new HBox(
+                    12,
+                    cancel,
+                    save
+            );
 
-        HBox buttons =
-                new HBox(
-                        12,
-                        cancel,
-                        save
-                );
+    buttons.setAlignment(
+            Pos.CENTER_RIGHT
+    );
 
-        buttons.setAlignment(
-                Pos.CENTER_RIGHT
+    buttons.setPadding(
+            new Insets(
+                    20,
+                    0,
+                    0,
+                    0
+            )
+    );
+
+    form.getChildren().add(buttons);
+
+
+   
+    ScrollPane scroll =
+            new ScrollPane(form);
+
+    scroll.setFitToWidth(true);
+
+    scroll.getStylesheets().add(
+            SCROLL_STYLE
+    );
+
+    scroll.setStyle(
+            "-fx-background-color:#18051F;" +
+            "-fx-background:#18051F;" +
+            "-fx-border-color:transparent;" +
+            "-fx-padding:0;"
+    );
+  
+    DialogPane dialogPane =
+            new DialogPane();
+
+    dialogPane.setContent(scroll);
+
+    dialogPane.setPrefWidth(520);
+    dialogPane.setPrefHeight(740);
+
+    dialogPane.setStyle(
+            "-fx-background-color:#18051F;" +
+            "-fx-padding:0;" +
+            "-fx-border-width:0;"
+    );
+
+
+  
+    Dialog<Void> dialog =
+            new Dialog<>();
+
+    dialog.setDialogPane(dialogPane);
+
+    dialog.setTitle(
+            addMode
+                    ? "Create Auction"
+                    : "Update Auction"
+    );
+
+    dialog.setHeaderText(null);
+
+    dialog.initModality(
+            Modality.APPLICATION_MODAL
+    );
+
+   if (rootPane != null &&
+            rootPane.getScene() != null &&
+            rootPane.getScene().getWindow() != null) {
+
+        dialog.initOwner(
+                rootPane.getScene().getWindow()
         );
+    }
 
-        buttons.setPadding(
-                new Insets(
-                        20,
-                        0,
-                        0,
-                        0
-                )
-        );
 
-        form.getChildren()
-                .add(
-                        buttons
-                );
+   
+    cancel.setOnAction(
+            e -> {
+                Window window =
+                        dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                if(window != null) {
+                    window.hide();
+                }
+            }
+    );
 
-        Stage stage =
-                new Stage();
 
-        stage.initModality(
-                Modality.APPLICATION_MODAL
-        );
+  
+    save.setOnAction(
+            e -> {
 
-        centerStageOnParent(
-                stage
-        );
+                TextField asset =
+                        (TextField)
+                        form.getProperties()
+                                .get("asset");
 
-        stage.setTitle(
-                addMode
-                        ? "Create Auction"
-                        : "Update Auction"
-        );
+                ComboBox<String> category =
+                        (ComboBox<String>)
+                        form.getProperties()
+                                .get("category");
 
-        ScrollPane scroll =
-                new ScrollPane(
-                        form
-                );
+                TextArea description =
+                        (TextArea)
+                        form.getProperties()
+                                .get("description");
 
-        scroll.setFitToWidth(
-                true
-        );
+                TextField price =
+                        (TextField)
+                        form.getProperties()
+                                .get("price");
 
-        scroll.getStylesheets()
-                .add(
-                        SCROLL_STYLE
-                );
+                TextField city =
+                        (TextField)
+                        form.getProperties()
+                                .get("city");
 
-        Scene scene =
-                new Scene(
-                        scroll,
-                        520,
-                        740
-                );
+                TextField state =
+                        (TextField)
+                        form.getProperties()
+                                .get("state");
 
-        scene.getStylesheets()
-                .add(
-                        SCROLL_STYLE
-                );
+                TextField start =
+                        (TextField)
+                        form.getProperties()
+                                .get("start");
 
-        stage.setScene(
-                scene
-        );
+                TextField end =
+                        (TextField)
+                        form.getProperties()
+                                .get("end");
 
-        cancel.setOnAction(
-                e -> stage.close()
-        );
+                ComboBox<String> type =
+                        (ComboBox<String>)
+                        form.getProperties()
+                                .get("type");
 
-        save.setOnAction(
-                e -> {
+                List<File> images =
+                        (List<File>)
+                        form.getProperties()
+                                .get("images");
 
-                    TextField asset =
-                            (TextField)
-                            form.getProperties()
-                                    .get("asset");
 
-                    ComboBox<String> category =
-                            (ComboBox<String>)
-                            form.getProperties()
-                                    .get("category");
-
-                    TextArea description =
-                            (TextArea)
-                            form.getProperties()
-                                    .get("description");
-
-                    TextField price =
-                            (TextField)
-                            form.getProperties()
-                                    .get("price");
-
-                    TextField city =
-                            (TextField)
-                            form.getProperties()
-                                    .get("city");
-
-                    TextField state =
-                            (TextField)
-                            form.getProperties()
-                                    .get("state");
-
-                    TextField start =
-                            (TextField)
-                            form.getProperties()
-                                    .get("start");
-
-                    TextField end =
-                            (TextField)
-                            form.getProperties()
-                                    .get("end");
-
-                    ComboBox<String> type =
-                            (ComboBox<String>)
-                            form.getProperties()
-                                    .get("type");
-
-                    List<File> images =
-                            (List<File>)
-                            form.getProperties()
-                                    .get("images");
-
-                    if (asset.getText()
+            
+                if (asset.getText()
+                        .trim()
+                        .isBlank()
+                        ||
+                    category.getValue() == null
+                        ||
+                    price.getText()
                             .trim()
-                            .isBlank() ||
+                            .isBlank()
+                        ||
+                    start.getText()
+                            .trim()
+                            .isBlank()
+                        ||
+                    end.getText()
+                            .trim()
+                            .isBlank()) {
 
-                        category.getValue() == null ||
+                    showModernAlert(
+                            "Missing Fields",
+                            "Please fill all required fields.",
+                            "warning"
+                    );
 
-                        price.getText()
-                                .trim()
-                                .isBlank() ||
+                    return;
+                }
 
-                        start.getText()
-                                .trim()
-                                .isBlank() ||
 
-                        end.getText()
-                                .trim()
-                                .isBlank()) {
+            
+                List<String> imageUrls =
+                        new ArrayList<>();
 
-                        showModernAlert(
-                                "Missing Fields",
-                                "Please fill all required fields.",
-                                "warning"
-                        );
+                if (images != null &&
+                        !images.isEmpty()) {
 
+                    imageUrls =
+                            uploadImagesToCloudinary(
+                                    images
+                            );
+
+                    if (imageUrls == null) {
                         return;
                     }
+                }
 
-                    List<String> imageUrls =
-                            new ArrayList<>();
 
-                    if (images != null &&
-                            !images.isEmpty()) {
+              
+                if (addMode) {
 
-                        imageUrls =
-                                uploadImagesToCloudinary(
-                                        images
-                                );
+                    boolean success =
+                            auctionController.addAuction(
 
-                        if (imageUrls == null) {
-                            return;
-                        }
-                    }
+                                    dealerId,
 
-                    if (addMode) {
+                                    type.getValue(),
 
-                        /*
-                         * IMPORTANT:
-                         *
-                         * Your AuctionController currently
-                         * accepts 12 parameters here.
-                         *
-                         * There is NO extra "Pending"
-                         * parameter.
-                         */
+                                    asset.getText()
+                                            .trim(),
 
-                        boolean success =
-                                auctionController.addAuction(
+                                    category.getValue(),
 
-                                        dealerId,
+                                    description.getText()
+                                            .trim(),
 
-                                        type.getValue(),
+                                    price.getText()
+                                            .trim(),
 
-                                        asset.getText()
-                                                .trim(),
+                                    start.getText()
+                                            .trim(),
 
-                                        category.getValue(),
+                                    end.getText()
+                                            .trim(),
 
-                                        description.getText()
-                                                .trim(),
+                                    city.getText()
+                                            .trim(),
 
-                                        price.getText()
-                                                .trim(),
+                                    state.getText()
+                                            .trim(),
 
-                                        start.getText()
-                                                .trim(),
-
-                                        end.getText()
-                                                .trim(),
-
-                                        city.getText()
-                                                .trim(),
-
-                                        state.getText()
-                                                .trim(),
-
-                                        imageUrls
-                                );
-
-                        if (success) {
-
-                            stage.close();
-
-                            loadAuctions();
-
-                            showModernAlert(
-                                    "Success",
-                                    "Auction created successfully.",
-                                    "success"
-                            );
-
-                        } else {
-
-                            showModernAlert(
-                                    "Error",
-                                    "Unable to create auction.",
-                                    "error"
-                            );
-                        }
-
-                    } else {
-
-                        existing.setAssetName(
-                                asset.getText()
-                                        .trim()
-                        );
-
-                        existing.setCategory(
-                                category.getValue()
-                        );
-
-                        existing.setDescription(
-                                description.getText()
-                                        .trim()
-                        );
-
-                        existing.setStartingPrice(
-                                price.getText()
-                                        .trim()
-                        );
-
-                        existing.setStartTime(
-                                start.getText()
-                                        .trim()
-                        );
-
-                        existing.setEndTime(
-                                end.getText()
-                                        .trim()
-                        );
-
-                        existing.setAuctionType(
-                                type.getValue()
-                        );
-
-                        existing.setCity(
-                                city.getText()
-                                        .trim()
-                        );
-
-                        existing.setState(
-                                state.getText()
-                                        .trim()
-                        );
-
-                        if (!imageUrls.isEmpty()) {
-
-                            List<String> updated =
-                                    new ArrayList<>();
-
-                            if (existing.getImageUrls()
-                                    != null) {
-
-                                updated.addAll(
-                                        existing.getImageUrls()
-                                );
-                            }
-
-                            updated.addAll(
                                     imageUrls
                             );
 
-                            existing.setImageUrls(
-                                    updated
+
+                    if (success) {
+
+                        Window window =
+                                dialog.getDialogPane()
+                                        .getScene()
+                                        .getWindow();
+                        if(window != null) {
+                            window.hide();
+                        }
+
+                        loadAuctions();
+
+                        showModernAlert(
+                                "Success",
+                                "Auction created successfully.",
+                                "success"
+                        );
+
+                    } else {
+
+                        showModernAlert(
+                                "Error",
+                                "Unable to create auction.",
+                                "error"
+                        );
+                    }
+
+
+              
+                } else {
+
+                    existing.setAssetName(
+                            asset.getText()
+                                    .trim()
+                    );
+
+                    existing.setCategory(
+                            category.getValue()
+                    );
+
+                    existing.setDescription(
+                            description.getText()
+                                    .trim()
+                    );
+
+                    existing.setStartingPrice(
+                            price.getText()
+                                    .trim()
+                    );
+
+                    existing.setStartTime(
+                            start.getText()
+                                    .trim()
+                    );
+
+                    existing.setEndTime(
+                            end.getText()
+                                    .trim()
+                    );
+
+                    existing.setAuctionType(
+                            type.getValue()
+                    );
+
+                    existing.setCity(
+                            city.getText()
+                                    .trim()
+                    );
+
+                    existing.setState(
+                            state.getText()
+                                    .trim()
+                    );
+
+
+                    if (!imageUrls.isEmpty()) {
+
+                        List<String> updated =
+                                new ArrayList<>();
+
+                        if (existing.getImageUrls()
+                                != null) {
+
+                            updated.addAll(
+                                    existing.getImageUrls()
                             );
                         }
 
-                        boolean success =
-                                auctionController
-                                        .updateAuction(
-                                                existing
-                                        );
+                        updated.addAll(
+                                imageUrls
+                        );
 
-                        if (success) {
+                        existing.setImageUrls(
+                                updated
+                        );
+                    }
 
-                            stage.close();
 
-                            loadAuctions();
+                    boolean success =
+                            auctionController
+                                    .updateAuction(
+                                            existing
+                                    );
 
-                            showModernAlert(
-                                    "Success",
-                                    "Auction updated successfully.",
-                                    "success"
-                            );
 
-                        } else {
+                    if (success) {
 
-                            showModernAlert(
-                                    "Error",
-                                    "Unable to update auction.",
-                                    "error"
-                            );
-                        }
+                      Window window = dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                            if(window != null) {        
+                                window.hide();
+                            }
+
+                        loadAuctions();
+
+                        showModernAlert(
+                                "Success",
+                                "Auction updated successfully.",
+                                "success"
+                        );
+
+                    } else {
+
+                        showModernAlert(
+                                "Error",
+                                "Unable to update auction.",
+                                "error"
+                        );
                     }
                 }
-        );
+            }
+    );
 
-        stage.showAndWait();
-    }
 
-    // =====================================================
-    // AUCTION FORM
-    // =====================================================
+   
+    dialog.showAndWait();
+}
 
+   
     private VBox createAuctionForm(
             AuctionModel auction) {
 
@@ -1549,6 +1521,8 @@ public class DealerAuctions {
                 "Watches",
                 "Jewellery"
         );
+
+      
 
         if (auction != null) {
 
@@ -1798,10 +1772,7 @@ public class DealerAuctions {
         return form;
     }
 
-    // =====================================================
-    // IMAGE SELECTOR
-    // =====================================================
-
+   
     private VBox createImageSelector(
             VBox form,
             AuctionModel auction) {
@@ -1917,10 +1888,7 @@ public class DealerAuctions {
         );
     }
 
-    // =====================================================
-    // IMAGE UPLOAD
-    // =====================================================
-
+  
     private List<String> uploadImagesToCloudinary(
             List<File> files) {
 
@@ -1955,10 +1923,7 @@ public class DealerAuctions {
         return urls;
     }
 
-    // =====================================================
-    // STATUS ACTION
-    // =====================================================
-
+  
     private String getStatusAction(
             AuctionModel auction) {
 
@@ -1982,10 +1947,7 @@ public class DealerAuctions {
         return "Set Live";
     }
 
-    // =====================================================
-    // CHANGE STATUS
-    // =====================================================
-
+   
     private void changeAuctionStatus(
             AuctionModel auction) {
 
@@ -2091,284 +2053,310 @@ public class DealerAuctions {
         }
     }
 
-    // =====================================================
-    // DELETE AUCTION
-    // =====================================================
+  
+   private void deleteAuction(
+        AuctionModel auction) {
 
-    private void deleteAuction(
-            AuctionModel auction) {
+   
+    VBox card =
+            new VBox(18);
 
-        Stage dialog =
-                new Stage();
+    card.setAlignment(
+            Pos.CENTER
+    );
 
-        dialog.initModality(
-                Modality.APPLICATION_MODAL
+    card.setPadding(
+            new Insets(
+                    32,
+                    28,
+                    32,
+                    28
+            )
+    );
+
+    card.setPrefWidth(360);
+
+    card.setStyle(
+            "-fx-background-color: #0E1322;" +
+            "-fx-background-radius: 20;" +
+            "-fx-border-color: #1E273E;" +
+            "-fx-border-radius: 20;" +
+            "-fx-border-width: 1.5px;"
+    );
+
+
+    DropShadow shadow =
+            new DropShadow(
+                    35,
+                    Color.web(
+                            "#000000",
+                            0.70
+                    )
+            );
+
+    card.setEffect(shadow);
+
+
+    StackPane icon =
+            new StackPane();
+
+    Circle circle =
+            new Circle(
+                    32,
+                    Color.web("#1A121F")
+            );
+
+    circle.setStroke(
+            Color.web("#E11D48")
+    );
+
+    circle.setStrokeWidth(2.5);
+
+
+    Label trash =
+            new Label("🗑");
+
+    trash.setStyle(
+            "-fx-font-size: 24px;"
+    );
+
+    icon.getChildren().addAll(
+            circle,
+            trash
+    );
+
+
+   
+    Label title =
+            new Label(
+                    "Delete " +
+                    safe(
+                            auction.getAssetName()
+                    ) +
+                    "?"
+            );
+
+    title.setStyle(
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 19px;" +
+            "-fx-font-weight: 800;"
+    );
+
+
+   
+    Label message =
+            new Label(
+                    "This auction and its bid information " +
+                    "will be permanently deleted."
+            );
+
+    message.setWrapText(true);
+
+    message.setAlignment(
+            Pos.CENTER
+    );
+
+    message.setMaxWidth(300);
+
+    message.setStyle(
+            "-fx-text-fill: #94A3B8;" +
+            "-fx-font-size: 13px;" +
+            "-fx-text-alignment: center;"
+    );
+
+
+   
+    Button cancel =
+            createSecondaryButton(
+                    "Cancel"
+            );
+
+
+    Button delete =
+            new Button(
+                    "Delete"
+            );
+
+    delete.setStyle(
+            "-fx-background-color: #E11D48;" +
+            "-fx-text-fill: white;" +
+            "-fx-background-radius: 12;" +
+            "-fx-font-size: 13px;" +
+            "-fx-font-weight: 700;" +
+            "-fx-cursor: hand;"
+    );
+
+
+    cancel.setPrefWidth(130);
+
+    delete.setPrefWidth(130);
+
+
+    HBox buttons =
+            new HBox(
+                    14,
+                    cancel,
+                    delete
+            );
+
+    buttons.setAlignment(
+            Pos.CENTER
+    );
+
+
+    card.getChildren().addAll(
+            icon,
+            title,
+            message,
+            buttons
+    );
+
+
+   
+    DialogPane dialogPane =
+            new DialogPane();
+
+    dialogPane.setContent(
+            card
+    );
+
+    dialogPane.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-padding: 0;"
+    );
+
+    dialogPane.setPrefWidth(360);
+
+
+   
+    Dialog<Void> dialog =
+            new Dialog<>();
+
+    dialog.setDialogPane(
+            dialogPane
+    );
+
+    dialog.setTitle(
+            "Delete Auction"
+    );
+
+    dialog.setHeaderText(null);
+
+    dialog.initModality(
+            Modality.APPLICATION_MODAL
+    );
+
+
+     if (rootPane != null &&
+            rootPane.getScene() != null &&
+            rootPane.getScene().getWindow() != null) {
+
+        dialog.initOwner(
+                rootPane.getScene().getWindow()
         );
-
-        dialog.initStyle(
-                StageStyle.TRANSPARENT
-        );
-
-        centerStageOnParent(
-                dialog
-        );
-
-        VBox card =
-                new VBox(
-                        18
-                );
-
-        card.setAlignment(
-                Pos.CENTER
-        );
-
-        card.setPadding(
-                new Insets(
-                        32,
-                        28,
-                        32,
-                        28
-                )
-        );
-
-        card.setPrefWidth(
-                360
-        );
-
-        card.setStyle(
-                "-fx-background-color: #0E1322;" +
-                "-fx-background-radius: 20;" +
-                "-fx-border-color: #1E273E;" +
-                "-fx-border-radius: 20;" +
-                "-fx-border-width: 1.5px;"
-        );
-
-        DropShadow shadow =
-                new DropShadow(
-                        35,
-                        Color.web(
-                                "#000000",
-                                0.70
-                        )
-                );
-
-        card.setEffect(
-                shadow
-        );
-
-        StackPane icon =
-                new StackPane();
-
-        Circle circle =
-                new Circle(
-                        32,
-                        Color.web(
-                                "#1A121F"
-                        )
-                );
-
-        circle.setStroke(
-                Color.web(
-                        "#E11D48"
-                )
-        );
-
-        circle.setStrokeWidth(
-                2.5
-        );
-
-        Label trash =
-                new Label(
-                        "🗑"
-                );
-
-        trash.setStyle(
-                "-fx-font-size: 24px;"
-        );
-
-        icon.getChildren().addAll(
-                circle,
-                trash
-        );
-
-        Label title =
-                new Label(
-                        "Delete " +
-                        safe(
-                                auction.getAssetName()
-                        ) +
-                        "?"
-                );
-
-        title.setStyle(
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 19px;" +
-                "-fx-font-weight: 800;"
-        );
-
-        Label message =
-                new Label(
-                        "This auction and its bid information will be permanently deleted."
-                );
-
-        message.setWrapText(
-                true
-        );
-
-        message.setAlignment(
-                Pos.CENTER
-        );
-
-        message.setStyle(
-                "-fx-text-fill: #94A3B8;" +
-                "-fx-font-size: 13px;" +
-                "-fx-text-alignment: center;"
-        );
-
-        Button cancel =
-                createSecondaryButton(
-                        "Cancel"
-                );
-
-        Button delete =
-                new Button(
-                        "Delete"
-                );
-
-        delete.setStyle(
-                "-fx-background-color: #E11D48;" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 12;" +
-                "-fx-font-size: 13px;" +
-                "-fx-font-weight: 700;" +
-                "-fx-cursor: hand;"
-        );
-
-        cancel.setPrefWidth(
-                130
-        );
-
-        delete.setPrefWidth(
-                130
-        );
-
-        cancel.setOnAction(
-                e -> dialog.close()
-        );
-
-        delete.setOnAction(
-                e -> {
-
-                    dialog.close();
-
-                    Task<Boolean> task =
-                            new Task<>() {
-
-                                @Override
-                                protected Boolean call() {
-
-                                    return auctionController
-                                            .deleteAuction(
-                                                    auction.getAuctionId()
-                                            );
-                                }
-                            };
-
-                    task.setOnSucceeded(
-                            e2 -> {
-
-                                if (task.getValue()) {
-
-                                    Platform.runLater(
-                                            () -> {
-
-                                                loadAuctions();
-
-                                                showModernAlert(
-                                                        "Success",
-                                                        "Auction deleted successfully.",
-                                                        "success"
-                                                );
-                                            }
-                                    );
-
-                                } else {
-
-                                    Platform.runLater(
-                                            () ->
-                                            showModernAlert(
-                                                    "Error",
-                                                    "Unable to delete auction.",
-                                                    "error"
-                                            )
-                                    );
-                                }
-                            }
-                    );
-
-                    task.setOnFailed(
-                            e2 ->
-                            Platform.runLater(
-                                    () ->
-                                    showModernAlert(
-                                            "Error",
-                                            "An unexpected error occurred.",
-                                            "error"
-                                    )
-                            )
-                    );
-
-                    Thread thread =
-                            new Thread(
-                                    task
-                            );
-
-                    thread.setDaemon(
-                            true
-                    );
-
-                    thread.start();
-                }
-        );
-
-        HBox buttons =
-                new HBox(
-                        14,
-                        cancel,
-                        delete
-                );
-
-        buttons.setAlignment(
-                Pos.CENTER
-        );
-
-        card.getChildren().addAll(
-                icon,
-                title,
-                message,
-                buttons
-        );
-
-        Scene scene =
-                new Scene(
-                        card
-                );
-
-        scene.setFill(
-                Color.TRANSPARENT
-        );
-
-        dialog.setScene(
-                scene
-        );
-
-        dialog.showAndWait();
     }
 
-    // =====================================================
-    // BUTTONS
-    // =====================================================
 
+    
+    cancel.setOnAction(
+            e -> {
+                Window window = dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                            if(window != null) {        
+                                window.hide();
+                            }
+            }
+    );
+
+
+   
+    delete.setOnAction(
+            e -> {
+
+               Window window = dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                            if(window != null) {        
+                                window.hide();
+                            }
+
+
+                Task<Boolean> task =
+                        new Task<>() {
+
+                            @Override
+                            protected Boolean call() {
+
+                                return auctionController
+                                        .deleteAuction(
+                                                auction.getAuctionId()
+                                        );
+                            }
+                        };
+
+
+                task.setOnSucceeded(
+                        e2 -> {
+
+                            if (task.getValue()) {
+
+                                Platform.runLater(
+                                        () -> {
+
+                                            loadAuctions();
+
+                                            showModernAlert(
+                                                    "Success",
+                                                    "Auction deleted successfully.",
+                                                    "success"
+                                            );
+                                        }
+                                );
+
+                            } else {
+
+                                Platform.runLater(
+                                        () ->
+                                                showModernAlert(
+                                                        "Error",
+                                                        "Unable to delete auction.",
+                                                        "error"
+                                                )
+                                );
+                            }
+                        }
+                );
+
+
+                task.setOnFailed(
+                        e2 ->
+                                Platform.runLater(
+                                        () ->
+                                                showModernAlert(
+                                                        "Error",
+                                                        "An unexpected error occurred.",
+                                                        "error"
+                                                )
+                                )
+                );
+
+
+                Thread thread =
+                        new Thread(task);
+
+                thread.setDaemon(true);
+
+                thread.start();
+            }
+    );
+
+
+  
+    dialog.showAndWait();
+}
+
+ 
     private Button createPrimaryButton(
             String text) {
 
@@ -2544,10 +2532,7 @@ public class DealerAuctions {
         return button;
     }
 
-    // =====================================================
-    // FORM HELPERS
-    // =====================================================
-
+  
     private TextField createField(
             String value) {
 
@@ -2623,6 +2608,76 @@ public class DealerAuctions {
                 "-fx-border-radius: 10;" +
                 "-fx-background-radius: 10;"
         );
+
+          combo.setButtonCell(
+                new ListCell<String>() {
+
+                    @Override
+                    protected void updateItem(
+                            String item,
+                            boolean empty) {
+
+                        super.updateItem(
+                                item,
+                                empty
+                        );
+
+                        if (empty ||
+                                item == null) {
+
+                            setText(null);
+
+                        } else {
+
+                            setText(item);
+
+                            setStyle(
+                                    "-fx-text-fill: #FFFFFF;" +
+                                    "-fx-font-size: 13px;" +
+                                    "-fx-font-weight: bold;"
+                            );
+                        }
+                    }
+                }
+        );
+
+        combo.setCellFactory(
+                lv ->
+                        new ListCell<String>() {
+
+                            @Override
+                            protected void updateItem(
+                                    String item,
+                                    boolean empty) {
+
+                                super.updateItem(
+                                        item,
+                                        empty
+                                );
+
+                                if (empty ||
+                                        item == null) {
+
+                                    setText(null);
+
+                                    setStyle(
+                                            "-fx-background-color: #21092B;"
+                                    );
+
+                                } else {
+
+                                    setText(item);
+
+                                    setStyle(
+                                            "-fx-background-color: #21092B;" +
+                                            "-fx-text-fill: #FFFFFF;" +
+                                            "-fx-font-size: 13px;" +
+                                            "-fx-padding: 8 12;"
+                                    );
+                                }
+                            }
+                        }
+        );
     }
 
     private VBox createFieldWithLabel(
@@ -2697,263 +2752,302 @@ public class DealerAuctions {
         );
     }
 
-    // =====================================================
-    // ALERT
-    // =====================================================
+   
+ private void showModernAlert(
+        String title,
+        String message,
+        String type) {
 
-    private void showModernAlert(
-            String title,
-            String message,
-            String type) {
+   
 
-        Stage dialog =
-                new Stage();
+    VBox card = new VBox(16);
 
-        dialog.initModality(
-                Modality.APPLICATION_MODAL
-        );
+    card.setAlignment(
+            Pos.CENTER
+    );
 
-        dialog.initStyle(
-                StageStyle.TRANSPARENT
-        );
+    card.setPadding(
+            new Insets(
+                    28,
+                    24,
+                    28,
+                    24
+            )
+    );
 
-        centerStageOnParent(
-                dialog
-        );
+    card.setPrefWidth(
+            330
+    );
 
-        VBox card =
-                new VBox(
-                        16
-                );
+    card.setStyle(
+            "-fx-background-color: #121524;" +
+            "-fx-background-radius: 18;" +
+            "-fx-border-color: #262D42;" +
+            "-fx-border-radius: 18;" +
+            "-fx-border-width: 1.5px;"
+    );
 
-        card.setAlignment(
-                Pos.CENTER
-        );
 
-        card.setPadding(
-                new Insets(
-                        28,
-                        24,
-                        28,
-                        24
-                )
-        );
 
-        card.setPrefWidth(
-                330
-        );
 
-        card.setStyle(
-                "-fx-background-color: #121524;" +
-                "-fx-background-radius: 18;" +
-                "-fx-border-color: #262D42;" +
-                "-fx-border-radius: 18;" +
-                "-fx-border-width: 1.5px;"
-        );
-
-        DropShadow shadow =
-                new DropShadow(
-                        30,
-                        Color.web(
-                                "#000000",
-                                0.65
-                        )
-                );
-
-        card.setEffect(
-                shadow
-        );
-
-        String circleColor =
-                "#102820";
-
-        String strokeColor =
-                "#10B981";
-
-        String symbol =
-                "✓";
-
-        if ("error".equalsIgnoreCase(
-                type
-        )) {
-
-            circleColor =
-                    "#2A1218";
-
-            strokeColor =
-                    "#EF4444";
-
-            symbol =
-                    "✕";
-
-        } else if ("warning".equalsIgnoreCase(
-                type
-        )) {
-
-            circleColor =
-                    "#2A2412";
-
-            strokeColor =
-                    "#F59E0B";
-
-            symbol =
-                    "!";
-        }
-
-        StackPane icon =
-                new StackPane();
-
-        Circle circle =
-                new Circle(
-                        28,
-                        Color.web(
-                                circleColor
-                        )
-                );
-
-        circle.setStroke(
-                Color.web(
-                        strokeColor
-                )
-        );
-
-        circle.setStrokeWidth(
-                2
-        );
-
-        Label symbolLabel =
-                new Label(
-                        symbol
-                );
-
-        symbolLabel.setStyle(
-                "-fx-font-size: 20px;" +
-                "-fx-font-weight: 800;" +
-                "-fx-text-fill: " +
-                strokeColor +
-                ";"
-        );
-
-        icon.getChildren().addAll(
-                circle,
-                symbolLabel
-        );
-
-        Label titleLabel =
-                new Label(
-                        title
-                );
-
-        titleLabel.setStyle(
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 18px;" +
-                "-fx-font-weight: 800;"
-        );
-
-        Label messageLabel =
-                new Label(
-                        message
-                );
-
-        messageLabel.setWrapText(
-                true
-        );
-
-        messageLabel.setAlignment(
-                Pos.CENTER
-        );
-
-        messageLabel.setStyle(
-                "-fx-text-fill: #94A3B8;" +
-                "-fx-font-size: 12.5px;" +
-                "-fx-text-alignment: center;"
-        );
-
-        Button continueButton =
-                createPrimaryButton(
-                        "Continue"
-                );
-
-        continueButton.setPrefWidth(
-                160
-        );
-
-        continueButton.setOnAction(
-                e -> dialog.close()
-        );
-
-        card.getChildren().addAll(
-                icon,
-                titleLabel,
-                messageLabel,
-                continueButton
-        );
-
-        Scene scene =
-                new Scene(
-                        card
-                );
-
-        scene.setFill(
-                Color.TRANSPARENT
-        );
-
-        dialog.setScene(
-                scene
-        );
-
-        dialog.showAndWait();
-    }
-
-    // =====================================================
-    // CENTER
-    // =====================================================
-
-    private void centerStageOnParent(
-            Stage stage) {
-
-        if (rootPane != null &&
-                rootPane.getScene() != null &&
-                rootPane.getScene().getWindow() != null) {
-
-            Window parent =
-                    rootPane.getScene()
-                            .getWindow();
-
-            stage.initOwner(
-                    parent
+    DropShadow shadow =
+            new DropShadow(
+                    30,
+                    Color.web(
+                            "#000000",
+                            0.65
+                    )
             );
 
-            stage.setOnShown(
-                    e -> {
+    card.setEffect(
+            shadow
+    );
 
-                        stage.setX(
-                                parent.getX() +
-                                (
-                                        parent.getWidth() -
-                                        stage.getWidth()
-                                ) / 2
-                        );
 
-                        stage.setY(
-                                parent.getY() +
-                                (
-                                        parent.getHeight() -
-                                        stage.getHeight()
-                                ) / 2
-                        );
-                    }
-            );
 
-        } else {
+    String circleColor = "#102820";
+    String strokeColor = "#10B981";
+    String symbol = "✓";
 
-            stage.centerOnScreen();
-        }
+    if ("error".equalsIgnoreCase(type)) {
+
+        circleColor = "#2A1218";
+        strokeColor = "#EF4444";
+        symbol = "✕";
+
+    } else if ("warning".equalsIgnoreCase(type)) {
+
+        circleColor = "#2A2412";
+        strokeColor = "#F59E0B";
+        symbol = "!";
     }
 
-    // =====================================================
-    // HELPERS
-    // =====================================================
+
+    StackPane icon =
+            new StackPane();
+
+    Circle circle =
+            new Circle(
+                    28,
+                    Color.web(
+                            circleColor
+                    )
+            );
+
+    circle.setStroke(
+            Color.web(
+                    strokeColor
+            )
+    );
+
+    circle.setStrokeWidth(
+            2
+    );
+
+
+    Label symbolLabel =
+            new Label(
+                    symbol
+            );
+
+    symbolLabel.setStyle(
+            "-fx-font-size: 20px;" +
+            "-fx-font-weight: 800;" +
+            "-fx-text-fill: " +
+            strokeColor +
+            ";"
+    );
+
+    icon.getChildren().addAll(
+            circle,
+            symbolLabel
+    );
+
+
+
+    Label titleLabel =
+            new Label(
+                    title
+            );
+
+    titleLabel.setStyle(
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 18px;" +
+            "-fx-font-weight: 800;"
+    );
+
+
+   
+
+    Label messageLabel =
+            new Label(
+                    message
+            );
+
+    messageLabel.setWrapText(
+            true
+    );
+
+    messageLabel.setAlignment(
+            Pos.CENTER
+    );
+
+    messageLabel.setStyle(
+            "-fx-text-fill: #94A3B8;" +
+            "-fx-font-size: 12.5px;" +
+            "-fx-text-alignment: center;"
+    );
+
+
+    
+
+    Button continueButton =
+            new Button(
+                    "Continue"
+            );
+
+    continueButton.setPrefWidth(
+            200
+    );
+
+    continueButton.setPrefHeight(
+            42
+    );
+
+    String normalButtonStyle =
+            "-fx-background-color: linear-gradient(to right, #7928CA, #9333EA);" +
+            "-fx-text-fill: white;" +
+            "-fx-background-radius: 9;" +
+            "-fx-cursor: hand;" +
+            "-fx-font-weight: bold;" +
+            "-fx-font-size: 13px;" +
+            "-fx-border-width: 0;";
+
+    String hoverButtonStyle =
+            "-fx-background-color: linear-gradient(to right, #8B3DDB, #A855F7);" +
+            "-fx-text-fill: white;" +
+            "-fx-background-radius: 9;" +
+            "-fx-cursor: hand;" +
+            "-fx-font-weight: bold;" +
+            "-fx-font-size: 13px;" +
+            "-fx-border-width: 0;";
+
+    continueButton.setStyle(
+            normalButtonStyle
+    );
+
+
+  Dialog<Void> dialog =
+            new Dialog<>();
+
+    dialog.setTitle(
+            title
+    );
+
+    dialog.setHeaderText(
+            null
+    );
+
+    dialog.initModality(
+            Modality.APPLICATION_MODAL
+    );
+
+    continueButton.setOnAction(e -> {
+
+    System.out.println("Continue button clicked");
+
+    Window window =
+            continueButton
+                    .getScene()
+                    .getWindow();
+
+    if (window != null) {
+        window.hide();
+    }
+});
+
+
+
+    continueButton.setOnMouseEntered(
+            e -> continueButton.setStyle(
+                    hoverButtonStyle
+            )
+    );
+
+    continueButton.setOnMouseExited(
+            e -> continueButton.setStyle(
+                    normalButtonStyle
+            )
+    );
+
+
+  
+    card.getChildren().addAll(
+            icon,
+            titleLabel,
+            messageLabel,
+            continueButton
+    );
+
+
+    DialogPane dialogPane =
+            new DialogPane();
+
+    dialogPane.getButtonTypes().clear();
+
+    dialogPane.setContent(
+            card
+    );
+
+    dialogPane.setPrefWidth(
+            380
+    );
+
+    dialogPane.setPrefHeight(
+            350
+    );
+
+    dialogPane.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-padding: 0;"
+    );
+
+    dialog.setDialogPane(
+            dialogPane
+    );
+
+
+  
+    dialog.showAndWait();
+}
+   
+    
+   
+    private String getCardGlowColor(
+            String category) {
+
+        if (category == null) {
+            return "#8B5CF6";
+        }
+
+        if ("Electronics".equalsIgnoreCase(category)) {
+            return "#38BDF8";       // Cyan / blue
+        }
+
+        if ("Vehicle".equalsIgnoreCase(category)) {
+            return "#F59E0B";       // Amber / orange
+        }
+
+        if ("Watches".equalsIgnoreCase(category)) {
+            return "#A78BFA";       // Violet
+        }
+
+        if ("Jewellery".equalsIgnoreCase(category)) {
+            return "#F472B6";       // Pink
+        }
+
+        return "#8B5CF6";           // Default purple
+    }
 
     private String getVerificationColor(
             String status) {

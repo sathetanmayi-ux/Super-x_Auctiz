@@ -490,9 +490,7 @@ public class ListingDetails {
         );
 
         box.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
+                "-fx-background-color:#21172C;" +
                 "-fx-background-radius:14;" +
                 "-fx-border-color:" +
                 BORDER +
@@ -693,9 +691,7 @@ public class ListingDetails {
         );
 
         box.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
+                "-fx-background-color:#21172C;" +
                 "-fx-background-radius:14;" +
                 "-fx-border-color:" +
                 BORDER +

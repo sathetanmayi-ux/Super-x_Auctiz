@@ -10,6 +10,7 @@ import com.core2web.controller.UserController;
 import com.core2web.model.BuyerModel;
 import com.core2web.view.buyer.BuyerHomePage;
 
+import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -27,6 +28,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.util.Duration;
 
 public class BuyerRegistration {
 
@@ -34,6 +36,7 @@ public class BuyerRegistration {
         private LoginController loginController = new LoginController();
         private BuyerHomePage buyerHomePage;
         private UserController userController = new UserController();
+        private Label registerSuccessLabel;
 
         private final String PURPLE = "#7C2CF2";
         private final String LIGHT_PURPLE = "#A855F7";
@@ -64,7 +67,16 @@ public class BuyerRegistration {
                 card.setMinHeight(650);
                 card.setPrefHeight(650);
                 card.setMaxHeight(650);
-                mainLayout.getChildren().addAll(branding, card);
+                registerSuccessLabel = new Label();
+                registerSuccessLabel.setVisible(false);
+                registerSuccessLabel.setManaged(false);
+                registerSuccessLabel.setStyle(
+                                "-fx-text-fill:#22C55E;" +
+                                                "-fx-font-size:11px;" +
+                                                "-fx-font-weight:600;");
+                VBox RegisterCard = new VBox(10,
+                                card, registerSuccessLabel);
+                mainLayout.getChildren().addAll(branding, RegisterCard);
                 root.getChildren().add(mainLayout);
 
                 registrationScene = new Scene(root, 1366, 768);
@@ -146,8 +158,84 @@ public class BuyerRegistration {
                                 Pos.CENTER);
                 TextField fullName = createTextField();
                 TextField email = createTextField();
+
+                TextField visiblePasswordField = new TextField();
+                styleField(visiblePasswordField);
+
                 PasswordField passwordField = new PasswordField();
                 styleField(passwordField);
+
+                visiblePasswordField.setVisible(true);
+                visiblePasswordField.setManaged(true);
+
+                passwordField.setVisible(false);
+                passwordField.setManaged(false);
+
+                Label passwordToggle = new Label("Hide");
+                passwordToggle.setTextFill(Color.web("#A855F7"));
+                passwordToggle.setFont(
+                                Font.font("Montserrat", FontWeight.BOLD, 12));
+                passwordToggle.setStyle("-fx-cursor: hand;");
+
+                StackPane passwordContainer = new StackPane();
+
+                passwordContainer.getChildren().addAll(
+                                visiblePasswordField,
+                                passwordField);
+
+                StackPane.setAlignment(
+                                passwordToggle,
+                                Pos.CENTER_RIGHT);
+
+                StackPane.setMargin(
+                                passwordToggle,
+                                new Insets(0, 15, 0, 0));
+
+                passwordContainer.getChildren().add(
+                                passwordToggle);
+                                 visiblePasswordField.textProperty().addListener(
+                                (obs, oldValue, newValue) -> {
+                                        if (visiblePasswordField.isVisible()) {
+                                                passwordField.setText(newValue);
+                                        }
+                                });
+                passwordField.textProperty().addListener(
+                                (obs, oldValue, newValue) -> {
+                                        if (passwordField.isVisible()) {
+                                                visiblePasswordField.setText(newValue);
+                                        }
+                                });
+
+                passwordToggle.setOnMouseClicked(e -> {
+
+                        if (visiblePasswordField.isVisible()) {
+
+                                passwordField.setText(
+                                                visiblePasswordField.getText());
+
+                                visiblePasswordField.setVisible(false);
+                                visiblePasswordField.setManaged(false);
+
+                                passwordField.setVisible(true);
+                                passwordField.setManaged(true);
+
+                                passwordToggle.setText("Show");
+
+                        } else {
+
+                                visiblePasswordField.setText(
+                                                passwordField.getText());
+
+                                passwordField.setVisible(false);
+                                passwordField.setManaged(false);
+
+                                visiblePasswordField.setVisible(true);
+                                visiblePasswordField.setManaged(true);
+
+                                passwordToggle.setText("Hide");
+                        }
+                });
+               
                 TextField phone = createTextField();
                 TextField address = createTextField();
 
@@ -218,7 +306,8 @@ public class BuyerRegistration {
                                                 categories));
                 VBox vb1 = new VBox(createLabel("Full Name"), fullName);
                 VBox vb2 = new VBox(createLabel("Email"), email);
-                VBox vb8 = new VBox(createLabel("Password"),passwordField);
+                VBox vb8 = new VBox(createLabel("Password"), passwordContainer);
+                vb8.setSpacing(5);
                 VBox vb3 = new VBox(createLabel("Phone Number"), phone);
                 VBox vb4 = new VBox(createLabel("Address"), address);
                 VBox vb5 = new VBox(createLabel(
@@ -229,12 +318,11 @@ public class BuyerRegistration {
                                 state);
                 VBox vb7 = new VBox(createLabel(
                                 "Pincode"));
-                
 
                 card.getChildren().addAll(
                                 title,
                                 subtitle,
-                                vb1, vb2,vb8, vb3, vb4, vb5, vb6, vb7,
+                                vb1, vb2, vb8, vb3, vb4, vb5, vb6, vb7,
                                 pincode,
 
                                 categories, loginBox,
@@ -312,7 +400,7 @@ public class BuyerRegistration {
         @SuppressWarnings("unchecked")
         private void registerBuyer(
                         TextField fullname,
-                         TextField phone,
+                        TextField phone,
                         TextField email,
                         PasswordField password,
                         TextField address,
@@ -363,14 +451,12 @@ public class BuyerRegistration {
                         return;
                 }
 
-                
-
                 String now = LocalDateTime.now()
                                 .toString();
 
                 boolean isSignup = loginController.signUp(email.getText(), password.getText());
                 if (isSignup) {
-                        userController.addUser(email.getText(),"Buyer","Active");
+                        userController.addUser(email.getText(), "Buyer", "Active");
                         BuyerController controller = new BuyerController();
                         boolean success = controller.addBuyer(fullname.getText().trim(), "BUYER-" +
                                         System.currentTimeMillis(), email.getText().trim(), phone.getText().trim(),
@@ -382,10 +468,14 @@ public class BuyerRegistration {
 
                                 showInfo(
                                                 "Buyer profile created successfully.");
-                                buyerHomePage = new BuyerHomePage(userController.getUser(email.getText()));
-                                SplashScreen.splashStage.setScene(buyerHomePage.getScene());
+                                PauseTransition pause = new PauseTransition(Duration.seconds(1));
+                                pause.setOnFinished(e -> {
+                                        buyerHomePage = new BuyerHomePage(userController.getUser(email.getText()));
+                                        SplashScreen.splashStage.setScene(buyerHomePage.getScene());
+                                });
+                                pause.play();
                                 clearFields(
-                                                fullname, email, phone,password,
+                                                fullname, email, phone, password,
                                                 address,
                                                 city,
                                                 state,
@@ -483,12 +573,20 @@ public class BuyerRegistration {
         private void showInfo(
                         String message) {
 
-                javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
-                                javafx.scene.control.Alert.AlertType.INFORMATION);
+                if (registerSuccessLabel == null) {
+                        return;
+                }
 
-                alert.setHeaderText(null);
-                alert.setContentText(message);
-                alert.showAndWait();
+                registerSuccessLabel.setText(
+                                "✓ " + message);
+
+                registerSuccessLabel.setStyle(
+                                "-fx-text-fill:#22C55E;" +
+                                                "-fx-font-size:11px;" +
+                                                "-fx-font-weight:600;");
+
+                registerSuccessLabel.setVisible(true);
+                registerSuccessLabel.setManaged(true);
         }
 
         private void showWarning(

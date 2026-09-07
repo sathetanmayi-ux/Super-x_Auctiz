@@ -18,8 +18,10 @@ import com.core2web.model.PaymentModel;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Scene;
+
 import javafx.scene.control.Button;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
@@ -36,12 +38,11 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
-import javafx.stage.Stage;
-import javafx.stage.StageStyle;
+import javafx.stage.Window;
 
 public class BuyerProfile {
 
-    // Modern Deep Purple Theme Palette
+  
     private static final String BG_COLOR = "#14041A";
     private static final String CARD_BG = "#1C0A28";
     private static final String CARD_SURFACE = "#250F35";
@@ -144,10 +145,11 @@ public class BuyerProfile {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Button editBtn = new Button("✎  Edit Profile");
+        editBtn.setPrefHeight(36);
         editBtn.setStyle(
                 "-fx-background-color: " + PURPLE_GRADIENT + ";" +
                 "-fx-text-fill: " + TEXT_PRIMARY + ";" +
-                "-fx-font-size: 12px;" +
+                "-fx-font-size: 15px;" +
                 "-fx-font-weight: bold;" +
                 "-fx-padding: 9 18;" +
                 "-fx-background-radius: 10;" +
@@ -291,105 +293,221 @@ public class BuyerProfile {
         return avatar;
     }
 
-    private void handleImageUpload(BuyerModel buyer) {
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Select Profile Picture");
-        fileChooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg", "*.webp")
-        );
+   private void handleImageUpload(
+        BuyerModel buyer) {
 
-        Stage stage = (Stage) rootContainer.getScene().getWindow();
-        File selectedFile = fileChooser.showOpenDialog(stage);
+    FileChooser fileChooser =
+            new FileChooser();
 
-        if (selectedFile != null) {
-            String imageUri = selectedFile.toURI().toString();
-            buyer.setProfileImage(imageUri);
-            buyerController.updateBuyer(buyer);
-            loadProfileData();
-        }
+    fileChooser.setTitle(
+            "Select Profile Picture"
+    );
+
+    fileChooser.getExtensionFilters()
+            .add(
+                    new FileChooser.ExtensionFilter(
+                            "Image Files",
+                            "*.png",
+                            "*.jpg",
+                            "*.jpeg",
+                            "*.webp"
+                    )
+            );
+
+    Window ownerWindow =
+            rootContainer.getScene()
+                    .getWindow();
+
+    File selectedFile =
+            fileChooser.showOpenDialog(
+                    ownerWindow
+            );
+
+    if (selectedFile == null) {
+        return;
     }
 
-    private void openEditProfileDialog(BuyerModel buyer) {
-        Stage dialog = new Stage();
-        dialog.initModality(Modality.APPLICATION_MODAL);
-        dialog.initStyle(StageStyle.TRANSPARENT);
+    String imageUri =
+            selectedFile.toURI()
+                    .toString();
 
-        VBox layout = new VBox(18);
-        layout.setPadding(new Insets(28));
-        layout.setStyle(
-                "-fx-background-color: " + CARD_BG + ";" +
-                "-fx-border-color: " + BORDER_COLOR + ";" +
-                "-fx-border-width: 1.5;" +
-                "-fx-background-radius: 18;" +
-                "-fx-border-radius: 18;"
+    buyer.setProfileImage(
+            imageUri
+    );
+
+    buyerController.updateBuyer(
+            buyer
+    );
+
+    loadProfileData();
+}
+   private void openEditProfileDialog(BuyerModel buyer) {
+
+    Dialog<Void> dialog = new Dialog<>();
+    dialog.setTitle("Edit Personal Information");
+    dialog.setHeaderText(null);
+    dialog.initModality(Modality.APPLICATION_MODAL);
+
+    VBox layout = new VBox(18);
+    layout.setPadding(new Insets(28));
+    layout.setStyle(
+            "-fx-background-color: " + CARD_BG + ";" +
+            "-fx-border-color: " + BORDER_COLOR + ";" +
+            "-fx-border-width: 1.5;" +
+            "-fx-background-radius: 18;" +
+            "-fx-border-radius: 18;"
+    );
+
+    layout.setEffect(new DropShadow(30, Color.web("#00000088")));
+
+   
+    VBox headerBox = new VBox(3);
+
+    Label heading = new Label("Edit Personal Information");
+    heading.setStyle(
+            "-fx-text-fill: " + TEXT_PRIMARY + ";" +
+            "-fx-font-size: 18px;" +
+            "-fx-font-weight: 800;"
+    );
+
+    Label subHeading = new Label(
+            "Update your public profile and contact preferences"
+    );
+
+    subHeading.setStyle(
+            "-fx-text-fill: " + TEXT_MUTED + ";" +
+            "-fx-font-size: 11px;"
+    );
+
+    headerBox.getChildren().addAll(
+            heading,
+            subHeading
+    );
+
+  
+    TextField nameField =
+            createStyledTextField(buyer.getFullName());
+
+    TextField phoneField =
+            createStyledTextField(buyer.getPhone());
+
+    TextField cityField =
+            createStyledTextField(buyer.getCity());
+
+    TextField stateField =
+            createStyledTextField(buyer.getState());
+
+    VBox form = new VBox(12);
+
+    form.getChildren().addAll(
+            createFormField("FULL NAME", nameField),
+            createFormField("PHONE NUMBER", phoneField),
+            createFormField("CITY", cityField),
+            createFormField("STATE", stateField)
+    );
+
+   
+    HBox buttons = new HBox(12);
+    buttons.setAlignment(Pos.CENTER_RIGHT);
+    buttons.setPadding(new Insets(10, 0, 0, 0));
+
+    Button cancelBtn = new Button("Cancel");
+
+    cancelBtn.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-text-fill: " + TEXT_SECONDARY + ";" +
+            "-fx-font-size: 12px;" +
+            "-fx-padding: 8 16;" +
+            "-fx-cursor: hand;"
+    );
+
+    cancelBtn.setOnAction(e -> {
+        Window window = dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                            if(window != null) {        
+                                window.hide();
+                            }
+
+    });
+
+    Button saveBtn = new Button("Save Changes");
+
+    saveBtn.setStyle(
+            "-fx-background-color: " + PURPLE_GRADIENT + ";" +
+            "-fx-text-fill: " + TEXT_PRIMARY + ";" +
+            "-fx-font-size: 12px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-background-radius: 8;" +
+            "-fx-padding: 8 20;" +
+            "-fx-cursor: hand;"
+    );
+
+    saveBtn.setEffect(
+            new DropShadow(10, Color.web("#7928CA33"))
+    );
+
+    saveBtn.setOnAction(e -> {
+
+        buyer.setFullName(
+                nameField.getText().trim()
         );
-        layout.setEffect(new DropShadow(30, Color.web("#00000088")));
 
-        VBox headerBox = new VBox(3);
-        Label heading = new Label("Edit Personal Information");
-        heading.setStyle("-fx-text-fill: " + TEXT_PRIMARY + "; -fx-font-size: 18px; -fx-font-weight: 800;");
-
-        Label subHeading = new Label("Update your public profile and contact preferences");
-        subHeading.setStyle("-fx-text-fill: " + TEXT_MUTED + "; -fx-font-size: 11px;");
-        headerBox.getChildren().addAll(heading, subHeading);
-
-        TextField nameField = createStyledTextField(buyer.getFullName());
-        TextField phoneField = createStyledTextField(buyer.getPhone());
-        TextField cityField = createStyledTextField(buyer.getCity());
-        TextField stateField = createStyledTextField(buyer.getState());
-
-        VBox form = new VBox(12);
-        form.getChildren().addAll(
-                createFormField("FULL NAME", nameField),
-                createFormField("PHONE NUMBER", phoneField),
-                createFormField("CITY", cityField),
-                createFormField("STATE", stateField)
+        buyer.setPhone(
+                phoneField.getText().trim()
         );
 
-        HBox buttons = new HBox(12);
-        buttons.setAlignment(Pos.CENTER_RIGHT);
-        buttons.setPadding(new Insets(10, 0, 0, 0));
-
-        Button cancelBtn = new Button("Cancel");
-        cancelBtn.setStyle(
-                "-fx-background-color: transparent;" +
-                "-fx-text-fill: " + TEXT_SECONDARY + ";" +
-                "-fx-font-size: 12px;" +
-                "-fx-padding: 8 16;" +
-                "-fx-cursor: hand;"
+        buyer.setCity(
+                cityField.getText().trim()
         );
-        cancelBtn.setOnAction(e -> dialog.close());
 
-        Button saveBtn = new Button("Save Changes");
-        saveBtn.setStyle(
-                "-fx-background-color: " + PURPLE_GRADIENT + ";" +
-                "-fx-text-fill: " + TEXT_PRIMARY + ";" +
-                "-fx-font-size: 12px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-background-radius: 8;" +
-                "-fx-padding: 8 20;" +
-                "-fx-cursor: hand;"
+        buyer.setState(
+                stateField.getText().trim()
         );
-        saveBtn.setEffect(new DropShadow(10, Color.web("#7928CA33")));
-        saveBtn.setOnAction(e -> {
-            buyer.setFullName(nameField.getText().trim());
-            buyer.setPhone(phoneField.getText().trim());
-            buyer.setCity(cityField.getText().trim());
-            buyer.setState(stateField.getText().trim());
 
-            buyerController.updateBuyer(buyer);
-            dialog.close();
-            loadProfileData();
-        });
+        buyerController.updateBuyer(buyer);
 
-        buttons.getChildren().addAll(cancelBtn, saveBtn);
-        layout.getChildren().addAll(headerBox, form, buttons);
+       Window window = dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                            if(window != null) {        
+                                window.hide();
+                            }
 
-        Scene scene = new Scene(layout, 400, 470);
-        scene.setFill(Color.TRANSPARENT);
-        dialog.setScene(scene);
-        dialog.showAndWait();
-    }
+        loadProfileData();
+    });
+
+    buttons.getChildren().addAll(
+            cancelBtn,
+            saveBtn
+    );
+
+ 
+    layout.getChildren().addAll(
+            headerBox,
+            form,
+            buttons
+    );
+
+    DialogPane dialogPane = new DialogPane();
+
+    dialogPane.setContent(layout);
+
+    dialogPane.setPrefWidth(400);
+    dialogPane.setPrefHeight(470);
+    dialogPane.getButtonTypes().clear();
+
+   
+    dialogPane.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-padding: 0;"
+    );
+
+    dialog.setDialogPane(dialogPane);
+
+  
+    dialog.showAndWait();
+}
 
     private VBox createFormField(String label, TextField field) {
         VBox box = new VBox(5);

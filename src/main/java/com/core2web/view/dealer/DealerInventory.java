@@ -13,10 +13,12 @@ import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -34,21 +36,16 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
-import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 import javafx.stage.Window;
 import javafx.util.Duration;
 
 public class DealerInventory {
 
-    // =====================================================
-    // COLORS
-    // =====================================================
-
+    
     private static final String BG_MAIN = "#18051F";
-    private static final String CARD_BG = "#1A0B2E";
-    private static final String CARD_BORDER = "#1E2438";
-    private static final String FIELD_BG = "#0D101C";
+    private static final String CARD_BG = "#21102C";
+    private static final String CARD_BORDER = "#63367A";
+    private static final String FIELD_BG = "#18051F";
     private static final String FIELD_BORDER = "#252C44";
 
     private static final String ACCENT_PURPLE = "#6366F1";
@@ -57,10 +54,7 @@ public class DealerInventory {
     private static final String TEXT_MUTED = "#94A3B8";
     private static final String TEXT_DIM = "#64748B";
 
-    // =====================================================
-    // CSS
-    // =====================================================
-
+   
     private static final String SCROLL_STYLE =
             "data:text/css," +
 
@@ -106,20 +100,14 @@ public class DealerInventory {
             " -fx-padding: 0;" +
             "}";
 
-    // =====================================================
-    // CONTROLLERS
-    // =====================================================
-
+   
     private final ListingsController listingsController =
             new ListingsController();
 
     private final ImageUploadController imageUploadController =
             new ImageUploadController();
 
-    // =====================================================
-    // VARIABLES
-    // =====================================================
-
+   
     private final String dealerId;
 
     private final FlowPane cardsContainer =
@@ -127,19 +115,13 @@ public class DealerInventory {
 
     private StackPane rootPane;
 
-    // =====================================================
-    // CONSTRUCTOR
-    // =====================================================
-
+   
     public DealerInventory(String dealerId) {
 
         this.dealerId = dealerId;
     }
 
-    // =====================================================
-    // MAIN SCENE
-    // =====================================================
-
+   
     public StackPane getInventoryScene() {
 
         rootPane = new StackPane();
@@ -160,10 +142,7 @@ public class DealerInventory {
                 )
         );
 
-        // =================================================
-        // HEADER
-        // =================================================
-
+       
         Label title =
                 new Label("Inventory");
 
@@ -238,10 +217,7 @@ public class DealerInventory {
                 Priority.ALWAYS
         );
 
-        // =================================================
-        // CARD CONTAINER
-        // =================================================
-
+       
         cardsContainer.setHgap(28);
         cardsContainer.setVgap(28);
 
@@ -300,10 +276,6 @@ public class DealerInventory {
         return rootPane;
     }
 
-    // =====================================================
-    // LOAD INVENTORY
-    // =====================================================
-
     private void loadInventory() {
 
         cardsContainer
@@ -343,10 +315,7 @@ public class DealerInventory {
         }
     }
 
-    // =====================================================
-    // EMPTY STATE
-    // =====================================================
-
+  
     private void createEmptyState() {
 
         VBox emptyBox =
@@ -420,10 +389,7 @@ public class DealerInventory {
                 );
     }
 
-    // =====================================================
-    // LISTING CARD
-    // =====================================================
-
+   
     private VBox createListingCard(
             ListingModel listing) {
 
@@ -431,6 +397,11 @@ public class DealerInventory {
                 new VBox(14);
 
         card.setPrefWidth(300);
+
+       
+        String glowColor = getCardGlowColor(
+                listing.getCategory()
+        );
         card.setMaxWidth(300);
 
         card.setPadding(
@@ -447,7 +418,7 @@ public class DealerInventory {
         String hoverStyle =
                 "-fx-background-color: #170F26;" +
                 "-fx-background-radius: 16;" +
-                "-fx-border-color: #8B5CF6;" +
+                "-fx-border-color: " + glowColor + ";" +
                 "-fx-border-radius: 16;" +
                 "-fx-border-width: 1.5px;";
 
@@ -468,10 +439,10 @@ public class DealerInventory {
 
         DropShadow hoverShadow =
                 new DropShadow(
-                        22,
+                        28,
                         Color.web(
-                                "#8B5CF6",
-                                0.50
+                                glowColor,
+                                0.65
                         )
                 );
 
@@ -527,10 +498,7 @@ public class DealerInventory {
                 }
         );
 
-        // =================================================
-        // IMAGE
-        // =================================================
-
+        
         StackPane image =
                 createImagePreview(
                         listing
@@ -554,10 +522,6 @@ public class DealerInventory {
         image.getChildren().add(
                 statusOverlay
         );
-
-        // =================================================
-        // TITLE
-        // =================================================
 
         Label asset =
                 new Label(
@@ -597,10 +561,7 @@ public class DealerInventory {
                 Priority.ALWAYS
         );
 
-        // =================================================
-        // ID
-        // =================================================
-
+        
         Label id =
                 new Label(
                         "ID: #" +
@@ -614,10 +575,7 @@ public class DealerInventory {
                 "-fx-font-size: 11px;"
         );
 
-        // =================================================
-        // PRICE
-        // =================================================
-
+       
         VBox priceBox =
                 new VBox(4);
 
@@ -631,7 +589,7 @@ public class DealerInventory {
         );
 
         priceBox.setStyle(
-                "-fx-background-color: #0A0D18;" +
+                "-fx-background-color: #18051F;" +
                 "-fx-background-radius: 10;" +
                 "-fx-border-color: #192033;" +
                 "-fx-border-radius: 10;"
@@ -679,10 +637,7 @@ public class DealerInventory {
                 type
         );
 
-        // =================================================
-        // LOCATION
-        // =================================================
-
+        
         String location =
                 safe(listing.getCity());
 
@@ -711,10 +666,7 @@ public class DealerInventory {
                 "-fx-font-size: 11px;"
         );
 
-        // =================================================
-        // VIEWS + VERIFICATION
-        // =================================================
-
+       
         HBox info =
                 new HBox();
 
@@ -760,10 +712,6 @@ public class DealerInventory {
                 spacer,
                 verification
         );
-
-        // =================================================
-        // BUTTONS
-        // =================================================
 
         Button edit =
                 createCardButton(
@@ -857,10 +805,7 @@ public class DealerInventory {
         return card;
     }
 
-    // =====================================================
-    // IMAGE PREVIEW
-    // =====================================================
-
+  
     private StackPane createImagePreview(
             ListingModel listing) {
 
@@ -957,10 +902,7 @@ public class DealerInventory {
         return container;
     }
 
-    // =====================================================
-    // STATUS BADGE
-    // =====================================================
-
+ 
     private Label createStatusBadge(
             String status) {
 
@@ -1010,10 +952,7 @@ public class DealerInventory {
         return badge;
     }
 
-    // =====================================================
-    // CATEGORY BADGE
-    // =====================================================
-
+  
     private Label createCategoryBadge(
             String category) {
 
@@ -1044,262 +983,314 @@ public class DealerInventory {
         return badge;
     }
 
-    // =====================================================
-    // ADD / EDIT LISTING
-    // =====================================================
+    
+   private void openListingDialog(
+        ListingModel existing,
+        boolean addMode) {
 
-    private void openListingDialog(
-            ListingModel existing,
-            boolean addMode) {
+    VBox form =
+            createListingForm(
+                    existing
+            );
 
-        VBox form =
-                createListingForm(
-                        existing
-                );
+    Button cancel =
+            createSecondaryButton(
+                    "Cancel"
+            );
 
-        Button cancel =
-                createSecondaryButton(
-                        "Cancel"
-                );
+    Button save =
+            createPrimaryButton(
+                    addMode
+                            ? "Create Listing"
+                            : "Save Changes"
+            );
 
-        Button save =
-                createPrimaryButton(
-                        addMode
-                                ? "Create Listing"
-                                : "Save Changes"
-                );
+    HBox buttons =
+            new HBox(
+                    12,
+                    cancel,
+                    save
+            );
 
-        HBox buttons =
-                new HBox(
-                        12,
-                        cancel,
-                        save
-                );
+    buttons.setAlignment(
+            Pos.CENTER_RIGHT
+    );
 
-        buttons.setAlignment(
-                Pos.CENTER_RIGHT
-        );
+    buttons.setPadding(
+            new Insets(
+                    20,
+                    0,
+                    0,
+                    0
+            )
+    );
 
-        buttons.setPadding(
-                new Insets(
-                        20,
-                        0,
-                        0,
-                        0
-                )
-        );
+    form.getChildren().add(
+            buttons
+    );
 
-        form.getChildren().add(
-                buttons
-        );
+    
+    Dialog<Void> dialog =
+            new Dialog<>();
 
-        Stage stage =
-                new Stage();
+    dialog.setTitle(
+            addMode
+                    ? "Create Listing"
+                    : "Update Listing"
+    );
 
-        stage.initModality(
-                Modality.APPLICATION_MODAL
-        );
+    dialog.setHeaderText(null);
 
-        centerStageOnParent(
-                stage
-        );
+    dialog.initModality(
+            Modality.APPLICATION_MODAL
+    );
 
-        stage.setTitle(
-                addMode
-                        ? "Create Listing"
-                        : "Update Listing"
-        );
+   
+    ScrollPane scroll =
+            new ScrollPane(
+                    form
+            );
 
-        ScrollPane scroll =
-                new ScrollPane(
-                        form
-                );
+    scroll.setFitToWidth(
+            true
+    );
 
-        scroll.setFitToWidth(
-                true
-        );
+    scroll.setFitToHeight(
+            false
+    );
 
-        scroll.getStylesheets()
-                .add(
-                        SCROLL_STYLE
-                );
+    scroll.getStylesheets()
+            .add(
+                    SCROLL_STYLE
+            );
 
-        Scene scene =
-                new Scene(
-                        scroll,
-                        520,
-                        720
-                );
+   scroll.setStyle(
+            "-fx-background-color:#18051F;" +
+            "-fx-background:#18051F;" +
+            "-fx-border-color:transparent;" +
+            "-fx-padding:0;"
+    );
+    DialogPane dialogPane =
+            new DialogPane();
 
-        scene.getStylesheets()
-                .add(
-                        SCROLL_STYLE
-                );
+    dialogPane.setContent(
+            scroll
+    );
 
-        stage.setScene(
-                scene
-        );
+    dialogPane.setPrefWidth(
+            520
+    );
 
-        cancel.setOnAction(
-                e -> stage.close()
-        );
+    dialogPane.setPrefHeight(
+            720
+    );
 
-        save.setOnAction(
-                e -> {
+    dialogPane.setMinWidth(
+            520
+    );
 
-                    TextField asset =
-                            (TextField)
-                            form.getProperties()
-                                    .get("asset");
+    dialogPane.setMinHeight(
+            720
+    );
 
-                    ComboBox<String> category =
-                            (ComboBox<String>)
-                            form.getProperties()
-                                    .get("category");
+    dialogPane.getButtonTypes()
+            .clear();
+dialogPane.setStyle(
+            "-fx-background-color:#18051F;" +
+            "-fx-padding:0;" +
+            "-fx-border-width:0;"
+    );
+    dialog.setDialogPane(
+            dialogPane
+    );
 
-                    TextArea description =
-                            (TextArea)
-                            form.getProperties()
-                                    .get("description");
+   
+    cancel.setOnAction(
+            e -> {
+                Window window =
+                        dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                if(window != null) {
+                    window.hide();
+                }
+            }
+    );
 
-                    TextField price =
-                            (TextField)
-                            form.getProperties()
-                                    .get("price");
+   
+    save.setOnAction(
+            e -> {
 
-                    TextField city =
-                            (TextField)
-                            form.getProperties()
-                                    .get("city");
+                TextField asset =
+                        (TextField)
+                        form.getProperties()
+                                .get("asset");
 
-                    TextField state =
-                            (TextField)
-                            form.getProperties()
-                                    .get("state");
+                ComboBox<String> category =
+                        (ComboBox<String>)
+                        form.getProperties()
+                                .get("category");
 
-                    List<File> images =
-                            (List<File>)
-                            form.getProperties()
-                                    .get("images");
+                TextArea description =
+                        (TextArea)
+                        form.getProperties()
+                                .get("description");
 
-                    if (asset.getText()
+                TextField price =
+                        (TextField)
+                        form.getProperties()
+                                .get("price");
+
+                TextField city =
+                        (TextField)
+                        form.getProperties()
+                                .get("city");
+
+                TextField state =
+                        (TextField)
+                        form.getProperties()
+                                .get("state");
+
+                List<File> images =
+                        (List<File>)
+                        form.getProperties()
+                                .get("images");
+
+              
+                if (asset.getText()
+                        .trim()
+                        .isBlank()
+                        ||
+                    category.getValue() == null
+                        ||
+                    price.getText()
                             .trim()
-                            .isBlank() ||
+                            .isBlank()) {
 
-                        category.getValue() == null ||
+                    showModernAlert(
+                            "Missing Fields",
+                            "Please fill all required fields.",
+                            "warning"
+                    );
 
-                        price.getText()
-                                .trim()
-                                .isBlank()) {
+                    return;
+                }
 
-                        showModernAlert(
-                                "Missing Fields",
-                                "Please fill all required fields.",
-                                "warning"
-                        );
+               
+                List<String> imageUrls =
+                        new ArrayList<>();
 
+                if (images != null
+                        &&
+                    !images.isEmpty()) {
+
+                    imageUrls =
+                            uploadImagesToCloudinary(
+                                    images
+                            );
+
+                    if (imageUrls == null) {
                         return;
                     }
+                }
 
-                    List<String> imageUrls =
-                            new ArrayList<>();
+               
+                if (addMode) {
 
-                    if (images != null &&
-                            !images.isEmpty()) {
-
-                        imageUrls =
-                                uploadImagesToCloudinary(
-                                        images
-                                );
-
-                        if (imageUrls == null) {
-                            return;
-                        }
-                    }
-
-                    if (addMode) {
-
-                        boolean success =
-                                listingsController.addListing(
-                                        asset.getText().trim(),
-                                        category.getValue(),
-                                        description.getText().trim(),
-                                        price.getText().trim(),
-                                        city.getText().trim(),
-                                        state.getText().trim(),
-                                        dealerId,
-                                        imageUrls
-                                );
-
-                        if (success) {
-
-                            stage.close();
-
-                            loadInventory();
-
-                            showModernAlert(
-                                    "Success",
-                                    "Listing created successfully.",
-                                    "success"
+                    boolean success =
+                            listingsController.addListing(
+                                    asset.getText().trim(),
+                                    category.getValue(),
+                                    description.getText().trim(),
+                                    price.getText().trim(),
+                                    city.getText().trim(),
+                                    state.getText().trim(),
+                                    dealerId,
+                                    imageUrls
                             );
 
-                        } else {
+                    if (success) {
 
-                            showModernAlert(
-                                    "Error",
-                                    "Unable to create listing.",
-                                    "error"
-                            );
+                        Window window =
+                                dialog.getDialogPane()
+                                        .getScene()
+                                        .getWindow();
+                        if(window != null) {
+                            window.hide();
                         }
+
+                        loadInventory();
+
+                        showModernAlert(
+                                "Success",
+                                "Listing created successfully.",
+                                "success"
+                        );
 
                     } else {
 
-                        boolean success =
-                                listingsController.updateListing(
-                                        dealerId,
-                                        existing.getListingId(),
-                                        asset.getText().trim(),
-                                        category.getValue(),
-                                        description.getText().trim(),
-                                        price.getText().trim(),
-                                        city.getText().trim(),
-                                        state.getText().trim(),
-                                        imageUrls.isEmpty()
-                                                ? null
-                                                : imageUrls
-                                );
+                        showModernAlert(
+                                "Error",
+                                "Unable to create listing.",
+                                "error"
+                        );
+                    }
 
-                        if (success) {
+                }
 
-                            stage.close();
+               
+                else {
 
-                            loadInventory();
-
-                            showModernAlert(
-                                    "Success",
-                                    "Listing updated successfully.",
-                                    "success"
+                    boolean success =
+                            listingsController.updateListing(
+                                    dealerId,
+                                    existing.getListingId(),
+                                    asset.getText().trim(),
+                                    category.getValue(),
+                                    description.getText().trim(),
+                                    price.getText().trim(),
+                                    city.getText().trim(),
+                                    state.getText().trim(),
+                                    imageUrls.isEmpty()
+                                            ? null
+                                            : imageUrls
                             );
 
-                        } else {
+                    if (success) {
 
-                            showModernAlert(
-                                    "Error",
-                                    "Unable to update listing.",
-                                    "error"
-                            );
+                       Window window =
+                                dialog.getDialogPane()
+                                        .getScene()
+                                        .getWindow();
+                        if(window != null) {
+                            window.hide();
                         }
+
+                        loadInventory();
+
+                        showModernAlert(
+                                "Success",
+                                "Listing updated successfully.",
+                                "success"
+                        );
+
+                    } else {
+
+                        showModernAlert(
+                                "Error",
+                                "Unable to update listing.",
+                                "error"
+                        );
                     }
                 }
-        );
+            }
+    );
 
-        stage.showAndWait();
-    }
+  
+    dialog.showAndWait();
+}
 
-    // =====================================================
-    // LISTING FORM
-    // =====================================================
-
+   
     private VBox createListingForm(
             ListingModel listing) {
 
@@ -1500,10 +1491,7 @@ public class DealerInventory {
         return form;
     }
 
-    // =====================================================
-    // IMAGE SELECTOR
-    // =====================================================
-
+   
     private VBox createImageSelector(
             VBox form,
             ListingModel listing) {
@@ -1619,10 +1607,7 @@ public class DealerInventory {
         );
     }
 
-    // =====================================================
-    // UPLOAD IMAGES
-    // =====================================================
-
+  
     private List<String> uploadImagesToCloudinary(
             List<File> files) {
 
@@ -1657,10 +1642,7 @@ public class DealerInventory {
         return urls;
     }
 
-    // =====================================================
-    // TOGGLE LISTING
-    // =====================================================
-
+   
     private void toggleListing(
             ListingModel listing) {
 
@@ -1724,275 +1706,310 @@ public class DealerInventory {
         }
     }
 
-    // =====================================================
-    // DELETE LISTING
-    // =====================================================
+   
+   private void deleteListing(
+        ListingModel listing) {
 
-    private void deleteListing(
-            ListingModel listing) {
+   
+    Dialog<Void> dialog =
+            new Dialog<>();
 
-        Stage dialog =
-                new Stage();
+    dialog.setTitle(
+            "Delete Listing"
+    );
 
-        dialog.initModality(
-                Modality.APPLICATION_MODAL
-        );
+    dialog.setHeaderText(
+            null
+    );
 
-        dialog.initStyle(
-                StageStyle.TRANSPARENT
-        );
+    dialog.initModality(
+            Modality.APPLICATION_MODAL
+    );
 
-        centerStageOnParent(
-                dialog
-        );
+   
+    VBox box =
+            new VBox(18);
 
-        VBox box =
-                new VBox(18);
+    box.setAlignment(
+            Pos.CENTER
+    );
 
-        box.setAlignment(
-                Pos.CENTER
-        );
+    box.setPadding(
+            new Insets(
+                    32,
+                    28,
+                    32,
+                    28
+            )
+    );
 
-        box.setPadding(
-                new Insets(
-                        32,
-                        28,
-                        32,
-                        28
-                )
-        );
+    box.setPrefWidth(
+            360
+    );
 
-        box.setPrefWidth(
-                360
-        );
+    box.setStyle(
+            "-fx-background-color: #0E1322;" +
+            "-fx-background-radius: 20;" +
+            "-fx-border-color: #1E273E;" +
+            "-fx-border-radius: 20;" +
+            "-fx-border-width: 1.5px;"
+    );
 
-        box.setStyle(
-                "-fx-background-color: #0E1322;" +
-                "-fx-background-radius: 20;" +
-                "-fx-border-color: #1E273E;" +
-                "-fx-border-radius: 20;" +
-                "-fx-border-width: 1.5px;"
-        );
+    DropShadow shadow =
+            new DropShadow(
+                    35,
+                    Color.web(
+                            "#000000",
+                            0.70
+                    )
+            );
 
-        DropShadow shadow =
-                new DropShadow(
-                        35,
-                        Color.web(
-                                "#000000",
-                                0.70
-                        )
-                );
+    box.setEffect(
+            shadow
+    );
 
-        box.setEffect(
-                shadow
-        );
+   
+    StackPane icon =
+            new StackPane();
 
-        StackPane icon =
-                new StackPane();
+    Circle circle =
+            new Circle(
+                    32,
+                    Color.web(
+                            "#1A121F"
+                    )
+            );
 
-        Circle circle =
-                new Circle(
-                        32,
-                        Color.web(
-                                "#1A121F"
-                        )
-                );
+    circle.setStroke(
+            Color.web(
+                    "#E11D48"
+            )
+    );
 
-        circle.setStroke(
-                Color.web(
-                        "#E11D48"
-                )
-        );
+    circle.setStrokeWidth(
+            2.5
+    );
 
-        circle.setStrokeWidth(
-                2.5
-        );
+    Label trash =
+            new Label(
+                    "🗑"
+            );
 
-        Label trash =
-                new Label(
-                        "🗑"
-                );
+    trash.setStyle(
+            "-fx-font-size: 24px;"
+    );
 
-        trash.setStyle(
-                "-fx-font-size: 24px;"
-        );
+    icon.getChildren().addAll(
+            circle,
+            trash
+    );
 
-        icon.getChildren().addAll(
-                circle,
-                trash
-        );
+   
+    Label title =
+            new Label(
+                    "Delete " +
+                    safe(
+                            listing.getAssetName()
+                    ) +
+                    "?"
+            );
 
-        Label title =
-                new Label(
-                        "Delete " +
-                        safe(
-                                listing.getAssetName()
-                        ) +
-                        "?"
-                );
+    title.setStyle(
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 19px;" +
+            "-fx-font-weight: 800;"
+    );
 
-        title.setStyle(
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 19px;" +
-                "-fx-font-weight: 800;"
-        );
+   
+    Label message =
+            new Label(
+                    "This listing will be permanently deleted."
+            );
 
-        Label message =
-                new Label(
-                        "This listing will be permanently deleted."
-                );
+    message.setWrapText(
+            true
+    );
 
-        message.setWrapText(
-                true
-        );
+    message.setAlignment(
+            Pos.CENTER
+    );
 
-        message.setAlignment(
-                Pos.CENTER
-        );
+    message.setStyle(
+            "-fx-text-fill: #94A3B8;" +
+            "-fx-font-size: 13px;"
+    );
 
-        message.setStyle(
-                "-fx-text-fill: #94A3B8;" +
-                "-fx-font-size: 13px;"
-        );
+   
+    Button cancel =
+            createSecondaryButton(
+                    "Cancel"
+            );
 
-        Button cancel =
-                createSecondaryButton(
-                        "Cancel"
-                );
+    Button delete =
+            new Button(
+                    "Delete"
+            );
 
-        Button delete =
-                new Button(
-                        "Delete"
-                );
+    delete.setStyle(
+            "-fx-background-color: #E11D48;" +
+            "-fx-text-fill: white;" +
+            "-fx-background-radius: 10;" +
+            "-fx-font-weight: bold;" +
+            "-fx-cursor: hand;"
+    );
 
-        delete.setStyle(
-                "-fx-background-color: #E11D48;" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 10;" +
-                "-fx-font-weight: bold;" +
-                "-fx-cursor: hand;"
-        );
+    cancel.setPrefWidth(
+            130
+    );
 
-        cancel.setPrefWidth(130);
-        delete.setPrefWidth(130);
+    delete.setPrefWidth(
+            130
+    );
 
-        cancel.setOnAction(
-                e -> dialog.close()
-        );
-
-        delete.setOnAction(
-                e -> {
-
-                    dialog.close();
-
-                    Task<Boolean> task =
-                            new Task<>() {
-
-                                @Override
-                                protected Boolean call() {
-
-                                    return listingsController
-                                            .deleteListing(
-                                                    dealerId,
-                                                    listing.getListingId()
-                                            );
-                                }
-                            };
-
-                    task.setOnSucceeded(
-                            e2 -> {
-
-                                if (task.getValue()) {
-
-                                    Platform.runLater(
-                                            () -> {
-
-                                                loadInventory();
-
-                                                showModernAlert(
-                                                        "Success",
-                                                        "Listing deleted successfully.",
-                                                        "success"
-                                                );
-                                            }
-                                    );
-
-                                } else {
-
-                                    Platform.runLater(
-                                            () ->
-                                            showModernAlert(
-                                                    "Error",
-                                                    "Unable to delete listing.",
-                                                    "error"
-                                            )
-                                    );
-                                }
+  
+    cancel.setOnAction(
+            e -> {
+                Window window = dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                            if(window != null) {        
+                                window.hide();
                             }
-                    );
+            }
+    );
 
-                    task.setOnFailed(
-                            e2 ->
-                            Platform.runLater(
-                                    () ->
-                                    showModernAlert(
-                                            "Error",
-                                            "An unexpected error occurred.",
-                                            "error"
-                                    )
-                            )
-                    );
+   
+    delete.setOnAction(
+            e -> {
 
-                    Thread thread =
-                            new Thread(
-                                    task
-                            );
+                Window window = dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                            if(window != null) {        
+                                window.hide();
+                            }
+                Task<Boolean> task =
+                        new Task<>() {
 
-                    thread.setDaemon(
-                            true
-                    );
+                            @Override
+                            protected Boolean call() {
 
-                    thread.start();
-                }
-        );
+                                return listingsController
+                                        .deleteListing(
+                                                dealerId,
+                                                listing.getListingId()
+                                        );
+                            }
+                        };
 
-        HBox buttons =
-                new HBox(
-                        14,
-                        cancel,
-                        delete
+                task.setOnSucceeded(
+                        e2 -> {
+
+                            if (task.getValue()) {
+
+                                Platform.runLater(
+                                        () -> {
+
+                                            loadInventory();
+
+                                            showModernAlert(
+                                                    "Success",
+                                                    "Listing deleted successfully.",
+                                                    "success"
+                                            );
+                                        }
+                                );
+
+                            } else {
+
+                                Platform.runLater(
+                                        () ->
+                                        showModernAlert(
+                                                "Error",
+                                                "Unable to delete listing.",
+                                                "error"
+                                        )
+                                );
+                            }
+                        }
                 );
 
-        buttons.setAlignment(
-                Pos.CENTER
-        );
-
-        box.getChildren().addAll(
-                icon,
-                title,
-                message,
-                buttons
-        );
-
-        Scene scene =
-                new Scene(
-                        box
+                task.setOnFailed(
+                        e2 ->
+                        Platform.runLater(
+                                () ->
+                                showModernAlert(
+                                        "Error",
+                                        "An unexpected error occurred.",
+                                        "error"
+                                )
+                        )
                 );
 
-        scene.setFill(
-                Color.TRANSPARENT
-        );
+                Thread thread =
+                        new Thread(
+                                task
+                        );
 
-        dialog.setScene(
-                scene
-        );
+                thread.setDaemon(
+                        true
+                );
 
-        dialog.showAndWait();
-    }
+                thread.start();
+            }
+    );
 
-    // =====================================================
-    // BUTTONS
-    // =====================================================
+   
+    HBox buttons =
+            new HBox(
+                    14,
+                    cancel,
+                    delete
+            );
+
+    buttons.setAlignment(
+            Pos.CENTER
+    );
+
+   
+    box.getChildren().addAll(
+            icon,
+            title,
+            message,
+            buttons
+    );
+
+   
+    DialogPane dialogPane =
+            new DialogPane();
+
+    dialogPane.setContent(
+            box
+    );
+
+    dialogPane.setPrefWidth(
+            420
+    );
+
+    dialogPane.setPrefHeight(
+            300
+    );
+
+  
+    dialogPane.getButtonTypes()
+            .clear();
+    dialogPane.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-padding: 0;"
+    );
+
+    dialog.setDialogPane(
+            dialogPane
+    );
+
+    
+    dialog.showAndWait();
+}
 
     private Button createPrimaryButton(
             String text) {
@@ -2237,15 +2254,84 @@ public class DealerInventory {
         );
 
         combo.setStyle(
-                "-fx-background-color: " +
-                FIELD_BG +
-                ";" +
-                "-fx-border-color: " +
-                FIELD_BORDER +
-                ";" +
+               "-fx-background-color: #2B0E38;" +
+                "-fx-border-color: #4C1D6B;" +
                 "-fx-border-radius: 10;" +
-                "-fx-background-radius: 10;"
+                "-fx-background-radius: 10;" +
+                "-fx-mark-color: #FFFFFF;"
         );
+        combo.setButtonCell(
+                new ListCell<String>() {
+
+                    @Override
+                    protected void updateItem(
+                            String item,
+                            boolean empty) {
+
+                        super.updateItem(
+                                item,
+                                empty
+                        );
+
+                        if (empty ||
+                                item == null) {
+
+                            setText(null);
+
+                        } else {
+
+                            setText(item);
+
+                            setStyle(
+                                    "-fx-text-fill: #FFFFFF;" +
+                                    "-fx-font-size: 13px;" +
+                                    "-fx-font-weight: bold;"
+                            );
+                        }
+                    }
+                }
+        );
+
+
+        combo.setCellFactory(
+                lv ->
+                        new ListCell<String>() {
+
+                            @Override
+                            protected void updateItem(
+                                    String item,
+                                    boolean empty) {
+
+                                super.updateItem(
+                                        item,
+                                        empty
+                                );
+
+                                if (empty ||
+                                        item == null) {
+
+                                    setText(null);
+
+                                    setStyle(
+                                            "-fx-background-color: #21092B;"
+                                    );
+
+                                } else {
+
+                                    setText(item);
+
+                                    setStyle(
+                                            "-fx-background-color: #21092B;" +
+                                            "-fx-text-fill: #FFFFFF;" +
+                                            "-fx-font-size: 13px;" +
+                                            "-fx-padding: 8 12;"
+                                    );
+                                }
+                            }
+                        }
+        );
+
+
     }
 
     private VBox createFieldWithLabel(
@@ -2320,257 +2406,307 @@ public class DealerInventory {
         );
     }
 
-    // =====================================================
-    // ALERT
-    // =====================================================
+   
+  private void showModernAlert(
+        String title,
+        String message,
+        String type) {
 
-    private void showModernAlert(
-            String title,
-            String message,
-            String type) {
+   
 
-        Stage dialog =
-                new Stage();
+    VBox card = new VBox(16);
 
-        dialog.initModality(
-                Modality.APPLICATION_MODAL
-        );
+    card.setAlignment(
+            Pos.CENTER
+    );
 
-        dialog.initStyle(
-                StageStyle.TRANSPARENT
-        );
+    card.setPadding(
+            new Insets(
+                    28,
+                    24,
+                    28,
+                    24
+            )
+    );
 
-        centerStageOnParent(
-                dialog
-        );
+    card.setPrefWidth(
+            330
+    );
 
-        VBox card =
-                new VBox(16);
+    card.setStyle(
+            "-fx-background-color: #121524;" +
+            "-fx-background-radius: 18;" +
+            "-fx-border-color: #262D42;" +
+            "-fx-border-radius: 18;" +
+            "-fx-border-width: 1.5px;"
+    );
 
-        card.setAlignment(
-                Pos.CENTER
-        );
 
-        card.setPadding(
-                new Insets(
-                        28,
-                        24,
-                        28,
-                        24
-                )
-        );
 
-        card.setPrefWidth(
-                330
-        );
 
-        card.setStyle(
-                "-fx-background-color: #121524;" +
-                "-fx-background-radius: 18;" +
-                "-fx-border-color: #262D42;" +
-                "-fx-border-radius: 18;" +
-                "-fx-border-width: 1.5px;"
-        );
-
-        DropShadow shadow =
-                new DropShadow(
-                        30,
-                        Color.web(
-                                "#000000",
-                                0.65
-                        )
-                );
-
-        card.setEffect(
-                shadow
-        );
-
-        String circleColor =
-                "#102820";
-
-        String strokeColor =
-                "#10B981";
-
-        String symbol =
-                "✓";
-
-        if ("error".equalsIgnoreCase(type)) {
-
-            circleColor =
-                    "#2A1218";
-
-            strokeColor =
-                    "#EF4444";
-
-            symbol =
-                    "✕";
-
-        } else if ("warning".equalsIgnoreCase(type)) {
-
-            circleColor =
-                    "#2A2412";
-
-            strokeColor =
-                    "#F59E0B";
-
-            symbol =
-                    "!";
-        }
-
-        StackPane icon =
-                new StackPane();
-
-        Circle circle =
-                new Circle(
-                        28,
-                        Color.web(
-                                circleColor
-                        )
-                );
-
-        circle.setStroke(
-                Color.web(
-                        strokeColor
-                )
-        );
-
-        circle.setStrokeWidth(
-                2
-        );
-
-        Label symbolLabel =
-                new Label(
-                        symbol
-                );
-
-        symbolLabel.setStyle(
-                "-fx-font-size: 20px;" +
-                "-fx-font-weight: 800;" +
-                "-fx-text-fill: " +
-                strokeColor +
-                ";"
-        );
-
-        icon.getChildren().addAll(
-                circle,
-                symbolLabel
-        );
-
-        Label titleLabel =
-                new Label(
-                        title
-                );
-
-        titleLabel.setStyle(
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 18px;" +
-                "-fx-font-weight: 800;"
-        );
-
-        Label messageLabel =
-                new Label(
-                        message
-                );
-
-        messageLabel.setWrapText(
-                true
-        );
-
-        messageLabel.setAlignment(
-                Pos.CENTER
-        );
-
-        messageLabel.setStyle(
-                "-fx-text-fill: #94A3B8;" +
-                "-fx-font-size: 12.5px;" +
-                "-fx-text-alignment: center;"
-        );
-
-        Button close =
-                createPrimaryButton(
-                        "Continue"
-                );
-
-        close.setPrefWidth(
-                160
-        );
-
-        close.setOnAction(
-                e -> dialog.close()
-        );
-
-        card.getChildren().addAll(
-                icon,
-                titleLabel,
-                messageLabel,
-                close
-        );
-
-        Scene scene =
-                new Scene(
-                        card
-                );
-
-        scene.setFill(
-                Color.TRANSPARENT
-        );
-
-        dialog.setScene(
-                scene
-        );
-
-        dialog.showAndWait();
-    }
-
-    // =====================================================
-    // CENTER WINDOW
-    // =====================================================
-
-    private void centerStageOnParent(
-            Stage stage) {
-
-        if (rootPane != null &&
-                rootPane.getScene() != null &&
-                rootPane.getScene().getWindow() != null) {
-
-            Window parent =
-                    rootPane.getScene()
-                            .getWindow();
-
-            stage.initOwner(
-                    parent
+    DropShadow shadow =
+            new DropShadow(
+                    30,
+                    Color.web(
+                            "#000000",
+                            0.65
+                    )
             );
 
-            stage.setOnShown(
-                    e -> {
+    card.setEffect(
+            shadow
+    );
 
-                        stage.setX(
-                                parent.getX() +
-                                (
-                                        parent.getWidth() -
-                                        stage.getWidth()
-                                ) / 2
-                        );
 
-                        stage.setY(
-                                parent.getY() +
-                                (
-                                        parent.getHeight() -
-                                        stage.getHeight()
-                                ) / 2
-                        );
-                    }
-            );
 
-        } else {
+    String circleColor = "#102820";
+    String strokeColor = "#10B981";
+    String symbol = "✓";
 
-            stage.centerOnScreen();
-        }
+    if ("error".equalsIgnoreCase(type)) {
+
+        circleColor = "#2A1218";
+        strokeColor = "#EF4444";
+        symbol = "✕";
+
+    } else if ("warning".equalsIgnoreCase(type)) {
+
+        circleColor = "#2A2412";
+        strokeColor = "#F59E0B";
+        symbol = "!";
     }
 
-    // =====================================================
-    // COLORS / HELPERS
-    // =====================================================
+
+    StackPane icon =
+            new StackPane();
+
+    Circle circle =
+            new Circle(
+                    28,
+                    Color.web(
+                            circleColor
+                    )
+            );
+
+    circle.setStroke(
+            Color.web(
+                    strokeColor
+            )
+    );
+
+    circle.setStrokeWidth(
+            2
+    );
+
+
+    Label symbolLabel =
+            new Label(
+                    symbol
+            );
+
+    symbolLabel.setStyle(
+            "-fx-font-size: 20px;" +
+            "-fx-font-weight: 800;" +
+            "-fx-text-fill: " +
+            strokeColor +
+            ";"
+    );
+
+    icon.getChildren().addAll(
+            circle,
+            symbolLabel
+    );
+
+
+
+    Label titleLabel =
+            new Label(
+                    title
+            );
+
+    titleLabel.setStyle(
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 18px;" +
+            "-fx-font-weight: 800;"
+    );
+
+
+   
+
+    Label messageLabel =
+            new Label(
+                    message
+            );
+
+    messageLabel.setWrapText(
+            true
+    );
+
+    messageLabel.setAlignment(
+            Pos.CENTER
+    );
+
+    messageLabel.setStyle(
+            "-fx-text-fill: #94A3B8;" +
+            "-fx-font-size: 12.5px;" +
+            "-fx-text-alignment: center;"
+    );
+
+
+    
+
+    Button continueButton =
+            new Button(
+                    "Continue"
+            );
+
+    continueButton.setPrefWidth(
+            200
+    );
+
+    continueButton.setPrefHeight(
+            42
+    );
+
+    String normalButtonStyle =
+            "-fx-background-color: linear-gradient(to right, #7928CA, #9333EA);" +
+            "-fx-text-fill: white;" +
+            "-fx-background-radius: 9;" +
+            "-fx-cursor: hand;" +
+            "-fx-font-weight: bold;" +
+            "-fx-font-size: 13px;" +
+            "-fx-border-width: 0;";
+
+    String hoverButtonStyle =
+            "-fx-background-color: linear-gradient(to right, #8B3DDB, #A855F7);" +
+            "-fx-text-fill: white;" +
+            "-fx-background-radius: 9;" +
+            "-fx-cursor: hand;" +
+            "-fx-font-weight: bold;" +
+            "-fx-font-size: 13px;" +
+            "-fx-border-width: 0;";
+
+    continueButton.setStyle(
+            normalButtonStyle
+    );
+
+
+  Dialog<Void> dialog =
+            new Dialog<>();
+
+    dialog.setTitle(
+            title
+    );
+
+    dialog.setHeaderText(
+            null
+    );
+
+    dialog.initModality(
+            Modality.APPLICATION_MODAL
+    );
+
+    continueButton.setOnAction(e -> {
+
+    System.out.println("Continue button clicked");
+
+    Window window =
+            continueButton
+                    .getScene()
+                    .getWindow();
+
+    if (window != null) {
+        window.hide();
+    }
+});
+
+
+
+    continueButton.setOnMouseEntered(
+            e -> continueButton.setStyle(
+                    hoverButtonStyle
+            )
+    );
+
+    continueButton.setOnMouseExited(
+            e -> continueButton.setStyle(
+                    normalButtonStyle
+            )
+    );
+
+
+  
+    card.getChildren().addAll(
+            icon,
+            titleLabel,
+            messageLabel,
+            continueButton
+    );
+
+
+   
+
+    
+
+
+  
+    DialogPane dialogPane =
+            new DialogPane();
+
+    dialogPane.getButtonTypes().clear();
+
+    dialogPane.setContent(
+            card
+    );
+
+    dialogPane.setPrefWidth(
+            380
+    );
+
+    dialogPane.setPrefHeight(
+            350
+    );
+
+    dialogPane.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-padding: 0;"
+    );
+
+    dialog.setDialogPane(
+            dialogPane
+    );
+
+
+  
+    dialog.showAndWait();
+}
+
+   
+    private String getCardGlowColor(
+            String category) {
+
+        if (category == null) {
+            return "#8B5CF6";
+        }
+
+        if ("Electronics".equalsIgnoreCase(category)) {
+            return "#38BDF8";       
+        }
+
+        if ("Vehicle".equalsIgnoreCase(category)) {
+            return "#F59E0B";       
+        }
+
+        if ("Watches".equalsIgnoreCase(category)) {
+            return "#A78BFA";      
+        }
+
+        if ("Jewellery".equalsIgnoreCase(category)) {
+            return "#F472B6";      
+        }
+
+        return "#8B5CF6";           
+    }
 
     private String getVerificationColor(
             String status) {

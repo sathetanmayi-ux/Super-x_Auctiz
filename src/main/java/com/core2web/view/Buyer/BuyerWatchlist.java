@@ -33,10 +33,6 @@ import javafx.scene.shape.Rectangle;
 
 public class BuyerWatchlist {
 
-    // =========================================================
-    // COLORS
-    // =========================================================
-
     private static final String BG =
             "#18051F";
 
@@ -59,10 +55,7 @@ public class BuyerWatchlist {
             "#21182A";
 
 
-    // =========================================================
-    // WATCHLIST PREFIXES
-    // =========================================================
-
+  
     private static final String AUCTION_PREFIX =
             "AUCTION:";
 
@@ -70,10 +63,7 @@ public class BuyerWatchlist {
             "LISTING:";
 
 
-    // =========================================================
-    // DATA
-    // =========================================================
-
+   
     private final String buyerId;
 
     public Runnable callback;
@@ -91,10 +81,7 @@ public class BuyerWatchlist {
             new ListingsController();
 
 
-    // =========================================================
-    // UI
-    // =========================================================
-
+    
     private GridPane cardsGrid;
 
     private Label countLabel;
@@ -102,10 +89,7 @@ public class BuyerWatchlist {
     private HBox infoBox;
 
 
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
-
+   
     public BuyerWatchlist(
             String buyerId) {
 
@@ -113,10 +97,7 @@ public class BuyerWatchlist {
     }
 
 
-    // =========================================================
-    // CONTENT
-    // =========================================================
-
+    
     public VBox getContent() {
 
         VBox content =
@@ -138,17 +119,10 @@ public class BuyerWatchlist {
         );
 
 
-        // -----------------------------------------------------
-        // HEADER
-        // -----------------------------------------------------
-
+      
         HBox header =
                 createHeader();
 
-
-        // -----------------------------------------------------
-        // GRID
-        // -----------------------------------------------------
 
         cardsGrid =
                 new GridPane();
@@ -192,10 +166,7 @@ public class BuyerWatchlist {
                 );
 
 
-        // -----------------------------------------------------
-        // INFO BOX
-        // -----------------------------------------------------
-
+      
         infoBox =
                 createInfoBox();
 
@@ -207,17 +178,11 @@ public class BuyerWatchlist {
         );
 
 
-        // -----------------------------------------------------
-        // LOAD WATCHLIST
-        // -----------------------------------------------------
-
+       
         refreshWatchlist();
 
 
-        // -----------------------------------------------------
-        // SCROLL
-        // -----------------------------------------------------
-
+        
         ScrollPane scrollPane =
                 new ScrollPane(
                         content
@@ -299,10 +264,7 @@ public class BuyerWatchlist {
     }
 
 
-    // =========================================================
-    // REFRESH WATCHLIST
-    // =========================================================
-
+   
     private void refreshWatchlist() {
 
         cardsGrid
@@ -341,10 +303,7 @@ public class BuyerWatchlist {
                 new ArrayList<>();
 
 
-        // =====================================================
-        // READ WATCHLIST
-        // =====================================================
-
+        
         for (String watchlistId :
                 watchlistIds) {
 
@@ -355,10 +314,6 @@ public class BuyerWatchlist {
                 continue;
             }
 
-
-            // -------------------------------------------------
-            // AUCTION
-            // -------------------------------------------------
 
             if (watchlistId.startsWith(
                     AUCTION_PREFIX
@@ -391,10 +346,6 @@ public class BuyerWatchlist {
                 }
             }
 
-
-            // -------------------------------------------------
-            // LISTING
-            // -------------------------------------------------
 
             else if (
                     watchlistId.startsWith(
@@ -430,14 +381,7 @@ public class BuyerWatchlist {
             }
 
 
-            // -------------------------------------------------
-            // BACKWARD COMPATIBILITY
-            // -------------------------------------------------
-            /*
-             * If you already have old watchlist entries
-             * containing plain auction IDs, this will still
-             * load them as auctions.
-             */
+            
 
             else {
 
@@ -459,20 +403,10 @@ public class BuyerWatchlist {
         }
 
 
-        // =====================================================
-        // COUNT
-        // =====================================================
+       
+        
 
-        countLabel.setText(
-                items.size() +
-                        "\nitems"
-        );
-
-
-        // =====================================================
-        // EMPTY
-        // =====================================================
-
+       
         if (items.isEmpty()) {
 
             showEmptyState(
@@ -483,10 +417,7 @@ public class BuyerWatchlist {
         }
 
 
-        // =====================================================
-        // INFO BOX
-        // =====================================================
-
+       
         infoBox.setVisible(
                 true
         );
@@ -496,10 +427,7 @@ public class BuyerWatchlist {
         );
 
 
-        // =====================================================
-        // CREATE CARDS
-        // =====================================================
-
+       
         for (int i = 0;
                 i < items.size();
                 i++) {
@@ -536,10 +464,7 @@ public class BuyerWatchlist {
     }
 
 
-    // =========================================================
-    // EMPTY STATE
-    // =========================================================
-
+    
     private void showEmptyState(
             String message) {
 
@@ -625,10 +550,7 @@ public class BuyerWatchlist {
     }
 
 
-    // =========================================================
-    // HEADER
-    // =========================================================
-
+   
     private HBox createHeader() {
 
         VBox left =
@@ -677,28 +599,7 @@ public class BuyerWatchlist {
         );
 
 
-        countLabel =
-                new Label();
-
-        countLabel.setAlignment(
-                Pos.CENTER
-        );
-
-        countLabel.setPrefSize(
-                100,
-                74
-        );
-
-        countLabel.setStyle(
-                "-fx-background-color: #35274A;" +
-                "-fx-background-radius: 18;" +
-                "-fx-text-fill: " +
-                        WHITE +
-                        ";" +
-                "-fx-font-size: 16px;"
-        );
-
-
+       
         Button homePageButton =
                 createProfileSquircleButton();
 
@@ -719,7 +620,6 @@ public class BuyerWatchlist {
                         18,
                         left,
                         spacer,
-                        countLabel,
                         homePageButton
                 );
 
@@ -733,15 +633,11 @@ public class BuyerWatchlist {
     }
 
 
-    // =========================================================
-    // HOUSE / HOME BUTTON
-    // =========================================================
-
+   
     private Button createProfileSquircleButton() {
 
         Button btn =
-                new Button();
-
+                new Button("⌂");
 
         btn.setPrefSize(
                 48,
@@ -758,110 +654,56 @@ public class BuyerWatchlist {
                 48
         );
 
-
         btn.setCursor(
                 Cursor.HAND
         );
 
-
         btn.setStyle(
-                "-fx-background-color: #21092B;" +
-                "-fx-border-color: #532070;" +
-                "-fx-border-width: 1.5;" +
-                "-fx-border-radius: 16;" +
-                "-fx-background-radius: 16;" +
-                "-fx-alignment: center;"
+                "-fx-background-color:#18051F;" +
+                "-fx-border-color:#B85CFF;" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:10;" +
+                "-fx-background-radius:10;" +
+                "-fx-text-fill:#C8C5D3;" +
+                "-fx-font-size:19px;" +
+                "-fx-alignment:center;" +
+                "-fx-cursor:hand;"
         );
 
-
-        // =====================================================
-        // HOUSE FIGURE
-        // =====================================================
-
-        VBox houseFigure =
-                new VBox(1);
-
-        houseFigure.setAlignment(
-                Pos.CENTER
+        btn.setOnMouseEntered(
+                e -> btn.setStyle(
+                        "-fx-background-color:#3A0750;" +
+                        "-fx-border-color:#B85CFF;" +
+                        "-fx-border-width:1;" +
+                        "-fx-border-radius:10;" +
+                        "-fx-background-radius:10;" +
+                        "-fx-text-fill:#FFFFFF;" +
+                        "-fx-font-size:19px;" +
+                        "-fx-alignment:center;" +
+                        "-fx-cursor:hand;" +
+                        "-fx-effect:dropshadow(gaussian, rgba(168,107,232,0.28), 12, 0.2, 0, 2);"
+                )
         );
 
-
-        Polygon roof =
-                new Polygon(
-                        0, 10,
-                        12, 0,
-                        24, 10
-                );
-
-        roof.setFill(
-                Color.web("#E9D5FF")
+        btn.setOnMouseExited(
+                e -> btn.setStyle(
+                        "-fx-background-color:#18051F;" +
+                        "-fx-border-color:#B85CFF;" +
+                        "-fx-border-width:1;" +
+                        "-fx-border-radius:10;" +
+                        "-fx-background-radius:10;" +
+                        "-fx-text-fill:#C8C5D3;" +
+                        "-fx-font-size:19px;" +
+                        "-fx-alignment:center;" +
+                        "-fx-cursor:hand;"
+                )
         );
-
-
-        Rectangle houseBody =
-                new Rectangle(
-                        20,
-                        15
-                );
-
-        houseBody.setArcWidth(
-                2
-        );
-
-        houseBody.setArcHeight(
-                2
-        );
-
-        houseBody.setFill(
-                Color.web("#E9D5FF")
-        );
-
-
-        Rectangle door =
-                new Rectangle(
-                        5,
-                        9
-                );
-
-        door.setFill(
-                Color.web("#FFFFFF")
-        );
-
-
-        StackPane houseBodyPane =
-                new StackPane();
-
-
-        houseBodyPane.getChildren().addAll(
-                houseBody,
-                door
-        );
-
-
-        StackPane.setAlignment(
-                door,
-                Pos.BOTTOM_CENTER
-        );
-
-
-        houseFigure.getChildren().addAll(
-                roof,
-                houseBodyPane
-        );
-
-
-        btn.setGraphic(
-                houseFigure
-        );
-
 
         return btn;
     }
 
 
-    // =========================================================
-    // INFO BOX
-    // =========================================================
+  
 
     private HBox createInfoBox() {
 

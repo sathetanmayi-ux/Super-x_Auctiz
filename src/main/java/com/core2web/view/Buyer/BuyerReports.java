@@ -12,17 +12,19 @@ import com.core2web.model.AuctionModel;
 import com.core2web.model.ListingModel;
 import com.core2web.model.ReportModel;
 
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
+
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -33,13 +35,13 @@ public class BuyerReports {
     private static final String BG = "#18051F";
     private static final String PANEL = "#120A1A";
     private static final String CARD = "#21172B";
-    private static final String CARD_HOVER = "#2A1A38";
+   
     private static final String BORDER = "#3A2B49";
     private static final String BORDER_ACTIVE = "#7B3FC4";
     private static final String WHITE = "#F4F1F6";
     private static final String MUTED = "#A99AAF";
     private static final String LIGHT_PURPLE = "#B47CFF";
-    private static final String PURPLE = "#7A3FD1";
+    
 
     private final String buyerId;
 
@@ -107,7 +109,7 @@ public class BuyerReports {
         Label title = new Label("Reports");
         title.setStyle(
                 "-fx-text-fill:" + WHITE + ";" +
-                "-fx-font-size:24px;" +
+                "-fx-font-size:30px;" +
                 "-fx-font-weight:bold;"
         );
 
@@ -125,13 +127,13 @@ public class BuyerReports {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Button submitButton = new Button("+  Submit Report");
-        submitButton.setPrefHeight(32);
+        submitButton.setPrefHeight(36);
         submitButton.setPadding(new Insets(0, 18, 0, 18));
         submitButton.setStyle(
                 "-fx-background-color:linear-gradient(to right, #6330AE, #8B4DE2);" +
                 "-fx-background-radius:6;" +
                 "-fx-text-fill:white;" +
-                "-fx-font-size:10px;" +
+                "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;" +
                 "-fx-cursor:hand;"
         );
@@ -209,94 +211,432 @@ public class BuyerReports {
         return box;
     }
 
-    private VBox createStatCard(
-            String title,
-            Label value,
-            String icon,
-            String accent,
-            String caption) {
+   private VBox createStatCard(
+        String title,
+        Label value,
+        String icon,
+        String accent,
+        String caption) {
 
-        VBox card = new VBox();
-        card.setPadding(new Insets(16, 18, 12, 18));
-        card.setPrefHeight(128);
-        card.setMinHeight(128);
-        card.setMaxWidth(Double.MAX_VALUE);
-        card.setStyle(statCardStyle(accent, false));
+   
+    Label iconLabel = new Label(icon);
 
-        HBox header = new HBox(12);
-        header.setAlignment(Pos.CENTER_LEFT);
+    iconLabel.setAlignment(
+            Pos.CENTER
+    );
 
-        StackPane iconBox = new StackPane();
-        iconBox.setMinSize(38, 38);
-        iconBox.setPrefSize(38, 38);
-        iconBox.setMaxSize(38, 38);
-        iconBox.setStyle(
-                "-fx-background-color:rgba(180,124,255,0.10);" +
-                "-fx-border-color:" + accent + ";" +
-                "-fx-border-width:1;" +
-                "-fx-border-radius:11;" +
-                "-fx-background-radius:11;"
+    iconLabel.setPrefSize(
+            54,
+            54
+    );
+
+    iconLabel.setMinSize(
+            54,
+            54
+    );
+
+    iconLabel.setTextFill(
+            javafx.scene.paint.Color.web(accent)
+    );
+
+    String iconBackground =
+            getStatIconBackground(accent);
+
+    iconLabel.setStyle(
+            "-fx-background-color:" + iconBackground + ";" +
+            "-fx-font-size:27px;" +
+            "-fx-font-weight:bold;" +
+            "-fx-background-radius:14;" +
+            "-fx-border-color:" + accent + ";" +
+            "-fx-border-width:1;" +
+            "-fx-border-radius:14;"
+    );
+
+
+   
+    Label titleLabel =
+            new Label(title);
+
+    titleLabel.setTextFill(
+            javafx.scene.paint.Color.web("#AFA5BB")
+    );
+
+    titleLabel.setOpacity(
+            1.0
+    );
+
+    titleLabel.setStyle(
+            "-fx-font-size:15px;" +
+            "-fx-font-weight:600;"
+    );
+
+
+    
+    value.setOpacity(
+            1.0
+    );
+
+    value.setTextFill(
+            javafx.scene.paint.Color.web(WHITE)
+    );
+
+    value.setStyle(
+            "-fx-font-size:30px;" +
+            "-fx-font-weight:900;"
+    );
+
+
+    
+    Label captionLabel =
+            new Label(caption);
+
+    captionLabel.setTextFill(
+            javafx.scene.paint.Color.web(accent)
+    );
+
+    captionLabel.setOpacity(
+            1.0
+    );
+
+    captionLabel.setStyle(
+            "-fx-font-size:15px;" +
+            "-fx-font-weight:600;"
+    );
+
+
+    
+    VBox text =
+            new VBox(
+                    3,
+                    titleLabel,
+                    value,
+                    captionLabel
+            );
+
+    text.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    text.setMinWidth(
+            120
+    );
+
+    HBox.setHgrow(
+            text,
+            Priority.ALWAYS
+    );
+
+
+   
+    HBox row =
+            new HBox(
+                    13,
+                    iconLabel,
+                    text
+            );
+
+    row.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+
+    Region accentLine =
+            new Region();
+
+    accentLine.setPrefHeight(
+            2
+    );
+
+    accentLine.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    accentLine.setStyle(
+            "-fx-background-color:linear-gradient(to right," +
+            accent +
+            ",transparent);" +
+            "-fx-background-radius:2;"
+    );
+
+
+    
+    VBox card =
+            new VBox(
+                    12,
+                    row,
+                    accentLine
+            );
+
+   card.setPadding(
+            new Insets(16)
+    );
+
+    card.setPrefHeight(
+            128
+    );
+
+    card.setMinHeight(
+            128
+    );
+
+    card.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    card.setStyle(
+            statCardStyle(
+                    accent,
+                    false
+            )
+    );
+
+
+  
+    String normalStyle =
+            "-fx-background-color:#21172C;" +
+            "-fx-border-color:#4D2871;" +
+            "-fx-border-width:1;" +
+            "-fx-border-radius:14;" +
+            "-fx-background-radius:14;" +
+            "-fx-cursor:hand;";
+
+    String hoverStyle =
+            "-fx-background-color:linear-gradient(to bottom right,#2D183E,#21142F);" +
+            "-fx-border-color:" + accent + ";" +
+            "-fx-border-width:1.5;" +
+            "-fx-border-radius:14;" +
+            "-fx-background-radius:14;" +
+            "-fx-cursor:hand;";
+
+    card.setStyle(
+            normalStyle
+    );
+
+
+   
+    DropShadow glow =
+            new DropShadow();
+
+    glow.setRadius(
+            25
+    );
+
+    glow.setSpread(
+            0.16
+    );
+
+    glow.setOffsetX(
+            0
+    );
+
+    glow.setOffsetY(
+            3
+    );
+
+
+   
+
+    ScaleTransition zoomIn =
+            new ScaleTransition(
+                    javafx.util.Duration.millis(170),
+                    card
+            );
+
+    zoomIn.setToX(
+            1.035
+    );
+
+    zoomIn.setToY(
+            1.035
+    );
+
+
+    ScaleTransition zoomOut =
+            new ScaleTransition(
+                    javafx.util.Duration.millis(140),
+                    card
+            );
+
+    zoomOut.setToX(
+            1.0
+    );
+
+    zoomOut.setToY(
+            1.0
+    );
+
+
+   
+    javafx.animation.FadeTransition iconPulse =
+            new javafx.animation.FadeTransition(
+                    javafx.util.Duration.millis(170),
+                    iconLabel
+            );
+
+    iconPulse.setToValue(
+            0.88
+    );
+
+
+   
+    card.setOnMouseEntered(e -> {
+
+        zoomOut.stop();
+
+        zoomIn.playFromStart();
+
+
+        glow.setColor(
+                javafx.scene.paint.Color.web(
+                        accent,
+                        0.68
+                )
         );
 
-        Label iconLabel = new Label(icon);
+        card.setEffect(
+                glow
+        );
+
+        card.setStyle(
+                hoverStyle
+        );
+
+
+       
+        iconLabel.setTextFill(
+                javafx.scene.paint.Color.web(
+                        accent
+                )
+        );
+
         iconLabel.setStyle(
-                "-fx-text-fill:" + accent + ";" +
-                "-fx-font-size:18px;" +
-                "-fx-font-weight:bold;"
+                "-fx-background-color:" +
+                iconBackground +
+                ";" +
+                "-fx-font-size:28px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-background-radius:14;" +
+                "-fx-border-color:" +
+                accent +
+                ";" +
+                "-fx-border-width:1.4;" +
+                "-fx-border-radius:14;"
         );
-        iconBox.getChildren().add(iconLabel);
 
-        VBox textBox = new VBox(2);
-        Label titleLabel = new Label(title);
-        titleLabel.setStyle(
-                "-fx-text-fill:" + WHITE + ";" +
-                "-fx-font-size:11px;" +
-                "-fx-font-weight:bold;"
+
+        value.setTextFill(
+                javafx.scene.paint.Color.web(
+                        accent
+                )
         );
-
-        Label captionLabel = new Label(caption);
-        captionLabel.setStyle(
-                "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-size:8px;"
-        );
-        textBox.getChildren().addAll(titleLabel, captionLabel);
-
-        header.getChildren().addAll(iconBox, textBox);
 
         value.setStyle(
-                "-fx-text-fill:" + WHITE + ";" +
-                "-fx-font-size:28px;" +
-                "-fx-font-weight:bold;"
+                "-fx-font-size:30px;" +
+                "-fx-font-weight:900;"
         );
 
-        Region spacer = new Region();
-        VBox.setVgrow(spacer, Priority.ALWAYS);
 
-        Region accentLine = new Region();
-        accentLine.setPrefHeight(2);
-        accentLine.setMaxWidth(Double.MAX_VALUE);
-        accentLine.setStyle(
-                "-fx-background-color:" + accent + ";" +
-                "-fx-opacity:0.75;" +
-                "-fx-background-radius:2;"
+       
+        iconPulse.stop();
+
+        iconPulse.setFromValue(
+                1.0
         );
 
-        card.getChildren().addAll(header, value, spacer, accentLine);
+        iconPulse.playFromStart();
+    });
 
-        card.setOnMouseEntered(e -> {
-            card.setStyle(statCardStyle(accent, true));
-            card.setScaleX(1.018);
-            card.setScaleY(1.018);
-        });
 
-        card.setOnMouseExited(e -> {
-            card.setStyle(statCardStyle(accent, false));
-            card.setScaleX(1.0);
-            card.setScaleY(1.0);
-        });
+  
 
-        return card;
+    card.setOnMouseExited(e -> {
+
+        zoomIn.stop();
+
+        zoomOut.playFromStart();
+
+
+        card.setEffect(
+                null
+        );
+
+        card.setStyle(
+                normalStyle
+        );
+
+
+      
+        iconLabel.setTextFill(
+                javafx.scene.paint.Color.web(
+                        accent
+                )
+        );
+
+        iconLabel.setStyle(
+                "-fx-background-color:" +
+                iconBackground +
+                ";" +
+                "-fx-font-size:27px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-background-radius:14;" +
+                "-fx-border-color:" +
+                accent +
+                ";" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:14;"
+        );
+
+
+       
+        value.setOpacity(
+                1.0
+        );
+
+        titleLabel.setOpacity(
+                1.0
+        );
+
+        captionLabel.setOpacity(
+                1.0
+        );
+
+        value.setTextFill(
+                javafx.scene.paint.Color.web(
+                        WHITE
+                )
+        );
+
+        value.setStyle(
+                "-fx-font-size:30px;" +
+                "-fx-font-weight:900;"
+        );
+    });
+
+
+    return card;
+}
+
+private String getStatIconBackground(String accent) {
+
+    if ("#E2A33A".equalsIgnoreCase(accent)) {
+        return "#352A18";
     }
+
+    if ("#4A9BEE".equalsIgnoreCase(accent)) {
+        return "#172B40";
+    }
+
+    if ("#55C985".equalsIgnoreCase(accent)) {
+        return "#183528";
+    }
+
+    if ("#E16473".equalsIgnoreCase(accent)) {
+        return "#351C23";
+    }
+
+    
+    return "#302040";
+}
 
     private String statCardStyle(
             String accent,
@@ -316,7 +656,7 @@ public class BuyerReports {
     private VBox createFilterBar() {
 
         VBox outer = new VBox();
-        outer.setPadding(new Insets(9, 11, 9, 11));
+        outer.setPadding(new Insets(11, 11, 11, 11));
 
         outer.setStyle(
                 "-fx-background-color:linear-gradient(to right, #120A1A, #1A0D22);" +
@@ -545,21 +885,21 @@ public class BuyerReports {
         Label title = new Label("Recent Reports");
         title.setStyle(
                 "-fx-text-fill:" + WHITE + ";" +
-                "-fx-font-size:11px;" +
+                "-fx-font-size:15px;" +
                 "-fx-font-weight:bold;"
         );
 
         reportsCountLabel = new Label("0 reports");
         reportsCountLabel.setStyle(
                 "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-size:8px;"
+                "-fx-font-size:10px;"
         );
 
         heading.getChildren().addAll(title, reportsCountLabel);
 
         reportsContainer = new VBox(6);
-        reportsContainer.setPadding(new Insets(10));
-        reportsContainer.setMinHeight(138);
+        reportsContainer.setPadding(new Insets(12));
+        reportsContainer.setMinHeight(160);
         reportsContainer.setStyle(
                 "-fx-background-color:" + PANEL + ";" +
                 "-fx-border-color:" + BORDER + ";" +
@@ -816,130 +1156,453 @@ public class BuyerReports {
         reportsContainer.getChildren().add(empty);
     }
 
-    private HBox createReportRow(ReportModel report) {
+   private HBox createReportRow(ReportModel report) {
 
-        HBox row = new HBox(10);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setPadding(new Insets(8, 9, 8, 9));
-        row.setStyle(reportRowStyle(false));
+   
+    HBox row = new HBox(14);
 
-        VBox iconBox = new VBox();
-        iconBox.setAlignment(Pos.CENTER);
-        iconBox.setPrefSize(23, 23);
-        iconBox.setMinSize(23, 23);
-        iconBox.setStyle(
-                "-fx-background-color:" + getReasonBackground(report.getReason()) + ";" +
-                "-fx-background-radius:5;"
+    row.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    row.setPadding(
+            new Insets(
+                    14,
+                    16,
+                    14,
+                    16
+            )
+    );
+
+    row.setMinHeight(
+            72
+    );
+
+    row.setStyle(
+            reportRowStyle(false)
+    );
+
+
+  
+    StackPane iconBox =
+            new StackPane();
+
+    iconBox.setMinSize(
+            42,
+            42
+    );
+
+    iconBox.setPrefSize(
+            42,
+            42
+    );
+
+    iconBox.setMaxSize(
+            42,
+            42
+    );
+
+    iconBox.setStyle(
+            "-fx-background-color:" +
+            getReasonBackground(report.getReason()) +
+            ";" +
+            "-fx-background-radius:10;" +
+            "-fx-border-color:" +
+            getReasonColor(report.getReason()) +
+            ";" +
+            "-fx-border-width:0.8;" +
+            "-fx-border-radius:10;"
+    );
+
+
+    Label icon =
+            new Label(
+                    getReasonIcon(
+                            report.getReason()
+                    )
+            );
+
+    icon.setStyle(
+            "-fx-text-fill:" +
+            getReasonColor(report.getReason()) +
+            ";" +
+            "-fx-font-size:17px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    iconBox.getChildren().add(
+            icon
+    );
+
+
+    
+    VBox info =
+            new VBox(3);
+
+    info.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    info.setMinWidth(
+            175
+    );
+
+
+    Label reason =
+            new Label(
+                    displayReason(
+                            report.getReason()
+                    )
+            );
+
+    reason.setStyle(
+            "-fx-text-fill:" +
+            WHITE +
+            ";" +
+            "-fx-font-size:13px;" +
+            "-fx-font-weight:bold;"
+    );
+
+
+    Label target =
+            new Label(
+                    safe(report.getTargetType()) +
+                    (
+                            safe(
+                                    report.getTargetId()
+                            ).isBlank()
+                                    ? ""
+                                    : " • " +
+                                      safe(
+                                              report.getTargetId()
+                                      )
+                    )
+            );
+
+    target.setStyle(
+            "-fx-text-fill:" +
+            MUTED +
+            ";" +
+            "-fx-font-size:10px;"
+    );
+
+
+    info.getChildren().addAll(
+            reason,
+            target
+    );
+
+
+    
+    Label description =
+            new Label(
+                    trimText(
+                            safe(
+                                    report.getDescription()
+                            ),
+                            60
+                    )
+            );
+
+    description.setWrapText(
+            false
+    );
+
+    description.setStyle(
+            "-fx-text-fill:#C7BDCC;" +
+            "-fx-font-size:11px;"
+    );
+
+    description.setPrefWidth(
+            210
+    );
+
+    description.setMaxWidth(
+            210
+    );
+
+
+   
+    Region spacer =
+            new Region();
+
+    HBox.setHgrow(
+            spacer,
+            Priority.ALWAYS
+    );
+
+
+  
+    VBox dateBox =
+            new VBox(3);
+
+    dateBox.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    dateBox.setMinWidth(
+            90
+    );
+
+
+    Label date =
+            new Label(
+                    formatShortDate(
+                            report.getCreatedAt()
+                    )
+            );
+
+    date.setStyle(
+            "-fx-text-fill:" +
+            MUTED +
+            ";" +
+            "-fx-font-size:10px;"
+    );
+
+
+    Label time =
+            new Label(
+                    formatShortTime(
+                            report.getCreatedAt()
+                    )
+            );
+
+    time.setStyle(
+            "-fx-text-fill:#75687E;" +
+            "-fx-font-size:9px;"
+    );
+
+
+    dateBox.getChildren().addAll(
+            date,
+            time
+    );
+
+
+ 
+    Label status =
+            new Label(
+                    displayStatus(
+                            report.getStatus()
+                    )
+            );
+
+    status.setMinWidth(
+            82
+    );
+
+    status.setAlignment(
+            Pos.CENTER
+    );
+
+    status.setPadding(
+            new Insets(
+                    6,
+                    10,
+                    6,
+                    10
+            )
+    );
+
+    status.setStyle(
+            statusStyleLarge(
+                    report.getStatus()
+            )
+    );
+
+
+   
+    Button details =
+            new Button(
+                    "View Details  →"
+            );
+
+    details.setPrefHeight(
+            30
+    );
+
+    details.setPrefWidth(
+            105
+    );
+
+    details.setStyle(
+            "-fx-background-color:transparent;" +
+            "-fx-border-color:#6330AE;" +
+            "-fx-border-width:1;" +
+            "-fx-border-radius:7;" +
+            "-fx-background-radius:7;" +
+            "-fx-text-fill:" +
+            LIGHT_PURPLE +
+            ";" +
+            "-fx-font-size:9px;" +
+            "-fx-font-weight:bold;" +
+            "-fx-cursor:hand;"
+    );
+
+
+    String detailsNormal =
+            "-fx-background-color:transparent;" +
+            "-fx-border-color:#6330AE;" +
+            "-fx-border-width:1;" +
+            "-fx-border-radius:7;" +
+            "-fx-background-radius:7;" +
+            "-fx-text-fill:" +
+            LIGHT_PURPLE +
+            ";" +
+            "-fx-font-size:9px;" +
+            "-fx-font-weight:bold;" +
+            "-fx-cursor:hand;";
+
+
+    String detailsHover =
+            "-fx-background-color:#2D1740;" +
+            "-fx-border-color:#8A50D1;" +
+            "-fx-border-width:1;" +
+            "-fx-border-radius:7;" +
+            "-fx-background-radius:7;" +
+            "-fx-text-fill:#D5B7FF;" +
+            "-fx-font-size:9px;" +
+            "-fx-font-weight:bold;" +
+            "-fx-cursor:hand;";
+
+
+    details.setOnMouseEntered(
+            e -> details.setStyle(
+                    detailsHover
+            )
+    );
+
+
+    details.setOnMouseExited(
+            e -> details.setStyle(
+                    detailsNormal
+            )
+    );
+
+
+    details.setOnAction(
+            e -> showReportDetails(
+                    report
+            )
+    );
+
+
+   
+    row.getChildren().addAll(
+            iconBox,
+            info,
+            description,
+            spacer,
+            dateBox,
+            status,
+            details
+    );
+
+
+   
+    row.setOnMouseEntered(
+            e -> {
+
+                row.setStyle(
+                        reportRowStyle(true)
+                );
+
+                row.setScaleX(
+                        1.003
+                );
+
+                row.setScaleY(
+                        1.003
+                );
+            }
+    );
+
+
+    row.setOnMouseExited(
+            e -> {
+
+                row.setStyle(
+                        reportRowStyle(false)
+                );
+
+                row.setScaleX(
+                        1.0
+                );
+
+                row.setScaleY(
+                        1.0
+                );
+            }
+    );
+
+
+    return row;
+}
+
+private String statusStyleLarge(String status) {
+
+    if ("Pending".equalsIgnoreCase(status)) {
+
+        return badgeStyleLarge(
+                "#6B4C13",
+                "#F1B43B"
         );
-
-        Label icon = new Label(getReasonIcon(report.getReason()));
-        icon.setStyle(
-                "-fx-text-fill:" + getReasonColor(report.getReason()) + ";" +
-                "-fx-font-size:10px;"
-        );
-        iconBox.getChildren().add(icon);
-
-        VBox info = new VBox(2);
-        info.setMinWidth(140);
-
-        Label reason = new Label(
-                displayReason(report.getReason())
-        );
-        reason.setStyle(
-                "-fx-text-fill:" + WHITE + ";" +
-                "-fx-font-size:8px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        Label target = new Label(
-                safe(report.getTargetType()) +
-                (safe(report.getTargetId()).isBlank()
-                        ? ""
-                        : " • " + safe(report.getTargetId()))
-        );
-        target.setStyle(
-                "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-size:7px;"
-        );
-
-        info.getChildren().addAll(reason, target);
-
-        Label description = new Label(
-                trimText(safe(report.getDescription()), 48)
-        );
-        description.setWrapText(false);
-        description.setStyle(
-                "-fx-text-fill:#C7BDCC;" +
-                "-fx-font-size:7px;"
-        );
-        description.setPrefWidth(150);
-        description.setMaxWidth(150);
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        VBox dateBox = new VBox(2);
-        dateBox.setMinWidth(70);
-
-        Label date = new Label(
-                formatShortDate(report.getCreatedAt())
-        );
-        date.setStyle(
-                "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-size:7px;"
-        );
-
-        Label time = new Label(
-                formatShortTime(report.getCreatedAt())
-        );
-        time.setStyle(
-                "-fx-text-fill:#75687E;" +
-                "-fx-font-size:7px;"
-        );
-
-        dateBox.getChildren().addAll(date, time);
-
-        Label status = new Label(
-                displayStatus(report.getStatus())
-        );
-        status.setMinWidth(62);
-        status.setAlignment(Pos.CENTER);
-        status.setPadding(new Insets(4, 6, 4, 6));
-        status.setStyle(statusStyle(report.getStatus()));
-
-        Button details = new Button("View Details  →");
-        details.setPrefHeight(22);
-        details.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-border-color:#6330AE;" +
-                "-fx-border-radius:4;" +
-                "-fx-background-radius:4;" +
-                "-fx-text-fill:" + LIGHT_PURPLE + ";" +
-                "-fx-font-size:7px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;"
-        );
-        details.setOnAction(e -> showReportDetails(report));
-
-        row.getChildren().addAll(
-                iconBox,
-                info,
-                description,
-                spacer,
-                dateBox,
-                status,
-                details
-        );
-
-        row.setOnMouseEntered(e ->
-                row.setStyle(reportRowStyle(true))
-        );
-        row.setOnMouseExited(e ->
-                row.setStyle(reportRowStyle(false))
-        );
-
-        return row;
     }
+
+
+    if (isUnderReview(safe(status))) {
+
+        return badgeStyleLarge(
+                "#123B66",
+                "#56A6FF"
+        );
+    }
+
+
+    if ("Resolved".equalsIgnoreCase(status)) {
+
+        return badgeStyleLarge(
+                "#164A32",
+                "#66D596"
+        );
+    }
+
+
+    if ("Rejected".equalsIgnoreCase(status)) {
+
+        return badgeStyleLarge(
+                "#5A1C28",
+                "#FF7380"
+        );
+    }
+
+
+    return badgeStyleLarge(
+            "#33223F",
+            LIGHT_PURPLE
+    );
+}
+
+
+private String badgeStyleLarge(
+        String background,
+        String text) {
+
+    return
+            "-fx-background-color:" +
+            background +
+            ";" +
+
+            "-fx-background-radius:7;" +
+
+            "-fx-text-fill:" +
+            text +
+            ";" +
+
+            "-fx-font-size:10px;" +
+
+            "-fx-font-weight:bold;";
+}
 
     private String reportRowStyle(boolean hover) {
         return "-fx-background-color:" +
@@ -1433,31 +2096,92 @@ typeField.valueProperty().addListener(
         return label;
     }
 
-    private void styleComboBox(ComboBox<String> comboBox) {
-        comboBox.setPrefHeight(36);
-        comboBox.setStyle(
-                "-fx-background-color:#140C1C;" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-radius:8;" +
-                "-fx-background-radius:8;" +
-                "-fx-font-size:10px;"
+    private void styleComboBox(ComboBox<String> combo) {
+          combo.setPrefHeight(
+                40
         );
 
-        comboBox.setOnMouseEntered(e -> comboBox.setStyle(
-                "-fx-background-color:#1A1021;" +
-                "-fx-border-color:" + BORDER_ACTIVE + ";" +
-                "-fx-border-radius:8;" +
-                "-fx-background-radius:8;" +
-                "-fx-font-size:10px;"
-        ));
+        combo.setMaxWidth(
+                Double.MAX_VALUE
+        );
+       combo.setStyle(
+               "-fx-background-color: #2B0E38;" +
+                "-fx-border-color: #4C1D6B;" +
+                "-fx-border-radius: 10;" +
+                "-fx-background-radius: 10;" +
+                "-fx-mark-color: #FFFFFF;"
+        );
+        combo.setButtonCell(
+                new ListCell<String>() {
 
-        comboBox.setOnMouseExited(e -> comboBox.setStyle(
-                "-fx-background-color:#140C1C;" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-radius:8;" +
-                "-fx-background-radius:8;" +
-                "-fx-font-size:10px;"
-        ));
+                    @Override
+                    protected void updateItem(
+                            String item,
+                            boolean empty) {
+
+                        super.updateItem(
+                                item,
+                                empty
+                        );
+
+                        if (empty ||
+                                item == null) {
+
+                            setText(null);
+
+                        } else {
+
+                            setText(item);
+
+                            setStyle(
+                                    "-fx-text-fill: #FFFFFF;" +
+                                    "-fx-font-size: 13px;" +
+                                    "-fx-font-weight: bold;"
+                            );
+                        }
+                    }
+                }
+        );
+
+
+        combo.setCellFactory(
+                lv ->
+                        new ListCell<String>() {
+
+                            @Override
+                            protected void updateItem(
+                                    String item,
+                                    boolean empty) {
+
+                                super.updateItem(
+                                        item,
+                                        empty
+                                );
+
+                                if (empty ||
+                                        item == null) {
+
+                                    setText(null);
+
+                                    setStyle(
+                                            "-fx-background-color: #21092B;"
+                                    );
+
+                                } else {
+
+                                    setText(item);
+
+                                    setStyle(
+                                            "-fx-background-color: #21092B;" +
+                                            "-fx-text-fill: #FFFFFF;" +
+                                            "-fx-font-size: 13px;" +
+                                            "-fx-padding: 8 12;"
+                                    );
+                                }
+                            }
+                        }
+        );
+
     }
 
     private void showOverlay(Node content, Button closeButton) {
