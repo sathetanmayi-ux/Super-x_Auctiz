@@ -34,13 +34,13 @@ import javafx.util.Duration;
 public class Auctions {
 
     private final String DARK = "#18051F";
-    private final String CARD_BG = "#0A0D18";
-    private final String FIELD = "#080B14";
-    private final String CARD_BORDER = "#292338";
+    private final String CARD_BG = "#21102C";
+    private final String FIELD = "#0D101C";
+    private final String CARD_BORDER = "#4A2B58";
 
-    private final String TEXT_PRIMARY = "#F4F1F6";
-    private final String TEXT_MUTED = "#AAA6B8";
-    private final String TEXT_DIM = "#777384";
+    private final String TEXT_PRIMARY = "#F8FAFC";
+    private final String TEXT_MUTED = "#94A3B8";
+    private final String TEXT_DIM = "#64748B";
 
     private final AuctionController auctionController =
             new AuctionController();
@@ -76,12 +76,15 @@ public class Auctions {
 
         VBox main =
                 new VBox(
-                        15
+                        28
                 );
 
         main.setPadding(
                 new Insets(
-                        22
+                        36,
+                        44,
+                        36,
+                        44
                 )
         );
 
@@ -94,11 +97,11 @@ public class Auctions {
                 new GridPane();
 
         cardsGrid.setHgap(
-                18
+                28
         );
          cardsGrid.setAlignment(Pos.CENTER);
         cardsGrid.setVgap(
-                18
+                28
         );
 
         cardsGrid.setPadding(
@@ -212,7 +215,7 @@ public class Auctions {
                 "-fx-text-fill:" +
                 TEXT_PRIMARY +
                 ";" +
-                "-fx-font-size:22px;" +
+                "-fx-font-size:28px;" +
                 "-fx-font-weight:bold;"
         );
 
@@ -225,7 +228,7 @@ public class Auctions {
                 "-fx-text-fill:" +
                 TEXT_MUTED +
                 ";" +
-                "-fx-font-size:11px;"
+                "-fx-font-size:13.5px;"
         );
 
         VBox heading =
@@ -252,13 +255,13 @@ public class Auctions {
         Button reject =
                 button(
                         "✕ Reject",
-                        "#4A1825"
+                        "#bd1b1b"
                 );
 
         Button delete =
                 button(
                         "Delete",
-                        "#35121B"
+                        "#bd1b1b"
                 );
 
         Button refresh =
@@ -421,8 +424,30 @@ public class Auctions {
                 CARD_BORDER +
                 ";" +
                 "-fx-border-radius:8;" +
-                "-fx-background-radius:8;"
+                "-fx-background-radius:8;" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:13px;"
         );
+
+        combo.setButtonCell(new javafx.scene.control.ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item);
+                setTextFill(Color.WHITE);
+                setStyle("-fx-background-color:" + FIELD + ";-fx-text-fill:white;-fx-font-size:13px;");
+            }
+        });
+
+        combo.setCellFactory(listView -> new javafx.scene.control.ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item);
+                setTextFill(Color.WHITE);
+                setStyle("-fx-background-color:" + FIELD + ";-fx-text-fill:white;-fx-font-size:13px;");
+            }
+        });
 
         return combo;
     }
@@ -648,6 +673,8 @@ private VBox createAuctionCard(
             Pos.TOP_CENTER
     );
 
+    String glowColor = getCategoryGlowColor(auction.getCategory());
+
     String normal =
             "-fx-background-color:" +
             CARD_BG +
@@ -660,9 +687,11 @@ private VBox createAuctionCard(
             "-fx-border-width:1.5px;";
 
     String hover =
-            "-fx-background-color:#170F26;" +
+            "-fx-background-color:#21102C;" +
             "-fx-background-radius:16;" +
-            "-fx-border-color:#8B5CF6;" +
+            "-fx-border-color:" +
+            glowColor +
+            ";" +
             "-fx-border-radius:16;" +
             "-fx-border-width:1.5px;";
 
@@ -687,7 +716,7 @@ private VBox createAuctionCard(
             new DropShadow(
                     22,
                     Color.web(
-                            "#8B5CF6",
+                            glowColor,
                             0.50
                     )
             );
@@ -889,10 +918,10 @@ private VBox createAuctionCard(
     );
 
     priceBox.setStyle(
-            "-fx-background-color:#0A0D18;" +
-            "-fx-background-radius:10;" +
-            "-fx-border-color:#192033;" +
-            "-fx-border-radius:10;"
+            "-fx-background-color:#261A2C;" +
+                "-fx-background-radius:10;" +
+                "-fx-border-color:#39263F;" +
+                "-fx-border-radius:10;"
     );
 
     HBox currentRow =
@@ -1091,7 +1120,8 @@ private VBox createAuctionCard(
                             auction;
 
                     selectCard(
-                            card
+                            card,
+                            auction
                     );
                 }
             }
@@ -1102,7 +1132,8 @@ private VBox createAuctionCard(
     )) {
 
         selectCard(
-                card
+                card,
+                auction
         );
     }
 
@@ -1110,12 +1141,17 @@ private VBox createAuctionCard(
 }
 
     private void selectCard(
-            VBox card) {
+            VBox card,
+            AuctionModel auction) {
+
+        String glowColor = getCategoryGlowColor(
+                auction == null ? "" : auction.getCategory()
+        );
 
         card.setStyle(
-                "-fx-background-color:#170F26;" +
+                "-fx-background-color:#21102C;" +
                 "-fx-background-radius:16;" +
-                "-fx-border-color:#A78BFA;" +
+                "-fx-border-color:" + glowColor + ";" +
                 "-fx-border-radius:16;" +
                 "-fx-border-width:2.5px;"
         );
@@ -1124,7 +1160,7 @@ private VBox createAuctionCard(
                 new DropShadow(
                         24,
                         Color.web(
-                                "#8B5CF6",
+                                glowColor,
                                 0.65
                         )
                 );
@@ -1310,16 +1346,33 @@ private VBox createAuctionCard(
         );
 
         label.setStyle(
-                "-fx-background-color:#24173A;" +
-                "-fx-border-color:#4B3570;" +
+                "-fx-background-color:#1A2033;" +
+                "-fx-border-color:#2A3350;" +
                 "-fx-border-radius:7;" +
                 "-fx-background-radius:7;" +
-                "-fx-text-fill:#C4B5FD;" +
-                "-fx-font-size:9px;" +
-                "-fx-font-weight:bold;"
+                "-fx-text-fill:#94A3B8;" +
+                "-fx-font-size:10.5px;" +
+                "-fx-font-weight:600;"
         );
 
         return label;
+    }
+
+
+    private String getCategoryGlowColor(String category) {
+        if ("Housing".equalsIgnoreCase(safe(category))) {
+            return "#38BDF8"; // blue
+        }
+        if ("Electronics".equalsIgnoreCase(safe(category))) {
+            return "#22D3EE"; // cyan
+        }
+        if ("Vehicle".equalsIgnoreCase(safe(category))) {
+            return "#F59E0B"; // orange
+        }
+        if ("Land".equalsIgnoreCase(safe(category))) {
+            return "#34D399"; // green
+        }
+        return "#A78BFA"; // default
     }
 
     private String getStatusColor(
@@ -1649,13 +1702,14 @@ private VBox createAuctionCard(
                 "-fx-background-color:" +
                 FIELD +
                 ";" +
-                "-fx-text-fill:white;" +
-                "-fx-prompt-text-fill:#777384;" +
+                "-fx-text-fill:#F8FAFC;" +
+                "-fx-prompt-text-fill:#94A3B8;" +
                 "-fx-border-color:" +
                 CARD_BORDER +
                 ";" +
-                "-fx-border-radius:8;" +
-                "-fx-background-radius:8;"
+                "-fx-border-radius:10;" +
+                "-fx-background-radius:10;" +
+                "-fx-font-size:13px;"
         );
     }
 
@@ -1669,25 +1723,52 @@ private VBox createAuctionCard(
                 );
 
         button.setPrefHeight(
-                40
+                38
         );
 
         button.setPadding(
                 new Insets(
                         0,
-                        14,
+                        16,
                         0,
-                        14
+                        16
                 )
         );
 
-        button.setStyle(
+        String normal =
                 "-fx-background-color:" +
                 background +
                 ";" +
                 "-fx-text-fill:white;" +
-                "-fx-background-radius:7;" +
-                "-fx-cursor:hand;"
+                "-fx-background-radius:10;" +
+                "-fx-font-size:12.5px;" +
+                "-fx-font-weight:600;" +
+                "-fx-cursor:hand;";
+
+        String hover =
+                "-fx-background-color:derive(" +
+                background +
+                ",25%);" +
+                "-fx-text-fill:white;" +
+                "-fx-background-radius:10;" +
+                "-fx-font-size:12.5px;" +
+                "-fx-font-weight:700;" +
+                "-fx-cursor:hand;";
+
+        button.setStyle(
+                normal
+        );
+
+        button.setOnMouseEntered(
+                e -> button.setStyle(
+                        hover
+                )
+        );
+
+        button.setOnMouseExited(
+                e -> button.setStyle(
+                        normal
+                )
         );
 
         return button;

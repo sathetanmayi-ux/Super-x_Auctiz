@@ -25,10 +25,13 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.Window;
 
 public class BuyerWallet {
 
@@ -101,10 +104,7 @@ public class BuyerWallet {
         return content;
     }
 
-    // ============================================================
-    // HEADER
-    // ============================================================
-
+  
     private HBox createHeader() {
 
         HBox header =
@@ -119,7 +119,7 @@ public class BuyerWallet {
         title.setStyle(
                 "-fx-text-fill:" +
                         WHITE + ";" +
-                        "-fx-font-size:27px;" +
+                        "-fx-font-size:30px;" +
                         "-fx-font-weight:bold;");
 
         Region spacer =
@@ -132,19 +132,47 @@ public class BuyerWallet {
         Button refresh =
                 new Button("↻ Refresh");
 
-        refresh.setPrefHeight(36);
-
+       refresh.setPrefHeight(36);
         refresh.setStyle(
-                "-fx-background-color:" +
-                        DARK + ";" +
-                        "-fx-border-color:" +
-                        BORDER + ";" +
-                        "-fx-border-radius:8;" +
-                        "-fx-background-radius:8;" +
-                        "-fx-text-fill:" +
-                        MUTED + ";" +
-                        "-fx-font-size:11px;");
+                "-fx-background-color:#241A31;" +
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:9;" +
+                "-fx-background-radius:9;" +
+                "-fx-font-size:15px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-cursor:hand;"
+        );
+        String refreshNormal =
+                "-fx-background-color:#241A31;" +
+                "-fx-text-fill:" + WHITE + ";" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:9;" +
+                "-fx-background-radius:9;" +
+                "-fx-font-size:15px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-cursor:hand;";
 
+        String refreshHover =
+                "-fx-background-color:#38204D;" +
+                "-fx-text-fill:#FFFFFF;" +
+                "-fx-border-color:#A855F7;" +
+                "-fx-border-width:1.3;" +
+                "-fx-border-radius:9;" +
+                "-fx-background-radius:9;" +
+                "-fx-font-size:15px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-cursor:hand;";
+
+        refresh.setStyle(refreshNormal);
+
+        DropShadow refreshGlow =
+                new DropShadow(16, Color.web("#A855F7", 0.48));
+
+        refresh.setOnMouseEntered(e -> {
+            refresh.setStyle(refreshHover);
+            refresh.setEffect(refreshGlow);
+        });
         refresh.setOnAction(
                 e -> refreshWallet());
 
@@ -156,10 +184,7 @@ public class BuyerWallet {
         return header;
     }
 
-    // ============================================================
-    // BALANCE CARD
-    // ============================================================
-
+   
     private VBox createBalanceCard() {
 
         VBox card =
@@ -169,12 +194,12 @@ public class BuyerWallet {
                 new Insets(22));
 
         card.setStyle(
-                "-fx-background-color:" +
-                        DARK + ";" +
-                        "-fx-border-color:" +
-                        BORDER + ";" +
-                        "-fx-border-radius:14;" +
-                        "-fx-background-radius:14;");
+               "-fx-background-color:#21172C;" +
+                "-fx-border-color:#4D2871;" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:14;" +
+                "-fx-background-radius:14;" +
+                "-fx-cursor:hand;");
 
         Label heading =
                 new Label(
@@ -245,9 +270,7 @@ public class BuyerWallet {
         return card;
     }
 
-    // ============================================================
-    // MAIN CONTENT
-    // ============================================================
+   
 
     private HBox createMainContent() {
 
@@ -257,23 +280,20 @@ public class BuyerWallet {
         VBox transactions =
                 createTransactionsSection();
 
-        VBox actions =
-                createActionsSection();
+      
 
         HBox.setHgrow(
                 transactions,
                 Priority.ALWAYS);
 
         main.getChildren().addAll(
-                transactions,
-                actions);
+                transactions
+              );
 
         return main;
     }
 
-    // ============================================================
-    // TRANSACTIONS
-    // ============================================================
+   
 
     private VBox createTransactionsSection() {
 
@@ -284,12 +304,10 @@ public class BuyerWallet {
                 new Insets(18));
 
         box.setStyle(
-                "-fx-background-color:" +
-                        CARD + ";" +
-                        "-fx-border-color:" +
-                        BORDER + ";" +
-                        "-fx-border-radius:12;" +
-                        "-fx-background-radius:12;");
+                "-fx-background-color:#171321;" +
+                "-fx-border-color:#382747;" +
+                "-fx-border-radius:12;" +
+                "-fx-background-radius:12;");
 
         Label title =
                 new Label(
@@ -326,81 +344,9 @@ public class BuyerWallet {
         return box;
     }
 
-    // ============================================================
-    // ACTIONS
-    // ============================================================
+   
 
-    private VBox createActionsSection() {
-
-        VBox box =
-                new VBox(12);
-
-        box.setPrefWidth(260);
-
-        box.setPadding(
-                new Insets(18));
-
-        box.setStyle(
-                "-fx-background-color:" +
-                        CARD + ";" +
-                        "-fx-border-color:" +
-                        BORDER + ";" +
-                        "-fx-border-radius:12;" +
-                        "-fx-background-radius:12;");
-
-        Label title =
-                new Label(
-                        "Wallet Actions");
-
-        title.setStyle(
-                "-fx-text-fill:" +
-                        WHITE + ";" +
-                        "-fx-font-size:16px;" +
-                        "-fx-font-weight:bold;");
-
-        Label info =
-                new Label(
-                        "Your wallet is used for auction payments.");
-
-        info.setWrapText(true);
-
-        info.setStyle(
-                "-fx-text-fill:" +
-                        MUTED + ";" +
-                        "-fx-font-size:11px;");
-
-        Button payment =
-                new Button(
-                        "Pay for Auction");
-
-        payment.setPrefWidth(220);
-
-        payment.setPrefHeight(42);
-
-        payment.setStyle(
-                "-fx-background-color:#25153A;" +
-                        "-fx-border-color:#573170;" +
-                        "-fx-border-radius:8;" +
-                        "-fx-background-radius:8;" +
-                        "-fx-text-fill:" +
-                        LIGHT_PURPLE + ";" +
-                        "-fx-font-size:12px;" +
-                        "-fx-font-weight:bold;");
-
-        payment.setOnAction(
-                e -> showAuctionPaymentDialog());
-
-        box.getChildren().addAll(
-                title,
-                info,
-                payment);
-
-        return box;
-    }
-
-    // ============================================================
-    // ADD MONEY
-    // ============================================================
+   
 
    private void showTopUpDialog() {
 
@@ -409,6 +355,7 @@ public class BuyerWallet {
 
     dialog.setTitle(
             "Add Money");
+
 
     VBox box =
             new VBox(18);
@@ -419,9 +366,7 @@ public class BuyerWallet {
     box.setPrefWidth(550);
     box.setPrefHeight(300);
 
-    // --------------------------------------------------------
-    // TITLE
-    // --------------------------------------------------------
+   
 
     Label title =
             new Label(
@@ -429,11 +374,10 @@ public class BuyerWallet {
 
     title.setStyle(
             "-fx-font-size:20px;" +
-            "-fx-font-weight:bold;");
+            "-fx-font-weight:bold;"+
+        "-fx-text-fill:" + WHITE + ";");
 
-    // --------------------------------------------------------
-    // AMOUNT
-    // --------------------------------------------------------
+    
 
     TextField amountField =
             new TextField();
@@ -446,9 +390,7 @@ public class BuyerWallet {
     amountField.setStyle(
             "-fx-font-size:14px;");
 
-    // --------------------------------------------------------
-    // PROCEED BUTTON
-    // --------------------------------------------------------
+    
 
     Button proceed =
             new Button(
@@ -463,11 +405,10 @@ public class BuyerWallet {
             "-fx-text-fill:white;" +
             "-fx-font-size:13px;" +
             "-fx-font-weight:bold;" +
-            "-fx-background-radius:8;");
+            "-fx-background-radius:8;"+
+        "-fx-cursor:hand;");
 
-    // --------------------------------------------------------
-    // PROCEED ACTION
-    // --------------------------------------------------------
+   
 
     proceed.setOnAction(
             e -> {
@@ -514,8 +455,7 @@ public class BuyerWallet {
                         return;
                     }
 
-                    // Change the same dialog
-                    // into verification screen.
+                   
                     showPaymentVerificationContent(
                             dialog,
                             box,
@@ -534,10 +474,11 @@ public class BuyerWallet {
             amountField,
             proceed);
 
-    // --------------------------------------------------------
-    // DIALOG SIZE
-    // --------------------------------------------------------
-
+    
+    dialog.getDialogPane()
+            .setStyle(
+                    "-fx-background-color:" +
+                            DARK + ";");    
     dialog.getDialogPane()
             .setPrefWidth(600);
 
@@ -560,9 +501,7 @@ public class BuyerWallet {
 
     dialog.showAndWait();
 }
-    // ============================================================
-    // OPEN RAZORPAY IN BROWSER
-    // ============================================================
+   
 
     private boolean openRazorpayCheckout(
             double amount,
@@ -650,9 +589,7 @@ public class BuyerWallet {
         }
     }
 
-    // ============================================================
-    // RAZORPAY CHECKOUT HTML
-    // ============================================================
+   
 
     private String createBrowserCheckoutHtml(
             String keyId,
@@ -747,9 +684,7 @@ public class BuyerWallet {
                         escapeJavascript(buyerName));
     }
 
-    // ============================================================
-    // ESCAPE JAVASCRIPT
-    // ============================================================
+   
 
     private String escapeJavascript(
             String value) {
@@ -774,9 +709,7 @@ public class BuyerWallet {
                         "");
     }
 
-    // ============================================================
-    // PAYMENT VERIFICATION CONTENT
-    // ============================================================
+   
 
     private void showPaymentVerificationContent(
             Dialog<ButtonType> dialog,
@@ -786,9 +719,7 @@ public class BuyerWallet {
         box.getChildren()
                 .clear();
 
-        // --------------------------------------------------------
-        // TITLE
-        // --------------------------------------------------------
+    
 
         Label title =
                 new Label(
@@ -796,12 +727,10 @@ public class BuyerWallet {
 
         title.setStyle(
                 "-fx-font-size:17px;" +
-                        "-fx-font-weight:bold;");
+                        "-fx-font-weight:bold;"+
+                "-fx-text-fill:" + WHITE + ";");
 
-        // --------------------------------------------------------
-        // INSTRUCTION
-        // --------------------------------------------------------
-
+      
         Label instruction =
                 new Label(
                         "Complete the payment in your browser.\n\n"
@@ -813,12 +742,9 @@ public class BuyerWallet {
 
         instruction.setStyle(
                 "-fx-text-fill:#555555;" +
-                        "-fx-font-size:12px;");
+                        "-fx-font-size:12px;"+ "-fx-text-fill:" + WHITE + ";");
 
-        // --------------------------------------------------------
-        // ORDER ID
-        // --------------------------------------------------------
-
+     
         Label orderLabel =
                 new Label(
                         "Order ID: " + orderId);
@@ -827,19 +753,16 @@ public class BuyerWallet {
 
         orderLabel.setStyle(
                 "-fx-text-fill:#777777;" +
-                        "-fx-font-size:11px;");
+                        "-fx-font-size:11px;"+ "-fx-text-fill:" + WHITE + ";");
 
-        // --------------------------------------------------------
-        // PAYMENT ID
-        // --------------------------------------------------------
-
+       
         Label paymentLabel =
                 new Label(
                         "Razorpay Payment ID");
 
         paymentLabel.setStyle(
                 "-fx-font-size:12px;" +
-                        "-fx-font-weight:bold;");
+                        "-fx-font-weight:bold;"+ "-fx-text-fill:" + WHITE + ";");
 
         TextField paymentIdField =
                 new TextField();
@@ -849,10 +772,7 @@ public class BuyerWallet {
 
         paymentIdField.setPrefHeight(38);
 
-        // --------------------------------------------------------
-        // VERIFY
-        // --------------------------------------------------------
-
+      
         Button verify =
                 new Button(
                         "Verify Payment");
@@ -867,12 +787,9 @@ public class BuyerWallet {
                         "-fx-text-fill:white;" +
                         "-fx-font-size:12px;" +
                         "-fx-font-weight:bold;" +
-                        "-fx-background-radius:8;");
+                        "-fx-background-radius:8;"+"-fx-cursor:hand;");
 
-        // --------------------------------------------------------
-        // CANCEL
-        // --------------------------------------------------------
-
+       
         Button cancel =
                 new Button(
                         "Cancel");
@@ -881,10 +798,12 @@ public class BuyerWallet {
 
         cancel.setPrefHeight(38);
 
-        // --------------------------------------------------------
-        // BUTTONS
-        // --------------------------------------------------------
-
+       cancel.setStyle( "-fx-background-color:" +
+                        PURPLE + ";" +
+                        "-fx-text-fill:white;" +
+                        "-fx-font-size:12px;" +
+                        "-fx-font-weight:bold;" +
+                        "-fx-background-radius:8;"+"-fx-cursor:hand;");
         HBox buttons =
                 new HBox(10);
 
@@ -895,10 +814,7 @@ public class BuyerWallet {
                 cancel,
                 verify);
 
-        // --------------------------------------------------------
-        // VERIFY ACTION
-        // --------------------------------------------------------
-
+       
         verify.setOnAction(
                 e -> {
 
@@ -944,9 +860,6 @@ public class BuyerWallet {
                     System.out.println(
                             "==========================================");
 
-                    /*
-                     * Verify Payment ID with Razorpay.
-                     */
                     boolean verified =
                             paymentController
                                     .verifyRazorpayPaymentByPaymentId(
@@ -959,7 +872,12 @@ public class BuyerWallet {
                         System.out.println(
                                 "PAYMENT VERIFIED SUCCESSFULLY");
 
-                        dialog.close();
+                        Window window = dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                            if(window != null) {        
+                                window.hide();
+                            }
 
                         restoreWalletView();
 
@@ -986,14 +904,16 @@ public class BuyerWallet {
                     }
                 });
 
-        // --------------------------------------------------------
-        // CANCEL ACTION
-        // --------------------------------------------------------
-
+      
         cancel.setOnAction(
                 e -> {
 
-                    dialog.close();
+                  Window window = dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                            if(window != null) {        
+                                window.hide();
+                            }
 
                     showError(
                             "Payment remains pending.\n\n"
@@ -1001,17 +921,11 @@ public class BuyerWallet {
                             + orderId);
                 });
 
-        // --------------------------------------------------------
-        // ENTER KEY
-        // --------------------------------------------------------
-
+      
         paymentIdField.setOnAction(
                 e -> verify.fire());
 
-        // --------------------------------------------------------
-        // ADD CONTENT
-        // --------------------------------------------------------
-
+       
         box.getChildren().addAll(
                 title,
                 instruction,
@@ -1029,103 +943,8 @@ public class BuyerWallet {
                 .setPrefWidth(500);
     }
 
-    // ============================================================
-    // AUCTION PAYMENT
-    // ============================================================
-
-    private void showAuctionPaymentDialog() {
-
-        Dialog<ButtonType> dialog =
-                new Dialog<>();
-
-        dialog.setTitle(
-                "Auction Payment");
-
-        VBox box =
-                new VBox(12);
-
-        box.setPadding(
-                new Insets(20));
-
-        Label title =
-                new Label(
-                        "Enter Auction ID");
-
-        title.setStyle(
-                "-fx-font-size:15px;" +
-                        "-fx-font-weight:bold;");
-
-        TextField auctionField =
-                new TextField();
-
-        auctionField.setPromptText(
-                "AUC-XXXXXXXX");
-
-        Button pay =
-                new Button(
-                        "Pay from Wallet");
-
-        pay.setPrefWidth(140);
-
-        pay.setOnAction(
-                e -> {
-
-                    String auctionId =
-                            auctionField
-                                    .getText()
-                                    .trim();
-
-                    if (auctionId.isBlank()) {
-
-                        showError(
-                                "Please enter an auction ID.");
-
-                        return;
-                    }
-
-                    boolean success =
-                            paymentController
-                                    .payForAuction(
-                                            buyerId,
-                                            auctionId);
-
-                    if (success) {
-
-                        dialog.close();
-
-                        refreshWallet();
-
-                        showSuccess(
-                                "Auction payment completed successfully.");
-
-                    } else {
-
-                        showError(
-                                "Auction payment failed. "
-                                + "Check that you are the winner "
-                                + "and have sufficient wallet balance.");
-                    }
-                });
-
-        box.getChildren().addAll(
-                title,
-                auctionField,
-                pay);
-
-        dialog.getDialogPane()
-                .setContent(box);
-
-        dialog.getDialogPane()
-                .getButtonTypes()
-                .add(
-                        ButtonType.CLOSE);
-
-        dialog.showAndWait();
-    }
-
-    // ============================================================
-    // REFRESH WALLET
-    // ============================================================
+  
+   
 
     private void refreshWallet() {
 
@@ -1149,10 +968,7 @@ public class BuyerWallet {
         loadTransactions();
     }
 
-    // ============================================================
-    // LOAD TRANSACTIONS
-    // ============================================================
-
+   
     private void loadTransactions() {
 
         transactionsBox
@@ -1196,10 +1012,7 @@ public class BuyerWallet {
         }
     }
 
-    // ============================================================
-    // TRANSACTION ROW
-    // ============================================================
-
+  
     private HBox createTransaction(
             PaymentModel payment) {
 
@@ -1314,10 +1127,7 @@ public class BuyerWallet {
         return row;
     }
 
-    // ============================================================
-    // FORMAT DATE
-    // ============================================================
-
+   
     private String formatDate(
             String date) {
 
@@ -1340,10 +1150,7 @@ public class BuyerWallet {
         }
     }
 
-    // ============================================================
-    // RESTORE WALLET
-    // ============================================================
-
+   
     private void restoreWalletView() {
 
         content.getChildren().clear();
@@ -1356,10 +1163,7 @@ public class BuyerWallet {
         refreshWallet();
     }
 
-    // ============================================================
-    // SUCCESS
-    // ============================================================
-
+  
     private void showSuccess(
             String message) {
 
@@ -1379,10 +1183,7 @@ public class BuyerWallet {
         alert.showAndWait();
     }
 
-    // ============================================================
-    // ERROR
-    // ============================================================
-
+    
     private void showError(
             String message) {
 

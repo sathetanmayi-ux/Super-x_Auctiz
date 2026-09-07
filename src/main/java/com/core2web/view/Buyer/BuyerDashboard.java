@@ -35,7 +35,7 @@ public class BuyerDashboard {
 
     private final String PURPLE = "#3A0750";
     private final String DARK = "#18051F";
-    private final String SIDEBAR_DARK = "#02060E";
+   
     private final String BORDER = "#B85CFF";
     private final String MUTED = "#C8C5D3";
 
@@ -337,7 +337,8 @@ public class BuyerDashboard {
             String text) {
 
         Image image =
-                new Image(imagePath);
+                new Image(getClass().getResource(imagePath)
+                        .toExternalForm());
 
         ImageView imageView =
                 new ImageView(image);
@@ -412,10 +413,7 @@ public class BuyerDashboard {
     }
 
 
-    // ============================================================
-    // NAVIGATION
-    // ============================================================
-
+   
     private void setupNavigation() {
 
         dashboardItem.setOnMouseClicked(e -> {

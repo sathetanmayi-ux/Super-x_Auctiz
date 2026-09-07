@@ -9,7 +9,9 @@ import com.core2web.model.DealerModel;
 import com.core2web.model.UserModel;
 import com.core2web.view.dealer.DealerHomePage;
 import com.core2web.view.SplashScreen;
+import com.core2web.view.buyer.BuyerHomePage;
 
+import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -19,6 +21,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.PasswordField;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -27,13 +30,16 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.util.Duration;
 
 public class DealerRegistration {
-
+        private static final String FIELD_BG = "#0D101C";
+        private static final String FIELD_BORDER = "#252C44";
         private Scene registrationScene;
         private LoginController loginController = new LoginController();
         private UserController userController = new UserController();
         private DealerHomePage dealerHomePage;
+        private Label registerSuccessLabel;
 
         public DealerRegistration() {
 
@@ -65,9 +71,18 @@ public class DealerRegistration {
                 card.setMinHeight(650);
                 card.setPrefHeight(650);
                 card.setMaxHeight(650);
+                registerSuccessLabel = new Label();
+                registerSuccessLabel.setVisible(false);
+                registerSuccessLabel.setManaged(false);
+                registerSuccessLabel.setStyle(
+                                "-fx-text-fill:#22C55E;" +
+                                                "-fx-font-size:11px;" +
+                                                "-fx-font-weight:600;");
+                VBox RegisterCard = new VBox(10,
+                                card, registerSuccessLabel);
                 mainLayout.getChildren().addAll(
                                 branding,
-                                card);
+                                RegisterCard);
 
                 root.getChildren().add(
                                 mainLayout);
@@ -178,8 +193,85 @@ public class DealerRegistration {
                 TextField businessName = createTextField();
 
                 TextField ownerName = createTextField();
+
+                TextField visiblePasswordField = new TextField();
+                styleField(visiblePasswordField);
+
                 PasswordField passwordField = new PasswordField();
                 styleField(passwordField);
+
+                visiblePasswordField.setVisible(true);
+                visiblePasswordField.setManaged(true);
+
+                passwordField.setVisible(false);
+                passwordField.setManaged(false);
+
+                Label passwordToggle = new Label("Hide");
+                passwordToggle.setTextFill(Color.web("#A855F7"));
+                passwordToggle.setFont(
+                                Font.font("Montserrat", FontWeight.BOLD, 12));
+                passwordToggle.setStyle("-fx-cursor: hand;");
+
+                StackPane passwordContainer = new StackPane();
+
+                passwordContainer.getChildren().addAll(
+                                visiblePasswordField,
+                                passwordField);
+
+                StackPane.setAlignment(
+                                passwordToggle,
+                                Pos.CENTER_RIGHT);
+
+                StackPane.setMargin(
+                                passwordToggle,
+                                new Insets(0, 15, 0, 0));
+
+                passwordContainer.getChildren().add(
+                                passwordToggle);
+
+                visiblePasswordField.textProperty().addListener(
+                                (obs, oldValue, newValue) -> {
+                                        if (visiblePasswordField.isVisible()) {
+                                                passwordField.setText(newValue);
+                                        }
+                                });
+
+                passwordField.textProperty().addListener(
+                                (obs, oldValue, newValue) -> {
+                                        if (passwordField.isVisible()) {
+                                                visiblePasswordField.setText(newValue);
+                                        }
+                                });
+
+                passwordToggle.setOnMouseClicked(e -> {
+
+                        if (visiblePasswordField.isVisible()) {
+
+                                passwordField.setText(
+                                                visiblePasswordField.getText());
+
+                                visiblePasswordField.setVisible(false);
+                                visiblePasswordField.setManaged(false);
+
+                                passwordField.setVisible(true);
+                                passwordField.setManaged(true);
+
+                                passwordToggle.setText("Show");
+
+                        } else {
+
+                                visiblePasswordField.setText(
+                                                passwordField.getText());
+
+                                passwordField.setVisible(false);
+                                passwordField.setManaged(false);
+
+                                visiblePasswordField.setVisible(true);
+                                visiblePasswordField.setManaged(true);
+
+                                passwordToggle.setText("Hide");
+                        }
+                });
 
                 ComboBox<String> businessType = new ComboBox<>();
 
@@ -293,7 +385,7 @@ public class DealerRegistration {
                                 labeled(
                                                 "Email *",
                                                 email),
-                                                 labeled("Password *", passwordField),
+                               labeled("Password *", passwordContainer),
 
                                 labeled(
                                                 "Phone *",
@@ -405,7 +497,7 @@ public class DealerRegistration {
                                 .toString();
                 boolean isSignup = loginController.signUp(mail.getText(), password.getText());
                 if (isSignup) {
-                        userController.addUser(mail.getText(),"Dealer","Active");
+                        userController.addUser(mail.getText(), "Dealer", "Active");
                         DealerController controller = new DealerController();
                         boolean success = controller.addDealer("DEALER-" +
                                         System.currentTimeMillis(), businessName.getText().trim(),
@@ -419,9 +511,12 @@ public class DealerRegistration {
                                 showInfo(
                                                 "Dealer storefront created successfully.\n" +
                                                                 "Your profile is now pending verification.");
-                                
-                                dealerHomePage = new DealerHomePage(userController.getUser(mail.getText()));
-                                SplashScreen.splashStage.setScene(dealerHomePage.getDealerScene());
+                                PauseTransition pause = new PauseTransition(Duration.seconds(1));
+                                pause.setOnFinished(e -> {
+                                        dealerHomePage = new DealerHomePage(userController.getUser(mail.getText()));
+                                        SplashScreen.splashStage.setScene(dealerHomePage.getDealerScene());
+                                });
+                                pause.play();
 
                         } else {
 
@@ -442,6 +537,17 @@ public class DealerRegistration {
                                 label,
                                 field);
         }
+        private VBox labeled(
+        String title,
+        StackPane fieldContainer) {
+
+    Label label = createLabel(title);
+
+    return new VBox(
+            label,
+            fieldContainer
+    );
+}
 
         private VBox labeledCombo(
                         String title,
@@ -515,12 +621,76 @@ public class DealerRegistration {
                                 Double.MAX_VALUE);
 
                 combo.setStyle(
-                                "-fx-background-color:transparent;" +
-                                                "-fx-border-color:#7c22c9;" +
-                                                "-fx-border-width:1;" +
-                                                "-fx-border-radius:8;" +
-                                                "-fx-background-radius:8;" +
-                                                "-fx-text-fill:white;");
+                                "-fx-background-color: " +
+                                                FIELD_BG +
+                                                ";" +
+                                                "-fx-border-color: " +
+                                                FIELD_BORDER +
+                                                ";" +
+                                                "-fx-border-radius: 10;" +
+                                                "-fx-background-radius: 10;");
+
+                combo.setButtonCell(
+                                new ListCell<String>() {
+
+                                        @Override
+                                        protected void updateItem(
+                                                        String item,
+                                                        boolean empty) {
+
+                                                super.updateItem(
+                                                                item,
+                                                                empty);
+
+                                                if (empty ||
+                                                                item == null) {
+
+                                                        setText(null);
+
+                                                } else {
+
+                                                        setText(item);
+
+                                                        setStyle(
+                                                                        "-fx-text-fill: #FFFFFF;" +
+                                                                                        "-fx-font-size: 13px;" +
+                                                                                        "-fx-font-weight: bold;");
+                                                }
+                                        }
+                                });
+
+                combo.setCellFactory(
+                                lv -> new ListCell<String>() {
+
+                                        @Override
+                                        protected void updateItem(
+                                                        String item,
+                                                        boolean empty) {
+
+                                                super.updateItem(
+                                                                item,
+                                                                empty);
+
+                                                if (empty ||
+                                                                item == null) {
+
+                                                        setText(null);
+
+                                                        setStyle(
+                                                                        "-fx-background-color: #21092B;");
+
+                                                } else {
+
+                                                        setText(item);
+
+                                                        setStyle(
+                                                                        "-fx-background-color: #21092B;" +
+                                                                                        "-fx-text-fill: #FFFFFF;" +
+                                                                                        "-fx-font-size: 13px;" +
+                                                                                        "-fx-padding: 8 12;");
+                                                }
+                                        }
+                                });
 
         }
 
@@ -534,12 +704,20 @@ public class DealerRegistration {
         private void showInfo(
                         String message) {
 
-                Alert alert = new Alert(
-                                Alert.AlertType.INFORMATION);
+                if (registerSuccessLabel == null) {
+                        return;
+                }
 
-                alert.setHeaderText(null);
-                alert.setContentText(message);
-                alert.showAndWait();
+                registerSuccessLabel.setText(
+                                "✓ " + message);
+
+                registerSuccessLabel.setStyle(
+                                "-fx-text-fill:#22C55E;" +
+                                                "-fx-font-size:11px;" +
+                                                "-fx-font-weight:600;");
+
+                registerSuccessLabel.setVisible(true);
+                registerSuccessLabel.setManaged(true);
         }
 
         private void showWarning(

@@ -238,10 +238,10 @@ public class BuyerAuctions {
                         false
                 );
 
-        Button others =
+        Button watches =
                 createCategoryButton(
-                        "•••",
-                        "Others",
+                        "⌚",
+                        "Watches",
                         false
                 );
 
@@ -251,7 +251,7 @@ public class BuyerAuctions {
                 mobiles,
                 bikes,
                 laptops,
-                others)
+                watches)
         );
 
         all.setOnAction(
@@ -289,10 +289,10 @@ public class BuyerAuctions {
                 )
         );
 
-        others.setOnAction(
+        watches.setOnAction(
                 e -> selectCategory(
-                        others,
-                        "Others"
+                        watches,
+                        "Watches"
                 )
         );
 
@@ -302,7 +302,7 @@ public class BuyerAuctions {
                 mobiles,
                 bikes,
                 laptops,
-                others
+                watches
         );
 
         Region spacer =

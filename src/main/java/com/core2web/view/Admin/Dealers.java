@@ -27,9 +27,9 @@ import javafx.scene.layout.VBox;
 public class Dealers {
 
     private final String DARK = "#18051F";
-    private final String CARD = "#0A0D18";
-    private final String FIELD = "#080B14";
-    private final String BORDER = "#292338";
+   private final String CARD = "#21102C";
+    private final String FIELD = "#0D101C";
+    private final String BORDER = "#4A2B58";
 
     private final DealerController dealerController = new DealerController();
 
@@ -84,24 +84,24 @@ public class Dealers {
         search.setPrefHeight(42);
         search.setStyle(
             "-fx-background-color:" + FIELD + ";" +
-            "-fx-text-fill:white;-fx-prompt-text-fill:#777384;" +
+            "-fx-text-fill:white;-fx-prompt-text-fill:#AAA6B8;" +
             "-fx-border-color:" + BORDER + ";-fx-border-radius:8;" +
             "-fx-background-radius:8;"
         );
         HBox.setHgrow(search, Priority.ALWAYS);
         search.textProperty().addListener((o,a,b) -> filter(b));
 
-        Button verify = button("Verify", "#7020D5");
+        Button verify = button("Verify", "#22860e");
         verify.setOnAction(e -> changeVerification("Verified"));
 
-        Button reject = button("Reject", "#35121B");
+        Button reject = button("Reject", "#881414");
         reject.setStyle(
             "-fx-background-color:#35121B;-fx-text-fill:#FF6B81;" +
             "-fx-border-color:#6B2636;-fx-border-radius:7;-fx-background-radius:7;"
         );
         reject.setOnAction(e -> changeVerification("Rejected"));
 
-        Button delete = button("Delete", "#242033");
+        Button delete = button("Delete", "#881414");
         delete.setOnAction(e -> deleteSelected());
 
         Button refresh = button("↻", FIELD);
@@ -114,31 +114,40 @@ public class Dealers {
     }
 
     private TableView<DealerModel> createTable() {
-        TableView<DealerModel> table = new TableView<>();
-        table.setPlaceholder(new Label("No dealers found"));
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        table.getColumns().addAll(
-            column("DEALER ID", "dealerId"),
-            column("BUSINESS", "businessName"),
-            column("OWNER", "ownerName"),
-            column("TYPE", "businessType"),
-            column("EMAIL", "email"),
-            column("PHONE", "phone"),
-            column("CITY", "city"),
-            column("RATING", "rating"),
-            verificationColumn()
-        );
+    TableView<DealerModel> table = new TableView<>();
 
-        table.setStyle(
-            "-fx-background-color:transparent;" +
-            "-fx-control-inner-background:" + CARD + ";" +
-            "-fx-table-cell-border-color:#211D2A;" +
-            "-fx-border-color:transparent;"
-        );
+    Label noDealers = new Label("No dealers found");
+    noDealers.setStyle(
+        "-fx-text-fill:#AAA6B8;" +
+        "-fx-font-size:15px;" +
+        "-fx-font-weight:bold;"
+    );
+    table.setPlaceholder(noDealers);
 
-        return table;
-    }
+    table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
+    table.getColumns().addAll(
+        column("DEALER ID", "dealerId"),
+        column("BUSINESS", "businessName"),
+        column("OWNER", "ownerName"),
+        column("TYPE", "businessType"),
+        column("EMAIL", "email"),
+        column("PHONE", "phone"),
+        column("CITY", "city"),
+        column("RATING", "rating"),
+        verificationColumn()
+    );
+
+    table.setStyle(
+        "-fx-background-color:transparent;" +
+        "-fx-control-inner-background:" + CARD + ";" +
+        "-fx-table-cell-border-color:#211D2A;" +
+        "-fx-border-color:transparent;"
+    );
+
+    return table;
+}
 
     private <T> TableColumn<DealerModel,T> column(String title, String property) {
         

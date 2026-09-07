@@ -3,7 +3,6 @@ package com.core2web.view.buyer;
 import java.text.NumberFormat;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -16,6 +15,7 @@ import com.core2web.model.AuctionModel;
 import com.core2web.model.BuyerModel;
 import com.core2web.model.ListingModel;
 import com.core2web.model.UserModel;
+import com.core2web.view.Login;
 import com.core2web.view.SplashScreen;
 
 import javafx.animation.KeyFrame;
@@ -41,50 +41,27 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Text;
 
 public class BuyerHomePage {
 
-
-
-
     private static final String BG_APP = "#18051F";
-
-    private static final String TOPBAR_BG =
-            "linear-gradient(to bottom, #250B30 0%, #18051F 100%)";
-
     private static final String CARD_BG = "#22092D";
-
     private static final String CARD_BORDER = "#3B184C";
-
     private static final String CARD_BORDER_ACTIVE = "#A855F7";
-
     private static final String PURPLE_PRIMARY = "#7C3AED";
-
     private static final String PURPLE_GRADIENT =
             "linear-gradient(to bottom right, #9333EA 0%, #6B21A8 100%)";
 
-    private static final String TEXT_WHITE = "#FFFFFF";
-
-    private static final String TEXT_MUTED = "#BBA4C7";
-
-
-
-
+   private static final String TEXT_MUTED = "#BBA4C7";
     private static final String LOGO_PATH =
             "/assets/images/logoImage.png";
-
     private static final double TOPBAR_LOGO_SIZE = 46.0;
-
     private static final double BANNER_LOGO_SIZE = 170.0;
-
-
-
-
     private final UserModel user;
-
-    private final BuyerModel buyerModel;
+    private final BuyerModel buyerModel;  
+    private BorderPane root;
 
     private final BuyerController buyerController =
             new BuyerController();
@@ -104,16 +81,12 @@ public class BuyerHomePage {
     private final ComboBox<String> categoryFilterBox =
             new ComboBox<String>();
 
-    
     private final FlowPane auctionContainer =
             new FlowPane();
 
     
     private final FlowPane listingContainer =
             new FlowPane();
-
-
-
 
     private List<AuctionModel> allAuctions =
             new ArrayList<AuctionModel>();
@@ -149,7 +122,7 @@ public class BuyerHomePage {
 
     public Scene getScene() {
 
-        BorderPane root =
+        root =
                 new BorderPane();
 
         root.setStyle(
@@ -161,6 +134,20 @@ public class BuyerHomePage {
         root.setTop(
                 createTopBar()
         );
+
+        showHomePage();
+
+        return new Scene(
+                root,
+                1366,
+                768
+        );
+    }
+
+   
+    private void showHomePage() {
+
+        stopRunningTimelines();
 
         VBox content =
                 createContent();
@@ -191,81 +178,209 @@ public class BuyerHomePage {
         );
 
         loadData();
+    }
 
-        return new Scene(
-                root,
-                1366,
-                768
+   
+    private void showBuyerSection(
+            Node content) {
+
+        stopRunningTimelines();
+
+        ScrollPane scroll =
+                new ScrollPane(
+                        content
+                );
+
+        scroll.setFitToWidth(
+                true
+        );
+
+        scroll.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER
+        );
+
+        scroll.setStyle(
+                "-fx-background-color: transparent;" +
+                "-fx-background: " +
+                BG_APP +
+                ";" +
+                "-fx-border-color: transparent;"
+        );
+
+        root.setCenter(
+                scroll
         );
     }
 
+    private void openBuyerSection(
+            String section) {
+
+        if (buyerModel == null) {
+            System.out.println(
+                    "Unable to open Buyer section: buyer not found."
+            );
+            return;
+        }
+
+        String uid =
+                buyerModel.getBuyerId();
+
+        switch (section) {
+
+            case "home":
+                showHomePage();
+                break;
+
+            case "bids":
+                showBuyerSection(
+                        new BuyerBids(uid)
+                                .getContent()
+                );
+                break;
+
+            case "wallet":
+                showBuyerSection(
+                        new BuyerWallet(uid)
+                                .getContent()
+                );
+                break;
+
+            case "reports":
+                showBuyerSection(
+                        new BuyerReports(uid)
+                                .getContent()
+                );
+                break;
+
+            case "profile":
+                showBuyerSection(
+                        new BuyerProfile(uid)
+                                .getContent()
+                );
+                break;
+
+            default:
+                showHomePage();
+                break;
+        }
+    }
+
+    private void logout() {
+
+        Login login =new Login();
+
+        SplashScreen.splashStage.setScene(login.getLoginScene("welcomePage"));
+    }
+
+    private void stopRunningTimelines() {
+
+        for (Timeline timeline :
+                runningTimelines) {
+
+            if (timeline != null) {
+                timeline.stop();
+            }
+        }
+
+        runningTimelines.clear();
+    }
 
 
 
     private HBox createTopBar() {
 
-        HBox top =
-                new HBox(18);
+       
+        HBox logoBox =
+                createBrandLogo();
 
-        top.setPrefHeight(
-                80
+        HBox navigation =
+                new HBox(
+                        4
+                );
+
+        navigation.setAlignment(
+                Pos.CENTER
         );
 
-        top.setPadding(
+        navigation.setPadding(
                 new Insets(
                         0,
-                        48,
+                        8,
                         0,
-                        48
+                        18
                 )
         );
 
-        top.setAlignment(
-                Pos.CENTER_LEFT
+        HBox homeItem =
+                createTopNavItem("/assets/icons/DealerDashboard.png","Home");
+
+        HBox bidsItem =
+                createTopNavItem("/assets/icons/BuyerBids.png","My Bids");
+
+        HBox walletItem =
+                createTopNavItem("/assets/icons/Wallet.png","Wallet");
+
+        HBox reportsItem =
+                createTopNavItem("/assets/icons/reports-disputes.png","Reports");
+
+        HBox profileItem =
+                createTopNavItem("/assets/icons/Profile.png","Profile");
+
+        homeItem.setOnMouseClicked(
+                e -> {
+                    selectTopNavItem(homeItem);
+                    openBuyerSection("home");
+                }
         );
 
-        top.setStyle(
-                "-fx-background-color: " +
-                TOPBAR_BG +
-                ";" +
-
-                "-fx-border-color: " +
-                CARD_BORDER +
-                ";" +
-
-                "-fx-border-width: 0 0 1 0;"
+        bidsItem.setOnMouseClicked(
+                e -> {
+                    selectTopNavItem(bidsItem);
+                    openBuyerSection("bids");
+                }
         );
 
-        HBox brand =
-                createBrandLogo();
+        walletItem.setOnMouseClicked(
+                e -> {
+                    selectTopNavItem(walletItem);
+                    openBuyerSection("wallet");
+                }
+        );
 
-        Region leftSpacer =
+        reportsItem.setOnMouseClicked(
+                e -> {
+                    selectTopNavItem(reportsItem);
+                    openBuyerSection("reports");
+                }
+        );
+
+        profileItem.setOnMouseClicked(
+                e -> {
+                    selectTopNavItem(profileItem);
+                    openBuyerSection("profile");
+                }
+        );
+
+        navigation.getChildren().addAll(
+                homeItem,
+                bidsItem,
+                walletItem,
+                reportsItem,
+                profileItem
+        );
+
+       
+        selectTopNavItem(homeItem);
+
+        Region spacer =
                 new Region();
 
         HBox.setHgrow(
-                leftSpacer,
+                spacer,
                 Priority.ALWAYS
         );
 
-        Label welcomeText =
-                new Label(
-                        "Welcome to Acutiz"
-                );
-
-        welcomeText.setStyle(
-                "-fx-text-fill: #FFFFFF;" +
-                "-fx-font-size: 23px;" +
-                "-fx-font-weight: 900;" +
-                "-fx-letter-spacing: 1.2px;"
-        );
-
-        Region rightSpacer =
-                new Region();
-
-        HBox.setHgrow(
-                rightSpacer,
-                Priority.ALWAYS
-        );
+       
 
         Button wishlist =
                 createWishlistButton();
@@ -274,22 +389,301 @@ public class BuyerHomePage {
                 e -> openWatchlist()
         );
 
-        Button profileButton =
-                createProfileSquircleButton();
+        HBox logoutItem =
+                createTopNavItem("/assets/icons/logout.png","Logout");
 
-        top.getChildren().addAll(
-                brand,
-                leftSpacer,
-                welcomeText,
-                rightSpacer,
-                wishlist,
-                profileButton
+        logoutItem.setOnMouseClicked(
+                e -> logout()
         );
 
-        return top;
+        HBox bar =
+                new HBox(
+                        8,
+                        logoBox,
+                        navigation,
+                        spacer,
+                      
+                        wishlist,
+                        logoutItem
+                );
+
+        bar.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        bar.setPadding(
+                new Insets(
+                        10,
+                        22,
+                        10,
+                        22
+                )
+        );
+
+        bar.setMinHeight(76);
+        bar.setPrefHeight(76);
+
+        bar.setStyle(
+                "-fx-background-color:" +
+                "linear-gradient(" +
+                "to bottom," +
+                "#2D1E36 0%," +
+                "#18051F 55%," +
+                "#02060E 100%);" +
+                "-fx-border-color:#B85CFF;" +
+                "-fx-border-width:0 0 1 0;"
+        );
+
+        return bar;
     }
 
 
+  private HBox createTopNavItem(
+        String imagePath,
+        String text) {
+
+    ImageView imageView = null;
+
+    try {
+
+        Image image =new Image(imagePath);
+        imageView =
+                new ImageView(image);
+
+        imageView.setFitWidth(21);
+        imageView.setFitHeight(21);
+        imageView.setPreserveRatio(true);
+        imageView.setSmooth(true);
+
+    } catch (Exception e) {
+
+        System.out.println(
+                "Top nav icon not found: "
+                        + imagePath
+        );
+    }
+
+    Text label =
+            new Text(text);
+
+    label.setFill(
+            Color.web("#C8C5D3")
+    );
+
+    label.setStyle(
+            "-fx-font-size:14px;"
+    );
+
+    HBox box =
+            new HBox(
+                    10
+            );
+
+    box.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    if (imageView != null) {
+
+        box.getChildren().add(
+                imageView
+        );
+    }
+
+    box.getChildren().add(
+            label
+    );
+
+    box.setPrefHeight(42);
+    box.setMinHeight(42);
+
+    box.setPrefWidth(
+            Region.USE_COMPUTED_SIZE
+    );
+
+    box.setPadding(
+            new Insets(
+                    0,
+                    10,
+                    0,
+                    10
+            )
+    );
+
+    applyTopNavNormalStyle(
+            box,
+            label
+    );
+
+    box.setOnMouseEntered(
+            e -> {
+
+                if (box == selectedTopNavItem) {
+
+                    applyTopNavSelectedStyle(
+                            box,
+                            label
+                    );
+
+                } else {
+
+                    applyTopNavHoverStyle(
+                            box,
+                            label
+                    );
+                }
+            }
+    );
+
+    box.setOnMouseExited(
+            e -> {
+
+                if (box == selectedTopNavItem) {
+
+                    applyTopNavSelectedStyle(
+                            box,
+                            label
+                    );
+
+                } else {
+
+                    applyTopNavNormalStyle(
+                            box,
+                            label
+                    );
+                }
+            }
+    );
+
+    return box;
+}
+
+    private HBox selectedTopNavItem;
+
+
+    private void selectTopNavItem(
+        HBox item) {
+
+    if (selectedTopNavItem != null &&
+            selectedTopNavItem != item) {
+
+        Text oldLabel = null;
+
+        for (Node node :
+                selectedTopNavItem.getChildren()) {
+
+            if (node instanceof Text) {
+
+                oldLabel = (Text) node;
+                break;
+            }
+        }
+
+        if (oldLabel != null) {
+
+            applyTopNavNormalStyle(
+                    selectedTopNavItem,
+                    oldLabel
+            );
+        }
+    }
+
+    selectedTopNavItem = item;
+
+    Text label = null;
+
+    for (Node node :
+            item.getChildren()) {
+
+        if (node instanceof Text) {
+
+            label = (Text) node;
+            break;
+        }
+    }
+
+    if (label != null) {
+
+        applyTopNavSelectedStyle(
+                item,
+                label
+        );
+    }
+}
+
+
+    private void applyTopNavNormalStyle(
+            HBox box,
+            Text label) {
+
+        label.setFill(
+                Color.web(
+                        "#C8C5D3"
+                )
+        );
+
+        label.setStyle(
+                "-fx-font-size:14px;"
+        );
+
+        box.setStyle(
+                "-fx-background-color:transparent;" +
+                "-fx-background-radius:10;" +
+                "-fx-cursor:hand;"
+        );
+
+        box.setScaleX(1);
+        box.setScaleY(1);
+    }
+
+
+    private void applyTopNavHoverStyle(
+            HBox box,
+            Text label) {
+
+        label.setFill(
+                Color.WHITE
+        );
+
+        label.setStyle(
+                "-fx-font-size:14px;"
+        );
+
+        box.setStyle(
+                "-fx-background-color:#3A0750;" +
+                "-fx-background-radius:10;" +
+                "-fx-cursor:hand;" +
+                "-fx-effect:dropshadow(gaussian, rgba(168,107,232,0.28), 12, 0.2, 0, 2);"
+        );
+
+        box.setScaleX(1.02);
+        box.setScaleY(1.02);
+    }
+
+
+    private void applyTopNavSelectedStyle(
+            HBox box,
+            Text label) {
+
+        label.setFill(
+                Color.WHITE
+        );
+
+        label.setStyle(
+                "-fx-font-size:14px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        box.setStyle(
+                "-fx-background-color:#3A0750;" +
+                "-fx-background-radius:10;" +
+                "-fx-cursor:hand;" +
+                "-fx-effect:dropshadow(gaussian, rgba(168,107,232,0.35), 12, 0.25, 0, 2);"
+        );
+
+        box.setScaleX(1.02);
+        box.setScaleY(1.02);
+    }
 
 
     private Button createWishlistButton() {
@@ -317,119 +711,77 @@ public class BuyerHomePage {
         );
 
         btn.setStyle(
-                "-fx-background-color: #21092B;" +
-                "-fx-border-color: #532070;" +
-                "-fx-border-width: 1.5;" +
-                "-fx-border-radius: 16;" +
-                "-fx-background-radius: 16;" +
-                "-fx-text-fill: #E9D5FF;" +
-                "-fx-font-size: 19px;" +
-                "-fx-alignment: center;"
+                "-fx-background-color:#18051F;" +
+                "-fx-border-color:#B85CFF;" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:10;" +
+                "-fx-background-radius:10;" +
+                "-fx-text-fill:#C8C5D3;" +
+                "-fx-font-size:19px;" +
+                "-fx-alignment:center;" +
+                "-fx-cursor:hand;"
+        );
+
+        btn.setOnMouseEntered(
+                e -> btn.setStyle(
+                        "-fx-background-color:#3A0750;" +
+                        "-fx-border-color:#B85CFF;" +
+                        "-fx-border-width:1;" +
+                        "-fx-border-radius:10;" +
+                        "-fx-background-radius:10;" +
+                        "-fx-text-fill:#FFFFFF;" +
+                        "-fx-font-size:19px;" +
+                        "-fx-alignment:center;" +
+                        "-fx-cursor:hand;" +
+                        "-fx-effect:dropshadow(gaussian, rgba(168,107,232,0.28), 12, 0.2, 0, 2);"
+                )
+        );
+
+        btn.setOnMouseExited(
+                e -> btn.setStyle(
+                        "-fx-background-color:#18051F;" +
+                        "-fx-border-color:#B85CFF;" +
+                        "-fx-border-width:1;" +
+                        "-fx-border-radius:10;" +
+                        "-fx-background-radius:10;" +
+                        "-fx-text-fill:#C8C5D3;" +
+                        "-fx-font-size:19px;" +
+                        "-fx-alignment:center;" +
+                        "-fx-cursor:hand;"
+                )
         );
 
         return btn;
     }
 
 
+    private void applyAuctionCardHover(
+            javafx.scene.layout.Region card) {
 
+        final String normalStyle =
+                card.getStyle();
 
-    private Button createProfileSquircleButton() {
-
-        Button btn =
-                new Button();
-
-        btn.setPrefSize(
-                48,
-                48
-        );
-
-        btn.setMinSize(
-                48,
-                48
-        );
-
-        btn.setMaxSize(
-                48,
-                48
-        );
-
-        btn.setCursor(
-                Cursor.HAND
-        );
-
-        btn.setStyle(
-                "-fx-background-color: #21092B;" +
-                "-fx-border-color: #532070;" +
-                "-fx-border-width: 1.5;" +
-                "-fx-border-radius: 16;" +
-                "-fx-background-radius: 16;" +
-                "-fx-alignment: center;"
-        );
-
-        VBox humanFigure =
-                new VBox(2.5);
-
-        humanFigure.setAlignment(
-                Pos.CENTER
-        );
-
-        Circle head =
-                new Circle(4.0);
-
-        head.setFill(
-                Color.web("#E9D5FF")
-        );
-
-        Rectangle torso =
-                new Rectangle(
-                        14,
-                        7
-                );
-
-        torso.setArcWidth(
-                7
-        );
-
-        torso.setArcHeight(
-                7
-        );
-
-        torso.setFill(
-                Color.web("#E9D5FF")
-        );
-
-        humanFigure.getChildren().addAll(
-                head,
-                torso
-        );
-
-        btn.setGraphic(
-                humanFigure
-        );
-
-        btn.setOnAction(
+        card.setOnMouseEntered(
                 e -> {
-
-                    if (buyerModel != null) {
-
-                        BuyerDashboard dashboard =
-                                new BuyerDashboard(
-                                        buyerModel.getBuyerId()
-                                );
-
-                        SplashScreen
-                                .splashStage
-                                .setScene(
-                                        dashboard.getScene()
-                                );
-                    }
+                    card.setStyle(
+                            normalStyle +
+                            ";-fx-effect:dropshadow(gaussian, rgba(168,107,232,0.35), 18, 0.22, 0, 5);"
+                    );
+                    card.setScaleX(1.015);
+                    card.setScaleY(1.015);
                 }
         );
 
-        return btn;
+        card.setOnMouseExited(
+                e -> {
+                    card.setStyle(
+                            normalStyle
+                    );
+                    card.setScaleX(1);
+                    card.setScaleY(1);
+                }
+        );
     }
-
-
 
 
     private HBox createBrandLogo() {
@@ -926,10 +1278,10 @@ public class BuyerHomePage {
 
         categoryFilterBox.getItems().addAll(
                 "All Categories",
-                "Vehicles",
+                "Vehicle",
                 "Electronics",
                 "Real Estate",
-                "Others"
+                "Watches"
         );
 
         categoryFilterBox.setValue(
@@ -1111,7 +1463,7 @@ public class BuyerHomePage {
                 ),
 
                 createCategoryCard(
-                        "Vehicles",
+                        "Vehicle",
                         "🚗",
                         false
                 ),
@@ -1129,8 +1481,8 @@ public class BuyerHomePage {
                 ),
 
                 createCategoryCard(
-                        "Others",
-                        "⋯",
+                        "Watches",
+                        "⌚",
                         false
                 )
         );

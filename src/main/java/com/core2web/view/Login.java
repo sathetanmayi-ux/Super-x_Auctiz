@@ -7,6 +7,7 @@ import com.core2web.view.admin.AdminHomePage;
 import com.core2web.view.buyer.BuyerHomePage;
 import com.core2web.view.dealer.DealerHomePage;
 
+import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -18,6 +19,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.util.Duration;
 
 public class Login {
         String role;
@@ -26,12 +28,14 @@ public class Login {
         UserController userController = new UserController();
         LoginController loginController = new LoginController();
         AdminHomePage adminHomePage = new AdminHomePage();
+        private Label loginSuccessLabel;
 
         public Scene getLoginScene(String role) {
-               this.role = role;
+                this.role = role;
 
                 StackPane root = new StackPane();
-                Image bgImage = new Image(getClass().getResource("/assets/images/backgroundImage.png").toExternalForm());
+                Image bgImage = new Image(
+                                getClass().getResource("/assets/images/backgroundImage.png").toExternalForm());
                 ImageView background = new ImageView(bgImage);
                 background.setPreserveRatio(false);
                 background.fitWidthProperty().bind(root.widthProperty());
@@ -49,16 +53,15 @@ public class Login {
                 leftSide.setMinWidth(500);
                 leftSide.setMaxWidth(650);
 
-
                 ImageView logo = new ImageView("\\assets\\images\\logoImage.png");
                 logo.setFitWidth(250);
                 logo.setFitHeight(250);
                 logo.setPreserveRatio(true);
                 logo.setSmooth(true);
 
-
                 Label brandName = new Label("A U C T I Z");
-                brandName.setStyle("-fx-text-fill: white;-fx-font-size: 48px;-fx-font-weight: bold;-fx-letter-spacing: 12px;");
+                brandName.setStyle(
+                                "-fx-text-fill: white;-fx-font-size: 48px;-fx-font-weight: bold;-fx-letter-spacing: 12px;");
 
                 Label tagline = new Label("Bid Smart. ");
                 Label winMore = new Label("Win More.");
@@ -69,7 +72,7 @@ public class Login {
                 HBox taglineBox = new HBox(tagline, winMore);
                 taglineBox.setAlignment(Pos.CENTER);
 
-                leftSide.getChildren().addAll(logo,brandName,taglineBox);
+                leftSide.getChildren().addAll(logo, brandName, taglineBox);
 
                 VBox card = new VBox();
                 card.setAlignment(Pos.TOP_LEFT);
@@ -85,7 +88,7 @@ public class Login {
 
                 Label title = new Label("Welcome Back!");
                 title.setTextFill(Color.WHITE);
-                title.setFont(Font.font("Montserrat",FontWeight.BOLD,32));
+                title.setFont(Font.font("Montserrat", FontWeight.BOLD, 32));
                 title.setMaxWidth(Double.MAX_VALUE);
                 title.setAlignment(Pos.CENTER);
 
@@ -98,13 +101,78 @@ public class Login {
                 Label emailLabel = createLabel("Email");
                 TextField emailField = new TextField();
                 styleField(emailField);
-                VBox loginVbox = new VBox(emailLabel,emailField);
-                Label passwordLabel = createLabel("Password");
-                PasswordField passwordField = new PasswordField();
-                styleField(passwordField);
-                VBox passVBox = new VBox(passwordLabel,passwordField);
+                VBox loginVbox = new VBox(emailLabel, emailField);
+               Label passwordLabel = createLabel("Password");
 
-                
+
+TextField visiblePasswordField = new TextField();
+styleField(visiblePasswordField);
+PasswordField passwordField = new PasswordField();
+styleField(passwordField);
+visiblePasswordField.setVisible(true);
+visiblePasswordField.setManaged(true);
+passwordField.setVisible(false);
+passwordField.setManaged(false);
+Label passwordToggle = new Label("Hide");
+passwordToggle.setTextFill(Color.web("#A855F7"));
+passwordToggle.setFont(
+        Font.font("Montserrat", FontWeight.BOLD, 12)
+);
+passwordToggle.setStyle("-fx-cursor: hand;");
+StackPane passwordContainer = new StackPane();
+passwordContainer.getChildren().addAll(
+        visiblePasswordField,
+        passwordField
+);
+StackPane.setAlignment(
+        passwordToggle,
+        Pos.CENTER_RIGHT
+);
+StackPane.setMargin(
+        passwordToggle,
+        new Insets(0, 15, 0, 0)
+);
+passwordContainer.getChildren().add(
+        passwordToggle
+);
+VBox passVBox = new VBox(
+        passwordLabel,
+        passwordContainer
+);
+passVBox.setSpacing(5);
+passwordToggle.setOnMouseClicked(e -> {
+
+    if (visiblePasswordField.isVisible()) {
+
+        passwordField.setText(
+                visiblePasswordField.getText()
+        );
+
+        visiblePasswordField.setVisible(false);
+        visiblePasswordField.setManaged(false);
+
+        passwordField.setVisible(true);
+        passwordField.setManaged(true);
+
+        passwordToggle.setText("Show");
+
+    } else {
+
+
+        visiblePasswordField.setText(
+                passwordField.getText()
+        );
+
+        passwordField.setVisible(false);
+        passwordField.setManaged(false);
+
+        visiblePasswordField.setVisible(true);
+        visiblePasswordField.setManaged(true);
+
+        passwordToggle.setText("Hide");
+    }
+});
+
                 Region optionSpace = new Region();
                 VBox.setVgrow(optionSpace, Priority.ALWAYS);
 
@@ -112,16 +180,17 @@ public class Login {
                 loginButton.setPrefHeight(52);
                 loginButton.setMaxWidth(Double.MAX_VALUE);
                 loginButton.setFont(Font.font("Montserrat", FontWeight.BOLD, 17));
-                loginButton.setStyle("-fx-background-color: #7C2CF2;" + "-fx-background-radius: 8;"+ "-fx-text-fill: white;");
+                loginButton.setStyle("-fx-background-color: #7C2CF2;" + "-fx-background-radius: 8;"
+                                + "-fx-text-fill: white;");
                 loginButton.setOnMouseEntered(e -> {
-                        loginButton.setStyle("-fx-background-color:#8D38FF;" + "-fx-background-radius:9;" + "-fx-text-fill:white;" + "-fx-font-weight:bold;" + "-fx-cursor:hand;");
+                        loginButton.setStyle("-fx-background-color:#8D38FF;" + "-fx-background-radius:9;"
+                                        + "-fx-text-fill:white;" + "-fx-font-weight:bold;" + "-fx-cursor:hand;");
                 });
                 loginButton.setOnMouseExited(e -> {
 
-                        loginButton.setStyle("-fx-background-color: #7C2CF2;" + "-fx-background-radius: 8;"+ "-fx-text-fill: white;");
+                        loginButton.setStyle("-fx-background-color: #7C2CF2;" + "-fx-background-radius: 8;"
+                                        + "-fx-text-fill: white;");
                 });
-
-
 
                 HBox registerBox = new HBox(5);
                 registerBox.setAlignment(Pos.CENTER);
@@ -135,17 +204,17 @@ public class Login {
                 register.setStyle("-fx-cursor: hand;");
                 register.setOnMouseClicked(e -> {
 
-                        if(role.equals("Dealer")){
+                        if (role.equals("Dealer")) {
                                 DealerRegistration dealerRegistration = new DealerRegistration();
                                 SplashScreen.splashStage.setScene(dealerRegistration.getDealerRegistrationScene());
-                        }else if(role.equals("Buyer")){
+                        } else if (role.equals("Buyer")) {
                                 BuyerRegistration buyerRegistration = new BuyerRegistration();
                                 SplashScreen.splashStage.setScene(buyerRegistration.getBuyerRegistrationScene());
-                        }else{
+                        } else {
                                 WelcomePage welcomePage = new WelcomePage();
                                 SplashScreen.splashStage.setScene(welcomePage.getWelcomeScreen());
                         }
-                       
+
                 });
 
                 registerBox.getChildren().addAll(account, register);
@@ -154,42 +223,80 @@ public class Login {
 
                         String email = emailField.getText();
 
-                        String password = passwordField.getText();
+                       String password = visiblePasswordField.isVisible()? visiblePasswordField.getText() : passwordField.getText();
 
                         if (!email.isEmpty() && !password.isEmpty()) {
 
-                                if (email.equals("sathetanmayi@gmail.com")
-                                                && password.equals("Tanmayi@123")) {
-                                                        goToAdminPage();
-                                                        showInfo("Logged in Successfully!");
-                                } else {
-                                                 userModel = loginController.signIn(email, password);
-                                        if (userModel!=null) {
-                                                if (userModel.getRole().equals("Buyer")) {
-                                                        goToBuyerPage();
-                                                        showInfo("Logged in Successfully!");
-                                                } else if (userModel.getRole().equals("Dealer")) {
-                                                          goToDealerPage();
-                                                          showInfo("Logged in Successfully!");
-                                                }
-                                        }
-                                }
+                               if (email.equals("sathetanmayi@gmail.com")
+        && password.equals("Tanmayi@123")) {
+
+    showInfo("Logged in Successfully!");
+
+    PauseTransition pause = new PauseTransition(Duration.seconds(1));
+
+    pause.setOnFinished(event -> goToAdminPage());
+
+    pause.play();
+
+} else {
+    userModel = loginController.signIn(email, password);
+
+    if (userModel != null) {
+
+        if (userModel.getRole().equals("Buyer")) {
+
+            showInfo("Logged in Successfully!");
+
+            PauseTransition pause =
+                    new PauseTransition(Duration.seconds(1));
+
+            pause.setOnFinished(event -> goToBuyerPage());
+
+            pause.play();
+
+        } else if (userModel.getRole().equals("Dealer")) {
+
+            showInfo("Logged in Successfully!");
+
+            PauseTransition pause =
+                    new PauseTransition(Duration.seconds(1));
+
+            pause.setOnFinished(event -> goToDealerPage());
+
+            pause.play();
+        }
+    }
+}
                         } else {
                                 showWarning("Required Fields are Empty.");
                         }
-                        emailField.clear();
-                        passwordField.clear();
+                      
 
                 });
 
-               Region loginspace = new Region();
-               
-                card.getChildren().addAll(title, subtitle, loginVbox,passVBox,loginspace, loginButton, registerBox);
+                Region loginspace = new Region();
 
+                card.getChildren().addAll(title, subtitle, loginVbox, passVBox, loginspace, loginButton, registerBox);
+                loginSuccessLabel = new Label();
+
+                loginSuccessLabel.setVisible(false);
+                loginSuccessLabel.setManaged(false);
+
+                loginSuccessLabel.setStyle(
+                                "-fx-text-fill:#22C55E;" +
+                                                "-fx-font-size:11px;" +
+                                                "-fx-font-weight:600;");
+                VBox loginLayout = new VBox(
+                                10,
+                                card,
+                                loginSuccessLabel);
+
+                loginLayout.setAlignment(
+                                Pos.CENTER);
                 HBox.setHgrow(leftSide, Priority.ALWAYS);
                 HBox.setHgrow(card, Priority.NEVER);
 
-                mainBox.getChildren().addAll(leftSide, card);
+                mainBox.getChildren().addAll(leftSide, loginLayout);
                 root.getChildren().addAll(background, mainBox);
                 Scene scene = new Scene(root, 1366, 768);
                 loginScene = scene;
@@ -201,7 +308,6 @@ public class Login {
                 Label label = new Label(text);
                 label.setTextFill(Color.WHITE);
                 label.setFont(Font.font("Montserrat", FontWeight.BOLD, 15));
-               
 
                 return label;
         }
@@ -219,29 +325,39 @@ public class Login {
         }
 
         private void goToAdminPage() {
-                
+
                 SplashScreen.splashStage.setScene(adminHomePage.getadminScene());
         }
-        private void goToDealerPage(){
-                DealerHomePage dealer = new DealerHomePage(userModel);                        
-                SplashScreen.splashStage.setScene( dealer.getDealerScene());
+
+        private void goToDealerPage() {
+                DealerHomePage dealer = new DealerHomePage(userModel);
+                SplashScreen.splashStage.setScene(dealer.getDealerScene());
         }
-        private void goToBuyerPage(){
+
+        private void goToBuyerPage() {
                 BuyerHomePage buyerHomePage = new BuyerHomePage(userModel);
                 SplashScreen.splashStage.setScene(buyerHomePage.getScene());
         }
 
-       private void showInfo(
-                        String message) {
+        private void showInfo(String message) {
 
-                javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
-                                javafx.scene.control.Alert.AlertType.INFORMATION);
+                if (loginSuccessLabel == null) {
+                        return;
+                }
 
-                alert.setHeaderText(null);
-                alert.setContentText(message);
-                alert.showAndWait();
-        } 
-          private void showWarning(
+                loginSuccessLabel.setText(
+                                "✓ " + message);
+
+                loginSuccessLabel.setStyle(
+                                "-fx-text-fill:#22C55E;" +
+                                                "-fx-font-size:11px;" +
+                                                "-fx-font-weight:600;");
+
+                loginSuccessLabel.setVisible(true);
+                loginSuccessLabel.setManaged(true);
+        }
+
+        private void showWarning(
                         String message) {
 
                 javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
@@ -249,6 +365,6 @@ public class Login {
 
                 alert.setHeaderText(null);
                 alert.setContentText(message);
-                alert.showAndWait();
-        } 
+
+        }
 }

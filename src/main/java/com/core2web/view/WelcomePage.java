@@ -26,8 +26,9 @@ public class WelcomePage {
                 logo.setSmooth(true);
 
                 Label brandName = new Label("A U C T I Z");
-                
-                brandName.setStyle( "-fx-text-fill: white;-fx-font-size: 48px;-fx-font-weight: bold;-fx-letter-spacing: 12px;");
+
+                brandName.setStyle(
+                                "-fx-text-fill: white;-fx-font-size: 48px;-fx-font-weight: bold;-fx-letter-spacing: 12px;");
 
                 Label tagline = new Label("Bid Smart. ");
                 Label winMore = new Label("Win More.");
@@ -44,10 +45,10 @@ public class WelcomePage {
                 VBox panel = new VBox(25);
                 panel.setAlignment(Pos.CENTER);
                 panel.setPadding(new Insets(35, 40, 35, 40));
-                panel.setPrefWidth(650);
-                panel.setPrefHeight(600);
-                panel.setMaxWidth(650);
-                panel.setMaxHeight(600);
+                panel.setPrefWidth(580);
+                panel.setPrefHeight(560);
+                panel.setMaxWidth(580);
+                panel.setMaxHeight(560);
                 panel.setStyle("-fx-background-color: rgba(8, 5, 20, 0.88);-fx-background-radius: 25;-fx-border-color: #7c22c9;-fx-border-radius: 25;-fx-border-width: 1;");
 
                 Label welcome = new Label("Welcome to Auctiz!");
@@ -67,12 +68,16 @@ public class WelcomePage {
                 roleCards.getChildren().addAll(buyerCard, dealerCard);
                 panel.getChildren().addAll(welcome, chooseRole, roleCards);
 
-                HBox mainContent = new HBox(200);
+                HBox mainContent = new HBox(100);
+
                 mainContent.setAlignment(Pos.CENTER);
-                mainContent.getChildren().addAll(branding, panel);
+
+                mainContent.getChildren().addAll(
+                                branding,
+                                panel);
 
                 StackPane root = new StackPane(backgroundImage, mainContent);
-                Scene scene = new Scene(root,  1366,768);
+                Scene scene = new Scene(root, 1366, 768);
                 welcomeScene = scene;
 
                 backgroundImage.fitWidthProperty().bind(scene.widthProperty());
@@ -91,19 +96,21 @@ public class WelcomePage {
                 titleLabel.setStyle("-fx-text-fill: white;-fx-font-size: 20px;-fx-font-weight: bold;");
 
                 Label descriptionLabel = new Label(description);
-                descriptionLabel.setStyle("-fx-text-fill: #bbbbbb;-fx-font-size: 14px;-fx-text-alignment: center;-fx-alignment: cente");
+                descriptionLabel.setStyle(
+                                "-fx-text-fill: #bbbbbb;-fx-font-size: 14px;-fx-text-alignment: center;-fx-alignment: cente");
 
                 StackPane arrowCircle = new StackPane();
-                arrowCircle.setPrefSize(52, 52);               
+                arrowCircle.setPrefSize(52, 52);
 
                 Label arrow = new Label("→");
                 arrow.setStyle("-fx-text-fill: white;-fx-font-size: 22px;-fx-font-weight: bold;");
-                arrowCircle.setStyle("-fx-background-color: linear-gradient(to right, #6d16d9, #9c2cff);-fx-text-fill: white;-fx-font-size: 20px;-fx-font-weight: bold;-fx-background-radius: 12;-fx-cursor: hand");
+                arrowCircle.setStyle(
+                                "-fx-background-color: linear-gradient(to right, #6d16d9, #9c2cff);-fx-text-fill: white;-fx-font-size: 20px;-fx-font-weight: bold;-fx-background-radius: 12;-fx-cursor: hand");
                 arrowCircle.getChildren().add(arrow);
-                arrowCircle.setOnMouseClicked(e->{
+                arrowCircle.setOnMouseClicked(e -> {
 
                         Login login = new Login();
-                        SplashScreen.splashStage.setScene(login.getLoginScene(title)); 
+                        SplashScreen.splashStage.setScene(login.getLoginScene(title));
 
                 });
 
@@ -112,7 +119,7 @@ public class WelcomePage {
                 card.setPrefWidth(200);
                 card.setPrefHeight(280);
                 card.setPadding(new Insets(20));
-                card.setStyle( "-fx-background-color: rgba(10, 8, 25, 0.9);-fx-background-radius: 18;-fx-border-color: #7c22c9;-fx-border-radius: 18;-fx-border-width: 1;-fx-cursor: hand;");
+                card.setStyle("-fx-background-color: rgba(10, 8, 25, 0.9);-fx-background-radius: 18;-fx-border-color: #7c22c9;-fx-border-radius: 18;-fx-border-width: 1;-fx-cursor: hand;");
 
                 return card;
         }
