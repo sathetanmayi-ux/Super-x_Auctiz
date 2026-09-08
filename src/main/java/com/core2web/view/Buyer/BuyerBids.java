@@ -14,11 +14,14 @@ import java.util.stream.Collectors;
 import com.core2web.controller.AuctionController;
 import com.core2web.controller.BidController;
 import com.core2web.controller.BuyerController;
+import com.core2web.controller.ListingsController;
+import com.core2web.controller.PaymentController;
 import com.core2web.controller.UserController;
 
 import com.core2web.model.AuctionModel;
 import com.core2web.model.BidModel;
 import com.core2web.model.BuyerModel;
+import com.core2web.model.ListingModel;
 import com.core2web.model.UserModel;
 import com.core2web.view.SplashScreen;
 
@@ -65,7 +68,14 @@ public class BuyerBids {
     private final BuyerController buyerController = new BuyerController();
     private final UserController userController = new UserController();
 
-  
+  private final ListingsController listingsController =
+        new ListingsController();
+
+private final PaymentController paymentController =
+        new PaymentController();
+
+private final List<ListingModel> bookedListings =
+        new ArrayList<>();
     private final String buyerId;
     private UserModel user;
     private final List<BidRowData> allBidRows = new ArrayList<>();
@@ -99,7 +109,8 @@ public class BuyerBids {
         root.setFillWidth(true);
         root.setStyle("-fx-background-color:" + BG + ";");
 
-        loadBidData();
+       loadBidData();
+loadBookedListings();
 
         root.getChildren().addAll(
                 createHeader(),
@@ -107,6 +118,9 @@ public class BuyerBids {
                 createFilterSection(),
                 createBidListSection()
         );
+        root.getChildren().add(
+        createListingSection()
+);
 
         return root;
     }
@@ -189,18 +203,64 @@ public class BuyerBids {
         }
     }
 
+    private VBox createListingSection() {
+
+    VBox section = new VBox(10);
+
+    Label title =
+            new Label("Booked Listings");
+
+    title.setStyle(
+            "-fx-text-fill:" + WHITE + ";" +
+            "-fx-font-size:22px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    VBox list = new VBox(10);
+
+    if (bookedListings.isEmpty()) {
+
+        Label empty =
+                new Label(
+                        "No booked listings yet."
+                );
+
+        empty.setStyle(
+                "-fx-text-fill:" + MUTED + ";" +
+                "-fx-font-size:15px;"
+        );
+
+        list.getChildren().add(empty);
+
+    } else {
+
+        for (ListingModel listing : bookedListings) {
+
+            list.getChildren().add(
+                    createListingCard(listing)
+            );
+        }
+    }
+
+    section.getChildren().addAll(
+            title,
+            list
+    );
+
+    return section;
+}
   
     private HBox createHeader() {
         VBox textBox = new VBox(5);
 
-        Label title = new Label("My Bids");
+        Label title = new Label("My Bag");
         title.setStyle(
                 "-fx-text-fill:" + WHITE + ";" +
                 "-fx-font-size:30px;" +
                 "-fx-font-weight:bold;"
         );
 
-        Label subtitle = new Label("Track and manage all your active and past auction bids");
+        Label subtitle = new Label("Track your auction bids and booked listings");
         subtitle.setMinHeight(22);
         subtitle.setStyle(
                 "-fx-text-fill:" + MUTED + ";" +
@@ -279,7 +339,368 @@ public class BuyerBids {
         return header;
     }
 
-   
+    private void loadBookedListings() {
+
+    bookedListings.clear();
+
+    try {
+
+        List<ListingModel> listings =
+                listingsController.getAllListings();
+
+        if (listings == null) {
+            return;
+        }
+
+        for (ListingModel listing : listings) {
+
+            if (listing == null
+                    || listing.getListingId() == null
+                    || listing.getListingId().isBlank()) {
+                continue;
+            }
+
+           
+
+            if (paymentController.isListingBookingPaid(
+                    buyerId,
+                    listing.getListingId())) {
+
+                bookedListings.add(listing);
+            }
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
+   private HBox createListingCard(ListingModel listing) {
+
+    ImageView image = new ImageView();
+
+    image.setFitWidth(145);
+    image.setFitHeight(128);
+    image.setPreserveRatio(false);
+    image.setSmooth(true);
+
+    try {
+
+        if (listing.getImageUrls() != null
+                && !listing.getImageUrls().isEmpty()
+                && listing.getImageUrls().get(0) != null
+                && !listing.getImageUrls().get(0).isBlank()) {
+
+            image.setImage(
+                    new Image(
+                            listing.getImageUrls().get(0),
+                            150,
+                            128,
+                            false,
+                            true,
+                            true
+                    )
+            );
+        }
+
+    } catch (Exception e) {
+      
+    }
+
+
+    VBox leftInfo = new VBox(7);
+
+    Label name =
+            new Label(
+                    safe(
+                            listing.getAssetName(),
+                            "Unnamed Listing"
+                    )
+            );
+
+    name.setStyle(
+            "-fx-text-fill:" + WHITE + ";" +
+            "-fx-font-size:20px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    Label listingId =
+            new Label(
+                    safe(
+                            listing.getListingId(),
+                            ""
+                    )
+            );
+
+    listingId.setStyle(
+            "-fx-text-fill:" + MUTED + ";" +
+            "-fx-font-size:15px;"
+    );
+
+    Label category =
+            new Label(
+                    safe(
+                            listing.getCategory(),
+                            "Other"
+                    )
+            );
+
+    category.setStyle(
+            "-fx-background-color:#382453;" +
+            "-fx-text-fill:#C9A1FF;" +
+            "-fx-padding:5 9 5 9;" +
+            "-fx-background-radius:6;" +
+            "-fx-font-size:15px;"
+    );
+
+    String location =
+            safe(listing.getCity(), "");
+
+    if (listing.getState() != null
+            && !listing.getState().isBlank()) {
+
+        if (!location.isBlank()) {
+            location += ", ";
+        }
+
+        location += listing.getState();
+    }
+
+    Label locationLabel =
+            new Label(
+                    "⌖ " +
+                    (
+                            location.isBlank()
+                                    ? "Location not available"
+                                    : location
+                    )
+            );
+
+    locationLabel.setStyle(
+            "-fx-text-fill:" + MUTED + ";" +
+            "-fx-font-size:15px;"
+    );
+
+    leftInfo.getChildren().addAll(
+            name,
+            listingId,
+            category,
+            locationLabel
+    );
+
+    leftInfo.setMinWidth(230);
+
+    HBox.setHgrow(
+            leftInfo,
+            Priority.ALWAYS
+    );
+
+
+    VBox statusInfo = new VBox(9);
+
+    Label status =
+            new Label("● Listing Booked");
+
+    status.setStyle(
+            "-fx-text-fill:" + GREEN + ";" +
+            "-fx-font-size:15px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    Label booking =
+            new Label("✓ Booking confirmed");
+
+    booking.setStyle(
+            "-fx-text-fill:" + GREEN + ";" +
+            "-fx-font-size:15px;"
+    );
+
+    Label active =
+            new Label("Listing remains Active");
+
+    active.setStyle(
+            "-fx-text-fill:" + MUTED + ";" +
+            "-fx-font-size:15px;"
+    );
+
+    statusInfo.getChildren().addAll(
+            status,
+            booking,
+            active
+    );
+
+    statusInfo.setMinWidth(180);
+
+
+    VBox paymentInfo = new VBox(4);
+
+    double listingPrice =
+            parseAmount(
+                    listing.getStartingPrice()
+            );
+
+    double bookingAmount =
+            listingPrice * 0.10;
+
+    double remainingAmount =
+            Math.max(
+                    0,
+                    listingPrice - bookingAmount
+            );
+
+    Label priceTitle =
+            smallLabel("Listing Price");
+
+    Label price =
+            bigPurpleLabel(
+                    formatMoney(listingPrice)
+            );
+
+    Label paid =
+            new Label(
+                    "Booking Paid  " +
+                    formatMoney(bookingAmount)
+            );
+
+    paid.setStyle(
+            "-fx-text-fill:" + GREEN + ";" +
+            "-fx-font-size:15px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    Label remaining =
+            new Label(
+                    "Remaining  " +
+                    formatMoney(remainingAmount)
+            );
+
+    remaining.setStyle(
+            "-fx-text-fill:" + MUTED + ";" +
+            "-fx-font-size:14px;"
+    );
+
+    paymentInfo.getChildren().addAll(
+            priceTitle,
+            price,
+            paid,
+            remaining
+    );
+
+    paymentInfo.setMinWidth(190);
+
+
+    
+    VBox rightInfo = new VBox(10);
+
+    Label badge =
+            new Label("● Booking Paid");
+
+    badge.setAlignment(Pos.CENTER);
+    badge.setPrefWidth(150);
+    badge.setPrefHeight(40);
+
+    badge.setStyle(
+            "-fx-background-color:#1E1B28;" +
+            "-fx-border-color:" + GREEN + ";" +
+            "-fx-border-radius:8;" +
+            "-fx-background-radius:8;" +
+            "-fx-text-fill:" + GREEN + ";" +
+            "-fx-font-size:15px;" +
+            "-fx-font-weight:bold;"
+    );
+
+
+    Button details =
+            new Button("◉  View Details");
+
+    details.setPrefWidth(150);
+    details.setPrefHeight(40);
+
+    details.setStyle(
+            "-fx-background-color:transparent;" +
+            "-fx-border-color:" + BORDER + ";" +
+            "-fx-border-radius:8;" +
+            "-fx-background-radius:8;" +
+            "-fx-text-fill:" + PURPLE_LIGHT + ";" +
+            "-fx-font-size:15px;" +
+            "-fx-font-weight:bold;" +
+            "-fx-cursor:hand;"
+    );
+
+    details.setOnAction(
+            e -> openListingDetails(listing)
+    );
+
+    rightInfo.setAlignment(
+            Pos.CENTER_RIGHT
+    );
+
+    rightInfo.getChildren().addAll(
+            badge,
+            details
+    );
+
+
+  
+    HBox card =
+            new HBox(
+                    16,
+                    image,
+                    leftInfo,
+                    statusInfo,
+                    paymentInfo,
+                    rightInfo
+            );
+
+    card.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    card.setPadding(
+            new Insets(12)
+    );
+
+    card.setPrefHeight(155);
+    card.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    card.setStyle(
+            "-fx-background-color:" + CARD_DARK + ";" +
+            "-fx-border-color:#382747;" +
+            "-fx-border-width:1;" +
+            "-fx-border-radius:14;" +
+            "-fx-background-radius:14;" +
+            "-fx-cursor:hand;"
+    );
+
+    return card;
+}
+
+private void openListingDetails(
+        ListingModel listing) {
+
+    if (listing == null
+            || listing.getListingId() == null) {
+        return;
+    }
+
+    try {
+
+        ListingDetails details =
+                new ListingDetails(
+                        listing.getListingId(),
+                        buyerId,
+                        user
+                );
+
+        SplashScreen.splashStage.setScene(
+                details.getScene()
+        );
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
 
     private HBox createSummaryCards() {
         totalBidsValue = new Label();

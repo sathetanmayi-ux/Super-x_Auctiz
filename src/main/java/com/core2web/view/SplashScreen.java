@@ -1,5 +1,7 @@
 package com.core2web.view;
 
+import com.core2web.payment.RazorpayCallbackServer;
+
 import javafx.animation.FadeTransition;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -24,7 +26,7 @@ public class SplashScreen extends Application {
     public void start(Stage stage) {
 
         splashStage = stage;
-
+        RazorpayCallbackServer.start();
         ImageView background = new ImageView("\\assets\\images\\backgroundImage.png");
 
         background.setPreserveRatio(false);

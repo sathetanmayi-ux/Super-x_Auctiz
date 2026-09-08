@@ -35,6 +35,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Window;
 
 public class Dealers {
 
@@ -266,6 +267,13 @@ public class Dealers {
                         "Failed",
                         "Could not reject dealer.");
             }
+            Window window =
+                        dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                if(window != null) {
+                    window.hide();
+                }
         });
 
         verify.setOnAction(e -> {
@@ -288,6 +296,13 @@ public class Dealers {
                         "Failed",
                         "Could not verify dealer.");
             }
+            Window window =
+                        dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                if(window != null) {
+                    window.hide();
+                }
         });
 
         Region spacer = new Region();

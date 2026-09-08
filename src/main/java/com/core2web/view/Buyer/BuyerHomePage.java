@@ -110,7 +110,7 @@ public class BuyerHomePage {
                                 createTopBar());
 
                 showHomePage();
-
+                        loadData();
                 return new Scene(
                                 root,
                                 1366,
@@ -255,7 +255,7 @@ public class BuyerHomePage {
 
                 HBox homeItem = createTopNavItem("/assets/icons/DealerDashboard.png", "Home");
 
-                HBox bidsItem = createTopNavItem("/assets/icons/BuyerBids.png", "My Bids");
+                HBox bidsItem = createTopNavItem("/assets/icons/BuyerBids.png", "My Bag");
 
                 HBox walletItem = createTopNavItem("/assets/icons/Wallet.png", "Wallet");
 
@@ -620,28 +620,7 @@ public class BuyerHomePage {
                 return btn;
         }
 
-        private void applyAuctionCardHover(
-                        javafx.scene.layout.Region card) {
-
-                final String normalStyle = card.getStyle();
-
-                card.setOnMouseEntered(
-                                e -> {
-                                        card.setStyle(
-                                                        normalStyle +
-                                                                        ";-fx-effect:dropshadow(gaussian, rgba(168,107,232,0.35), 18, 0.22, 0, 5);");
-                                        card.setScaleX(1.015);
-                                        card.setScaleY(1.015);
-                                });
-
-                card.setOnMouseExited(
-                                e -> {
-                                        card.setStyle(
-                                                        normalStyle);
-                                        card.setScaleX(1);
-                                        card.setScaleY(1);
-                                });
-        }
+      
 
         private HBox createBrandLogo() {
 
@@ -733,7 +712,7 @@ public class BuyerHomePage {
                 categoryTabsContainer = createCategoryTabs();
 
                 HBox auctionsHeader = createSectionHeader(
-                                "Featured Live Auctions",
+                                "Featured Auctions",
                                 "View All Auctions →",
                                 () -> {
 
@@ -760,7 +739,7 @@ public class BuyerHomePage {
                                 1280);
 
                 HBox listingsHeader = createSectionHeader(
-                                "Featured Active Listings",
+                                "Featured Listings",
                                 "View All Listings →",
                                 () -> {
 
@@ -1025,7 +1004,7 @@ public class BuyerHomePage {
                                 "All Categories",
                                 "Vehicle",
                                 "Electronics",
-                                "Real Estate",
+                                
                                 "Watches");
 
                 categoryFilterBox.setValue(
@@ -1184,10 +1163,6 @@ public class BuyerHomePage {
                                                 "💻",
                                                 false),
 
-                                createCategoryCard(
-                                                "Real Estate",
-                                                "🏢",
-                                                false),
 
                                 createCategoryCard(
                                                 "Watches",
@@ -1393,26 +1368,49 @@ public class BuyerHomePage {
                 );
 
                 boolean isLive = "Live".equalsIgnoreCase(
-                                auction.getStatus());
+                auction.getStatus());
 
-                Label statusBadge = new Label(
-                                isLive
-                                                ? "● LIVE"
-                                                : "● UPCOMING");
+boolean isCompleted = "Completed".equalsIgnoreCase(
+                auction.getStatus());
 
-                statusBadge.setStyle(
-                                "-fx-background-color: " +
-                                                (isLive
-                                                                ? "rgba(16, 185, 129, 0.9)"
-                                                                : "rgba(124, 58, 237, 0.9)")
-                                                +
-                                                ";" +
-                                                "-fx-text-fill: white;" +
-                                                "-fx-font-size: 9px;" +
-                                                "-fx-font-weight: 900;" +
-                                                "-fx-background-radius: 6;" +
-                                                "-fx-padding: 4 8 4 8;");
+Label statusBadge;
 
+if (isCompleted) {
+
+        statusBadge = new Label("● COMPLETED");
+
+        statusBadge.setStyle(
+                        "-fx-background-color: rgba(107, 114, 128, 0.95);" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 9px;" +
+                        "-fx-font-weight: 900;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-padding: 4 8 4 8;");
+
+} else if (isLive) {
+
+        statusBadge = new Label("● LIVE");
+
+        statusBadge.setStyle(
+                        "-fx-background-color: rgba(16, 185, 129, 0.9);" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 9px;" +
+                        "-fx-font-weight: 900;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-padding: 4 8 4 8;");
+
+} else {
+
+        statusBadge = new Label("● UPCOMING");
+
+        statusBadge.setStyle(
+                        "-fx-background-color: rgba(124, 58, 237, 0.9);" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 9px;" +
+                        "-fx-font-weight: 900;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-padding: 4 8 4 8;");
+}
                 StackPane.setAlignment(
                                 statusBadge,
                                 Pos.TOP_LEFT);
@@ -1552,9 +1550,11 @@ public class BuyerHomePage {
                                                 ";" +
                                                 "-fx-font-size: 11px;");
 
-                Label priceTitle = new Label(
-                                isLive
-                                                ? "Current Bid"
+               Label priceTitle = new Label(
+                isLive
+                                ? "Current Bid"
+                                : isCompleted
+                                                ? "Final Bid"
                                                 : "Starting Price");
 
                 priceTitle.setStyle(
@@ -1614,9 +1614,21 @@ public class BuyerHomePage {
                 timerBadge.getChildren().add(
                                 timer);
 
-                attachLiveCountdown(
-                                timer,
-                                auction);
+                if (isCompleted) {
+
+        timer.setText("✓ Auction Completed");
+
+        timer.setStyle(
+                        "-fx-text-fill: #9CA3AF;" +
+                        "-fx-font-size: 10px;" +
+                        "-fx-font-weight: bold;");
+
+} else {
+
+        attachLiveCountdown(
+                        timer,
+                        auction);
+}
 
                 bottom.getChildren().addAll(
                                 price,
@@ -1996,6 +2008,8 @@ public class BuyerHomePage {
                                 imagePane,
                                 details);
 
+                                addCardHoverEffect(card);
+
                 card.setOnMouseClicked(
                                 e -> openListing(
                                                 listing.getListingId()));
@@ -2277,22 +2291,14 @@ public class BuyerHomePage {
                         allAuctions = new ArrayList<AuctionModel>();
                 }
 
-                allAuctions = allAuctions.stream()
-                                .filter(
-                                                a -> a != null &&
-                                                                "Approved"
-                                                                                .equalsIgnoreCase(
-                                                                                                a.getVerificationStatus())
-                                                                &&
-                                                                ("Scheduled"
-                                                                                .equalsIgnoreCase(
-                                                                                                a.getStatus())
-                                                                                ||
-                                                                                "Live"
-                                                                                                .equalsIgnoreCase(
-                                                                                                                a.getStatus())))
-                                .collect(
-                                                Collectors.toList());
+               allAuctions = allAuctions.stream()
+        .filter(a -> a != null
+                && "Approved".equalsIgnoreCase(a.getVerificationStatus())
+                && ("Scheduled".equalsIgnoreCase(a.getStatus())
+                    || "Live".equalsIgnoreCase(a.getStatus())
+                    || "Completed".equalsIgnoreCase(a.getStatus())))
+        .collect(Collectors.toList());
+                                                
 
                 allListings = listingsController.getByStatus(
                                 "Active");

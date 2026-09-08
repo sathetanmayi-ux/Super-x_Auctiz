@@ -343,10 +343,10 @@ public class Auctions {
                 );
 
         categoryFilter.getItems().addAll(
-                "Housing",
+               
                 "Electronics",
-                "Vehicle",
-                "Land"
+                "Vehicle"
+               
         );
 
         statusFilter =
@@ -1360,17 +1360,12 @@ private VBox createAuctionCard(
 
 
     private String getCategoryGlowColor(String category) {
-        if ("Housing".equalsIgnoreCase(safe(category))) {
-            return "#38BDF8"; // blue
-        }
+       
         if ("Electronics".equalsIgnoreCase(safe(category))) {
             return "#22D3EE"; // cyan
         }
         if ("Vehicle".equalsIgnoreCase(safe(category))) {
             return "#F59E0B"; // orange
-        }
-        if ("Land".equalsIgnoreCase(safe(category))) {
-            return "#34D399"; // green
         }
         return "#A78BFA"; // default
     }

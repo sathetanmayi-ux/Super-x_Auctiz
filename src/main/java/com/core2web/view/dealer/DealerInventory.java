@@ -278,42 +278,75 @@ public class DealerInventory {
 
     private void loadInventory() {
 
-        cardsContainer
-                .getChildren()
-                .clear();
+    Thread backgroundThread =
+            new Thread(() -> {
 
-        List<ListingModel> listings =
-                listingsController.getByDealerId(
-                        dealerId
-                );
+        try {
 
-        if (listings == null) {
+            List<ListingModel> listings =
+                    listingsController.getByDealerId(
+                            dealerId
+                    );
 
-            listings =
-                    new ArrayList<>();
-        }
+            if (listings == null) {
+                listings = new ArrayList<>();
+            }
 
-        if (listings.isEmpty()) {
+            List<ListingModel> finalListings =
+                    listings;
 
-            createEmptyState();
-
-            return;
-        }
-
-        for (ListingModel listing : listings) {
-
-            if (listing != null) {
+            Platform.runLater(() -> {
 
                 cardsContainer
                         .getChildren()
-                        .add(
-                                createListingCard(
-                                        listing
-                                )
-                        );
-            }
+                        .clear();
+
+                if (finalListings.isEmpty()) {
+
+                    createEmptyState();
+
+                    return;
+                }
+
+                for (ListingModel listing :
+                        finalListings) {
+
+                    if (listing != null) {
+
+                        cardsContainer
+                                .getChildren()
+                                .add(
+                                        createListingCard(
+                                                listing
+                                        )
+                                );
+                    }
+                }
+            });
+
+        } catch (Exception ex) {
+
+            ex.printStackTrace();
+
+            Platform.runLater(() -> {
+
+                cardsContainer
+                        .getChildren()
+                        .clear();
+
+                showModernAlert(
+                        "Error",
+                        "Unable to load inventory.",
+                        "error"
+                );
+            });
         }
-    }
+
+    });
+
+    backgroundThread.setDaemon(true);
+    backgroundThread.start();
+}
 
   
     private void createEmptyState() {
@@ -1118,96 +1151,144 @@ dialogPane.setStyle(
     );
 
    
-    save.setOnAction(
-            e -> {
+   save.setOnAction(e -> {
 
-                TextField asset =
-                        (TextField)
-                        form.getProperties()
-                                .get("asset");
+    TextField asset =
+            (TextField) form.getProperties().get("asset");
 
-                ComboBox<String> category =
-                        (ComboBox<String>)
-                        form.getProperties()
-                                .get("category");
+    ComboBox<String> category =
+            (ComboBox<String>) form.getProperties().get("category");
 
-                TextArea description =
-                        (TextArea)
-                        form.getProperties()
-                                .get("description");
+    TextArea description =
+            (TextArea) form.getProperties().get("description");
 
-                TextField price =
-                        (TextField)
-                        form.getProperties()
-                                .get("price");
+    TextField price =
+            (TextField) form.getProperties().get("price");
 
-                TextField city =
-                        (TextField)
-                        form.getProperties()
-                                .get("city");
+    TextField city =
+            (TextField) form.getProperties().get("city");
 
-                TextField state =
-                        (TextField)
-                        form.getProperties()
-                                .get("state");
+    TextField state =
+            (TextField) form.getProperties().get("state");
 
-                List<File> images =
-                        (List<File>)
-                        form.getProperties()
-                                .get("images");
+    List<File> images =
+            (List<File>) form.getProperties().get("images");
 
-              
-                if (asset.getText()
-                        .trim()
-                        .isBlank()
-                        ||
-                    category.getValue() == null
-                        ||
-                    price.getText()
-                            .trim()
-                            .isBlank()) {
 
-                    showModernAlert(
-                            "Missing Fields",
-                            "Please fill all required fields.",
-                            "warning"
-                    );
+   
+    if (asset.getText().trim().isBlank()
+            || category.getValue() == null
+            || price.getText().trim().isBlank()) {
+
+        showModernAlert(
+                "Missing Fields",
+                "Please fill all required fields.",
+                "warning"
+        );
+
+        return;
+    }
+
+
+   
+    String assetValue =
+            asset.getText().trim();
+
+    String categoryValue =
+            category.getValue();
+
+    String descriptionValue =
+            description.getText().trim();
+
+    String priceValue =
+            price.getText().trim();
+
+    String cityValue =
+            city.getText().trim();
+
+    String stateValue =
+            state.getText().trim();
+
+    List<File> selectedImages =
+            images == null
+                    ? new ArrayList<>()
+                    : new ArrayList<>(images);
+
+
+    
+    save.setDisable(true);
+    cancel.setDisable(true);
+
+    save.setText(
+            addMode
+                    ? "Creating..."
+                    : "Saving..."
+    );
+
+
+    Thread backgroundThread =
+            new Thread(() -> {
+
+        try {
+   
+
+            List<String> imageUrls =
+                    new ArrayList<>();
+
+            if (!selectedImages.isEmpty()) {
+
+                imageUrls =
+                        uploadImagesToCloudinary(
+                                selectedImages
+                        );
+
+                if (imageUrls == null) {
+
+                    Platform.runLater(() -> {
+
+                        save.setDisable(false);
+                        cancel.setDisable(false);
+
+                        save.setText(
+                                addMode
+                                        ? "Create Listing"
+                                        : "Save Changes"
+                        );
+
+                        showModernAlert(
+                                "Upload Error",
+                                "Unable to upload listing images.",
+                                "error"
+                        );
+                    });
 
                     return;
                 }
+            }
 
-               
-                List<String> imageUrls =
-                        new ArrayList<>();
 
-                if (images != null
-                        &&
-                    !images.isEmpty()) {
+            if (addMode) {
 
-                    imageUrls =
-                            uploadImagesToCloudinary(
-                                    images
-                            );
+                boolean success =
+                        listingsController.addListing(
+                                assetValue,
+                                categoryValue,
+                                descriptionValue,
+                                priceValue,
+                                cityValue,
+                                stateValue,
+                                dealerId,
+                                imageUrls
+                        );
 
-                    if (imageUrls == null) {
-                        return;
-                    }
-                }
 
-               
-                if (addMode) {
+                Platform.runLater(() -> {
 
-                    boolean success =
-                            listingsController.addListing(
-                                    asset.getText().trim(),
-                                    category.getValue(),
-                                    description.getText().trim(),
-                                    price.getText().trim(),
-                                    city.getText().trim(),
-                                    state.getText().trim(),
-                                    dealerId,
-                                    imageUrls
-                            );
+                    save.setDisable(false);
+                    cancel.setDisable(false);
+
+                    save.setText("Create Listing");
+
 
                     if (success) {
 
@@ -1215,7 +1296,8 @@ dialogPane.setStyle(
                                 dialog.getDialogPane()
                                         .getScene()
                                         .getWindow();
-                        if(window != null) {
+
+                        if (window != null) {
                             window.hide();
                         }
 
@@ -1235,44 +1317,51 @@ dialogPane.setStyle(
                                 "error"
                         );
                     }
+                });
 
-                }
+            }
 
-               
-                else {
+           
+            else {
 
-                    boolean success =
-                            listingsController.updateListing(
-                                    dealerId,
-                                    existing.getListingId(),
-                                    asset.getText().trim(),
-                                    category.getValue(),
-                                    description.getText().trim(),
-                                    price.getText().trim(),
-                                    city.getText().trim(),
-                                    state.getText().trim(),
-                                    imageUrls.isEmpty()
-                                            ? null
-                                            : imageUrls
-                            );
+                boolean success =
+                        listingsController.updateListing(
+                                dealerId,
+                                existing.getListingId(),
+                                assetValue,
+                                categoryValue,
+                                descriptionValue,
+                                priceValue,
+                                cityValue,
+                                stateValue,
+                                imageUrls.isEmpty()
+                                        ? null
+                                        : imageUrls
+                        );
+
+
+                Platform.runLater(() -> {
+
+                    save.setDisable(false);
+                    cancel.setDisable(false);
+
+                    save.setText("Save Changes");
+
 
                     if (success) {
 
-                       Window window =
+                        Window window =
                                 dialog.getDialogPane()
                                         .getScene()
                                         .getWindow();
-                        if(window != null) {
+
+                        if (window != null) {
                             window.hide();
                         }
 
                         loadInventory();
 
-                        showModernAlert(
-                                "Success",
-                                "Listing updated successfully.",
-                                "success"
-                        );
+                        
 
                     } else {
 
@@ -1282,9 +1371,38 @@ dialogPane.setStyle(
                                 "error"
                         );
                     }
-                }
+                });
             }
-    );
+
+        } catch (Exception ex) {
+
+            ex.printStackTrace();
+
+            Platform.runLater(() -> {
+
+                save.setDisable(false);
+                cancel.setDisable(false);
+
+                save.setText(
+                        addMode
+                                ? "Create Listing"
+                                : "Save Changes"
+                );
+
+                showModernAlert(
+                        "Error",
+                        "Something went wrong while saving the listing.",
+                        "error"
+                );
+            });
+        }
+
+    });
+
+
+    backgroundThread.setDaemon(true);
+    backgroundThread.start();
+});
 
   
     dialog.showAndWait();
@@ -1608,40 +1726,29 @@ dialogPane.setStyle(
     }
 
   
-    private List<String> uploadImagesToCloudinary(
-            List<File> files) {
+   private List<String> uploadImagesToCloudinary(
+        List<File> files) {
 
-        List<String> urls =
-                new ArrayList<>();
+    List<String> urls =
+            new ArrayList<>();
 
-        for (File file : files) {
+    for (File file : files) {
 
-            String url =
-                    imageUploadController.imageUpload(
-                            file
-                    );
-
-            if (url == null ||
-                    url.isBlank()) {
-
-                showModernAlert(
-                        "Upload Error",
-                        "Unable to upload image: " +
-                        file.getName(),
-                        "error"
+        String url =
+                imageUploadController.imageUpload(
+                        file
                 );
 
-                return null;
-            }
+        if (url == null || url.isBlank()) {
 
-            urls.add(
-                    url
-            );
+            return null;
         }
 
-        return urls;
+        urls.add(url);
     }
 
+    return urls;
+}
    
     private void toggleListing(
             ListingModel listing) {

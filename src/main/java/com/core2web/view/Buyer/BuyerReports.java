@@ -138,28 +138,7 @@ public class BuyerReports {
                 "-fx-cursor:hand;"
         );
 
-        submitButton.setOnMouseEntered(e ->
-                submitButton.setStyle(
-                        "-fx-background-color:linear-gradient(to right, #7440C5, #9C5AF0);" +
-                        "-fx-background-radius:6;" +
-                        "-fx-text-fill:white;" +
-                        "-fx-font-size:10px;" +
-                        "-fx-font-weight:bold;" +
-                        "-fx-cursor:hand;"
-                )
-        );
-
-        submitButton.setOnMouseExited(e ->
-                submitButton.setStyle(
-                        "-fx-background-color:linear-gradient(to right, #6330AE, #8B4DE2);" +
-                        "-fx-background-radius:6;" +
-                        "-fx-text-fill:white;" +
-                        "-fx-font-size:10px;" +
-                        "-fx-font-weight:bold;" +
-                        "-fx-cursor:hand;"
-                )
-        );
-
+        
         submitButton.setOnAction(e -> showSubmitForm());
 
         HBox header = new HBox(12, left, spacer, submitButton);
@@ -1729,7 +1708,7 @@ private String badgeStyleLarge(
         );
         subtitle.setStyle(
                 "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-size:10px;"
+                "-fx-font-size:15px;"
         );
 
         titleBox.getChildren().addAll(title, subtitle);
@@ -1747,7 +1726,7 @@ private String badgeStyleLarge(
                 "Account",
                 "Other"
         );
-        typeField.setPromptText("Select report type");
+        
         typeField.setMaxWidth(Double.MAX_VALUE);
         styleComboBox(typeField);
 
@@ -1771,9 +1750,8 @@ targetCombo.setMaxWidth(
         Double.MAX_VALUE
 );
 
-targetCombo.setPromptText(
-        "Select related auction or listing"
-);
+
+
 
 styleComboBox(
         targetCombo
@@ -1835,10 +1813,7 @@ typeField.valueProperty().addListener(
                     }
                 }
 
-                targetCombo.setPromptText(
-                        "Select an auction"
-                );
-
+                
                 idHint.setText(
                         "Select the auction related to this issue."
                 );
@@ -1873,9 +1848,7 @@ typeField.valueProperty().addListener(
                     }
                 }
 
-                targetCombo.setPromptText(
-                        "Select a listing"
-                );
+                
 
                 idHint.setText(
                         "Select the listing related to this issue."
@@ -1897,7 +1870,7 @@ typeField.valueProperty().addListener(
                 "Account Issue",
                 "Other"
         );
-        reasonField.setPromptText("Select a reason");
+      
         reasonField.setMaxWidth(Double.MAX_VALUE);
         styleComboBox(reasonField);
 
@@ -1907,9 +1880,7 @@ typeField.valueProperty().addListener(
         Label descriptionLabel = createFormLabel("Describe the issue *");
 
         TextArea descriptionField = new TextArea();
-        descriptionField.setPromptText(
-                "Explain what happened and include any useful details..."
-        );
+       
         descriptionField.setPrefRowCount(5);
         descriptionField.setWrapText(true);
         descriptionField.setStyle(

@@ -945,7 +945,7 @@ storefrontButton.setOnAction(
     }
 
     try {
-
+        
         DealerStorefront storefront =
                 new DealerStorefront(
                         dealerId,

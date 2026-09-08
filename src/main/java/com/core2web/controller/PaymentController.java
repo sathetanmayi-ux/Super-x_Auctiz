@@ -1,8 +1,14 @@
 package com.core2web.controller;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.LocalDateTime;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 import org.json.JSONObject;
 
@@ -640,25 +646,86 @@ long actualAmount =
 
 
   
-    public boolean verifyRazorpayPayment(
-            String buyerId,
-            String razorpayOrderId,
-            String razorpayPaymentId,
-            String razorpaySignature) {
+  public boolean verifyRazorpayPayment(
+        String buyerId,
+        String orderId,
+        String paymentId,
+        String signature) {
 
-       
+    try {
 
-        if (razorpayPaymentId == null ||
-                razorpayPaymentId.isBlank()) {
+        if (buyerId == null || buyerId.isBlank()
+                || orderId == null || orderId.isBlank()
+                || paymentId == null || paymentId.isBlank()
+                || signature == null || signature.isBlank()) {
+
+            System.out.println(
+                    "Razorpay verification failed: missing parameters."
+            );
 
             return false;
         }
 
+        String secret = RazorpayConfig.getKeySecret();
+
+        String payload =
+                orderId + "|" + paymentId;
+
+        Mac mac =
+                Mac.getInstance("HmacSHA256");
+
+        SecretKeySpec secretKey =
+                new SecretKeySpec(
+                        secret.getBytes(StandardCharsets.UTF_8),
+                        "HmacSHA256"
+                );
+
+        mac.init(secretKey);
+
+        byte[] hash =
+                mac.doFinal(
+                        payload.getBytes(StandardCharsets.UTF_8)
+                );
+
+        String generatedSignature =
+                HexFormat.of().formatHex(hash);
+
+       
+        boolean signatureValid =
+                MessageDigest.isEqual(
+                        generatedSignature
+                                .getBytes(StandardCharsets.UTF_8),
+                        signature
+                                .getBytes(StandardCharsets.UTF_8)
+                );
+
+        if (!signatureValid) {
+
+            System.out.println(
+                    "Razorpay verification failed: invalid signature."
+            );
+
+            return false;
+        }
+
+        System.out.println(
+                "Razorpay signature verified successfully."
+        );
+
+       
         return verifyRazorpayPaymentByPaymentId(
                 buyerId,
-                razorpayOrderId,
-                razorpayPaymentId);
+                orderId,
+                paymentId
+        );
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        return false;
     }
+}
 
 
    
@@ -1181,7 +1248,7 @@ public boolean payForListingBooking(
        
         double expectedBookingAmount =
                 Math.round(
-                        listingPrice * 0.10 * 100.0
+                        listingPrice * 0.05 * 100.0
                 ) / 100.0;
 
        

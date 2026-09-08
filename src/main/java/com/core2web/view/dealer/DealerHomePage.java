@@ -48,7 +48,7 @@ public class DealerHomePage {
     private final HBox inventoryItem =
             createNavItem(
                     "\\assets\\icons\\Inventory.png",
-                    "Manage Inventory"
+                    "Manage Listings"
             );
 
     private final HBox auctionsItem =

@@ -359,8 +359,6 @@ public class BuyerRegistration {
                 Label label = createLabel(
                                 "Preferred Categories");
 
-                CheckBox housing = createCheckBox(
-                                "Housing");
 
                 CheckBox electronics = createCheckBox(
                                 "Electronics");
@@ -368,8 +366,7 @@ public class BuyerRegistration {
                 CheckBox vehicle = createCheckBox(
                                 "Vehicle");
 
-                CheckBox land = createCheckBox(
-                                "Land");
+                
 
                 FlowPane categories = new FlowPane();
 
@@ -377,10 +374,10 @@ public class BuyerRegistration {
                 categories.setVgap(8);
 
                 categories.getChildren().addAll(
-                                housing,
+                               
                                 electronics,
-                                vehicle,
-                                land);
+                                vehicle
+                                );
 
                 VBox box = new VBox(
                                 5,
@@ -389,10 +386,10 @@ public class BuyerRegistration {
 
                 box.setUserData(
                                 List.of(
-                                                housing,
+                                            
                                                 electronics,
-                                                vehicle,
-                                                land));
+                                                vehicle
+                                              ));
 
                 return box;
         }
