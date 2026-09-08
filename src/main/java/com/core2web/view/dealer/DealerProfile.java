@@ -2,8 +2,12 @@ package com.core2web.view.dealer;
 
 import java.io.File;
 
+import com.core2web.controller.DealerBankDetailsController;
 import com.core2web.controller.DealerController;
+import com.core2web.controller.DealerDocumentController;
 import com.core2web.controller.ImageUploadController;
+import com.core2web.model.DealerBankDetails;
+import com.core2web.model.DealerDocument;
 import com.core2web.model.DealerModel;
 
 import javafx.animation.ScaleTransition;
@@ -31,6 +35,11 @@ public class DealerProfile {
 
     private final ImageUploadController imageUploadController =
             new ImageUploadController();
+        private final DealerBankDetailsController bankDetailsController =
+        new DealerBankDetailsController();
+
+private final DealerDocumentController documentController =
+        new DealerDocumentController();
 
     private DealerModel dealer;
 
@@ -362,6 +371,9 @@ public class DealerProfile {
                 )
         );
 
+        VBox verificationCard =
+        createVerificationAndBankCard();
+
 
         rightCard.getChildren().addAll(
                 grid,
@@ -373,10 +385,11 @@ public class DealerProfile {
                 rightCard
         );
 
-        content.getChildren().addAll(
-                headerBox,
-                mainContainer
-        );
+       content.getChildren().addAll(
+        headerBox,
+        mainContainer,
+        verificationCard
+);
     }
 
 
@@ -1269,7 +1282,279 @@ public class DealerProfile {
         }
     }
 
+    private VBox createVerificationAndBankCard() {
 
+    VBox card = new VBox(18);
+
+    card.setPadding(new Insets(22));
+
+    card.setStyle(
+            "-fx-background-color: #21102C;" +
+            "-fx-background-radius: 14;" +
+            "-fx-border-color: #63367A;" +
+            "-fx-border-radius: 14;"
+    );
+
+    addCardHoverEffect(card, false);
+
+
+    
+    HBox header = new HBox(14);
+
+    header.setAlignment(Pos.CENTER_LEFT);
+
+
+    StackPane iconBox = new StackPane();
+
+    iconBox.setPrefSize(46, 46);
+    iconBox.setMinSize(46, 46);
+    iconBox.setMaxSize(46, 46);
+
+    iconBox.setStyle(
+            "-fx-background-color: #2D1641;" +
+            "-fx-background-radius: 12;" +
+            "-fx-border-color: #6D28D9;" +
+            "-fx-border-radius: 12;"
+    );
+
+
+    Label icon = new Label("✓");
+
+    icon.setStyle(
+            "-fx-text-fill: #C084FC;" +
+            "-fx-font-size: 21px;" +
+            "-fx-font-weight: bold;"
+    );
+
+    iconBox.getChildren().add(icon);
+
+
+    VBox titleBox = new VBox(3);
+
+    Label title =
+            new Label("Bank & Verification");
+
+    title.setStyle(
+            "-fx-text-fill: #FFFFFF;" +
+            "-fx-font-size: 17px;" +
+            "-fx-font-weight: 800;"
+    );
+
+
+    Label subtitle =
+            new Label(
+                    "Manage your banking information and verification documents."
+            );
+
+    subtitle.setStyle(
+            "-fx-text-fill: #8E8A9F;" +
+            "-fx-font-size: 12px;"
+    );
+
+
+    titleBox.getChildren().addAll(
+            title,
+            subtitle
+    );
+
+
+    Region spacer = new Region();
+
+    HBox.setHgrow(
+            spacer,
+            Priority.ALWAYS
+    );
+
+
+    Button manageButton =
+            new Button("Manage");
+
+    manageButton.setPrefHeight(36);
+
+    manageButton.setPadding(
+            new Insets(0, 20, 0, 20)
+    );
+
+    manageButton.setStyle(
+            "-fx-background-color: linear-gradient(to right, #7928CA, #9333EA);" +
+            "-fx-text-fill: white;" +
+            "-fx-background-radius: 8;" +
+            "-fx-cursor: hand;" +
+            "-fx-font-weight: bold;" +
+            "-fx-font-size: 12px;"
+    );
+
+    addButtonHoverEffect(
+            manageButton,
+            "-fx-background-color: linear-gradient(to right, #8B3DDB, #A855F7);" +
+            "-fx-text-fill: white;" +
+            "-fx-background-radius: 8;" +
+            "-fx-cursor: hand;" +
+            "-fx-font-weight: bold;" +
+            "-fx-font-size: 12px;"
+    );
+
+
+    manageButton.setOnAction(
+            e -> openBankAndVerificationModal()
+    );
+
+
+    header.getChildren().addAll(
+            iconBox,
+            titleBox,
+            spacer,
+            manageButton
+    );
+
+
+  
+    HBox summary = new HBox(15);
+
+    summary.setAlignment(Pos.CENTER_LEFT);
+
+
+    VBox bankSummary =
+            createMiniSummaryCard(
+                    "Bank Details",
+                    "Account information",
+                    "₹",
+                    "#4A9BEE"
+            );
+
+
+    VBox documentSummary =
+            createMiniSummaryCard(
+                    "Verification Documents",
+                    "6 documents required",
+                    "▣",
+                    "#A855F7"
+            );
+
+
+    HBox.setHgrow(
+            bankSummary,
+            Priority.ALWAYS
+    );
+
+    HBox.setHgrow(
+            documentSummary,
+            Priority.ALWAYS
+    );
+
+
+    summary.getChildren().addAll(
+            bankSummary,
+            documentSummary
+    );
+
+
+    card.getChildren().addAll(
+            header,
+            new Separator(),
+            summary
+    );
+
+
+    return card;
+}
+private VBox createMiniSummaryCard(
+        String titleText,
+        String subtitleText,
+        String iconText,
+        String accent) {
+
+    VBox card = new VBox(8);
+
+    card.setPadding(
+            new Insets(15)
+    );
+
+    card.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    card.setStyle(
+            "-fx-background-color: #180B25;" +
+            "-fx-background-radius: 10;" +
+            "-fx-border-color: #352044;" +
+            "-fx-border-radius: 10;"
+    );
+
+
+    HBox row = new HBox(12);
+
+    row.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+
+    StackPane iconBox =
+            new StackPane();
+
+    iconBox.setPrefSize(40, 40);
+    iconBox.setMinSize(40, 40);
+    iconBox.setMaxSize(40, 40);
+
+    iconBox.setStyle(
+            "-fx-background-color: " + accent + "20;" +
+            "-fx-background-radius: 10;" +
+            "-fx-border-color: " + accent + "55;" +
+            "-fx-border-radius: 10;"
+    );
+
+
+    Label icon =
+            new Label(iconText);
+
+    icon.setStyle(
+            "-fx-text-fill: " + accent + ";" +
+            "-fx-font-size: 18px;" +
+            "-fx-font-weight: bold;"
+    );
+
+
+    iconBox.getChildren().add(icon);
+
+
+    VBox text = new VBox(2);
+
+    Label title =
+            new Label(titleText);
+
+    title.setStyle(
+            "-fx-text-fill: #FFFFFF;" +
+            "-fx-font-size: 13px;" +
+            "-fx-font-weight: bold;"
+    );
+
+
+    Label subtitle =
+            new Label(subtitleText);
+
+    subtitle.setStyle(
+            "-fx-text-fill: #8E8A9F;" +
+            "-fx-font-size: 11px;"
+    );
+
+
+    text.getChildren().addAll(
+            title,
+            subtitle
+    );
+
+
+    row.getChildren().addAll(
+            iconBox,
+            text
+    );
+
+
+    card.getChildren().add(row);
+
+
+    return card;
+}
    
     private VBox createDashboardAvatarCard() {
 
@@ -1527,7 +1812,1054 @@ public class DealerProfile {
         );
     }
 
+    private void openBankAndVerificationModal() {
 
+    Dialog<Void> dialog =
+            new Dialog<>();
+
+    dialog.setTitle(
+            "Bank & Verification"
+    );
+
+    dialog.setHeaderText(null);
+
+    dialog.initModality(
+            Modality.APPLICATION_MODAL
+    );
+
+
+    if (content.getScene() != null &&
+            content.getScene().getWindow() != null) {
+
+        dialog.initOwner(
+                content.getScene().getWindow()
+        );
+    }
+
+
+    VBox root =
+            new VBox(22);
+
+    root.setPadding(
+            new Insets(28)
+    );
+
+    root.setPrefWidth(850);
+
+    root.setStyle(
+            "-fx-background-color: #150A24;" +
+            "-fx-background-radius: 16;" +
+            "-fx-border-color: #351C56;" +
+            "-fx-border-width: 1.5;" +
+            "-fx-border-radius: 16;"
+    );
+
+
+    // ====================================
+    // HEADER
+    // ====================================
+
+    HBox header =
+            new HBox();
+
+    header.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+
+    VBox titleBox =
+            new VBox(4);
+
+
+    Label title =
+            new Label(
+                    "Bank & Verification"
+            );
+
+    title.setStyle(
+            "-fx-text-fill: #FFFFFF;" +
+            "-fx-font-size: 21px;" +
+            "-fx-font-weight: 800;"
+    );
+
+
+    Label subtitle =
+            new Label(
+                    "Complete your dealership verification to build trust with buyers."
+            );
+
+    subtitle.setStyle(
+            "-fx-text-fill: #8E8A9F;" +
+            "-fx-font-size: 12px;"
+    );
+
+
+    titleBox.getChildren().addAll(
+            title,
+            subtitle
+    );
+
+
+    Region spacer =
+            new Region();
+
+    HBox.setHgrow(
+            spacer,
+            Priority.ALWAYS
+    );
+
+
+    Button closeBtn =
+            new Button("✕");
+
+    closeBtn.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-text-fill: #8E8A9F;" +
+            "-fx-font-size: 15px;" +
+            "-fx-cursor: hand;"
+    );
+
+
+    closeBtn.setOnAction(e -> {
+
+        Window window =
+                dialog.getDialogPane()
+                        .getScene()
+                        .getWindow();
+
+        if (window != null) {
+            window.hide();
+        }
+    });
+
+
+    header.getChildren().addAll(
+            titleBox,
+            spacer,
+            closeBtn
+    );
+
+
+    // ====================================
+    // BANK DETAILS
+    // ====================================
+
+    VBox bankSection =
+            createBankDetailsSection();
+
+
+    // ====================================
+    // DOCUMENTS
+    // ====================================
+
+    VBox documentSection =
+            createDocumentsSection();
+
+
+    VBox body =
+            new VBox(
+                    22,
+                    bankSection,
+                    documentSection
+            );
+
+
+    ScrollPane scrollPane =
+            new ScrollPane(body);
+
+    scrollPane.setFitToWidth(true);
+
+    scrollPane.setHbarPolicy(
+            ScrollPane.ScrollBarPolicy.NEVER
+    );
+
+    scrollPane.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-background: transparent;" +
+            "-fx-border-color: transparent;"
+    );
+
+
+    root.getChildren().addAll(
+            header,
+            scrollPane
+    );
+
+
+    VBox.setVgrow(
+            scrollPane,
+            Priority.ALWAYS
+    );
+
+
+    DialogPane dialogPane =
+            new DialogPane();
+
+    dialogPane.setContent(root);
+
+    dialogPane.setPrefWidth(900);
+    dialogPane.setPrefHeight(720);
+
+    dialogPane.setMinWidth(900);
+    dialogPane.setMinHeight(720);
+
+    dialogPane.getButtonTypes().clear();
+
+
+    dialogPane.setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-padding: 0;" +
+            "-fx-border-width: 0;"
+    );
+
+
+    dialog.setDialogPane(
+            dialogPane
+    );
+
+
+    dialog.showAndWait();
+}
+
+private VBox createBankDetailsSection() {
+
+    VBox section =
+            new VBox(14);
+
+    section.setPadding(
+            new Insets(20)
+    );
+
+    section.setStyle(
+            "-fx-background-color: #21102C;" +
+            "-fx-background-radius: 12;" +
+            "-fx-border-color: #3D2750;" +
+            "-fx-border-radius: 12;"
+    );
+
+
+    // Header
+    VBox heading =
+            new VBox(4);
+
+
+    Label title =
+            new Label("Bank Details");
+
+    title.setStyle(
+            "-fx-text-fill: #FFFFFF;" +
+            "-fx-font-size: 16px;" +
+            "-fx-font-weight: bold;"
+    );
+
+
+    Label subtitle =
+            new Label(
+                    "Enter the bank account details used for dealership transactions."
+            );
+
+    subtitle.setStyle(
+            "-fx-text-fill: #8E8A9F;" +
+            "-fx-font-size: 11px;"
+    );
+
+
+    heading.getChildren().addAll(
+            title,
+            subtitle
+    );
+
+
+    DealerBankDetails existing =
+            bankDetailsController.getBankDetails(
+                    dealerId
+            );
+
+
+    String accountHolder =
+            existing != null
+                    ? existing.getAccountHolderName()
+                    : "";
+
+    String bankName =
+            existing != null
+                    ? existing.getBankName()
+                    : "";
+
+    String accountNumber =
+            existing != null
+                    ? existing.getAccountNumber()
+                    : "";
+
+    String ifsc =
+            existing != null
+                    ? existing.getIfscCode()
+                    : "";
+
+
+    TextField accountHolderField =
+            createInputField(
+                    "Account Holder Name",
+                    accountHolder
+            );
+
+
+    TextField bankNameField =
+            createInputField(
+                    "Bank Name",
+                    bankName
+            );
+
+
+    TextField accountNumberField =
+            createInputField(
+                    "Account Number",
+                    accountNumber
+            );
+
+
+    TextField ifscField =
+            createInputField(
+                    "IFSC Code",
+                    ifsc
+            );
+
+
+    GridPane grid =
+            new GridPane();
+
+    grid.setHgap(16);
+    grid.setVgap(14);
+
+
+    grid.add(
+            createInputBox(
+                    "Account Holder Name",
+                    accountHolderField
+            ),
+            0,
+            0
+    );
+
+
+    grid.add(
+            createInputBox(
+                    "Bank Name",
+                    bankNameField
+            ),
+            1,
+            0
+    );
+
+
+    grid.add(
+            createInputBox(
+                    "Account Number",
+                    accountNumberField
+            ),
+            0,
+            1
+    );
+
+
+    grid.add(
+            createInputBox(
+                    "IFSC Code",
+                    ifscField
+            ),
+            1,
+            1
+    );
+
+
+    ColumnConstraints c1 =
+            new ColumnConstraints();
+
+    c1.setPercentWidth(50);
+
+
+    ColumnConstraints c2 =
+            new ColumnConstraints();
+
+    c2.setPercentWidth(50);
+
+
+    grid.getColumnConstraints()
+            .addAll(c1, c2);
+
+
+    Button saveButton =
+            new Button("Save Bank Details");
+
+    saveButton.setPrefHeight(36);
+
+    saveButton.setStyle(
+            "-fx-background-color: linear-gradient(to right, #7928CA, #9333EA);" +
+            "-fx-text-fill: white;" +
+            "-fx-background-radius: 8;" +
+            "-fx-font-size: 12px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-cursor: hand;"
+    );
+
+
+    addButtonHoverEffect(
+            saveButton,
+            "-fx-background-color: linear-gradient(to right, #8B3DDB, #A855F7);" +
+            "-fx-text-fill: white;" +
+            "-fx-background-radius: 8;" +
+            "-fx-font-size: 12px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-cursor: hand;"
+    );
+
+
+    saveButton.setOnAction(e -> {
+
+        if (accountHolderField.getText().trim().isEmpty() ||
+                bankNameField.getText().trim().isEmpty() ||
+                accountNumberField.getText().trim().isEmpty() ||
+                ifscField.getText().trim().isEmpty()) {
+
+            showError(
+                    "Please fill in all bank details."
+            );
+
+            return;
+        }
+
+
+        DealerBankDetails details =
+                new DealerBankDetails();
+
+        details.setDealerId(
+                dealerId
+        );
+
+        details.setAccountHolderName(
+                accountHolderField.getText().trim()
+        );
+
+        details.setBankName(
+                bankNameField.getText().trim()
+        );
+
+        details.setAccountNumber(
+                accountNumberField.getText().trim()
+        );
+
+        details.setIfscCode(
+                ifscField.getText().trim()
+        );
+
+
+        boolean saved =
+                bankDetailsController
+                        .saveBankDetails(dealerId, details);
+
+
+        if (saved) {
+
+            showInfo(
+                    "Bank details saved successfully."
+            );
+
+        } else {
+
+            showError(
+                    "Unable to save bank details."
+            );
+        }
+    });
+
+
+    HBox buttonRow =
+            new HBox(saveButton);
+
+    buttonRow.setAlignment(
+            Pos.CENTER_RIGHT
+    );
+
+
+    section.getChildren().addAll(
+            heading,
+            new Separator(),
+            grid,
+            buttonRow
+    );
+
+
+    return section;
+}
+
+private VBox createDocumentsSection() {
+
+    VBox section =
+            new VBox(14);
+
+    section.setPadding(
+            new Insets(20)
+    );
+
+    section.setStyle(
+            "-fx-background-color: #21102C;" +
+            "-fx-background-radius: 12;" +
+            "-fx-border-color: #3D2750;" +
+            "-fx-border-radius: 12;"
+    );
+
+
+    VBox heading =
+            new VBox(4);
+
+
+    Label title =
+            new Label("Verification Documents");
+
+    title.setStyle(
+            "-fx-text-fill: #FFFFFF;" +
+            "-fx-font-size: 16px;" +
+            "-fx-font-weight: bold;"
+    );
+
+
+    Label subtitle =
+            new Label(
+                    "Upload the documents required to verify your dealership."
+            );
+
+    subtitle.setStyle(
+            "-fx-text-fill: #8E8A9F;" +
+            "-fx-font-size: 11px;"
+    );
+
+
+    heading.getChildren().addAll(
+            title,
+            subtitle
+    );
+
+
+    GridPane documentsGrid =
+            new GridPane();
+
+    documentsGrid.setHgap(14);
+    documentsGrid.setVgap(14);
+
+
+    documentsGrid.add(
+            createDocumentCard(
+                    "Business Registration Certificate",
+                    "business_registration"
+            ),
+            0,
+            0
+    );
+
+
+    documentsGrid.add(
+            createDocumentCard(
+                    "GST Certificate",
+                    "gst_certificate"
+            ),
+            1,
+            0
+    );
+
+
+    documentsGrid.add(
+            createDocumentCard(
+                    "PAN Card",
+                    "pan_card"
+            ),
+            0,
+            1
+    );
+
+
+    documentsGrid.add(
+            createDocumentCard(
+                    "Business Address Proof",
+                    "business_address"
+            ),
+            1,
+            1
+    );
+
+
+    documentsGrid.add(
+            createDocumentCard(
+                    "Dealer / Trade License",
+                    "trade_license"
+            ),
+            0,
+            2
+    );
+
+
+    documentsGrid.add(
+            createDocumentCard(
+                    "Bank Proof",
+                    "bank_proof"
+            ),
+            1,
+            2
+    );
+
+
+    ColumnConstraints c1 =
+            new ColumnConstraints();
+
+    c1.setPercentWidth(50);
+
+
+    ColumnConstraints c2 =
+            new ColumnConstraints();
+
+    c2.setPercentWidth(50);
+
+
+    documentsGrid.getColumnConstraints()
+            .addAll(c1, c2);
+
+
+    section.getChildren().addAll(
+            heading,
+            new Separator(),
+            documentsGrid
+    );
+
+
+    return section;
+}
+
+private VBox createDocumentCard(
+        String documentType,
+        String documentKey) {
+
+    VBox card =
+            new VBox(10);
+
+    card.setPadding(
+            new Insets(15)
+    );
+
+    card.setMaxWidth(
+            Double.MAX_VALUE
+    );
+
+    card.setStyle(
+            "-fx-background-color: #180B25;" +
+            "-fx-background-radius: 10;" +
+            "-fx-border-color: #352044;" +
+            "-fx-border-radius: 10;"
+    );
+
+
+    HBox top =
+            new HBox(10);
+
+    top.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+
+    StackPane iconBox =
+            new StackPane();
+
+    iconBox.setPrefSize(38, 38);
+    iconBox.setMinSize(38, 38);
+    iconBox.setMaxSize(38, 38);
+
+    iconBox.setStyle(
+            "-fx-background-color: #2B1640;" +
+            "-fx-background-radius: 9;" +
+            "-fx-border-color: #5B3280;" +
+            "-fx-border-radius: 9;"
+    );
+
+
+    Label icon =
+            new Label("▣");
+
+    icon.setStyle(
+            "-fx-text-fill: #B47CFF;" +
+            "-fx-font-size: 17px;" +
+            "-fx-font-weight: bold;"
+    );
+
+
+    iconBox.getChildren().add(icon);
+
+
+    VBox titleBox =
+            new VBox(2);
+
+
+    Label title =
+            new Label(documentType);
+
+    title.setWrapText(true);
+
+    title.setStyle(
+            "-fx-text-fill: #FFFFFF;" +
+            "-fx-font-size: 12px;" +
+            "-fx-font-weight: bold;"
+    );
+
+
+    Label allowed =
+            new Label(
+                    "PDF / PNG / JPG / JPEG / WEBP"
+            );
+
+    allowed.setStyle(
+            "-fx-text-fill: #71677C;" +
+            "-fx-font-size: 9px;"
+    );
+
+
+    titleBox.getChildren().addAll(
+            title,
+            allowed
+    );
+
+
+    top.getChildren().addAll(
+            iconBox,
+            titleBox
+    );
+
+
+    DealerDocument existing =
+            documentController.getDocument(
+                    dealerId,
+                    documentKey
+            );
+
+
+    Label status =
+            new Label();
+
+
+    Label fileName =
+            new Label();
+
+
+    if (existing != null) {
+
+        status.setText(
+                existing.getStatus() != null
+                        ? existing.getStatus()
+                        : "Pending"
+        );
+
+        fileName.setText(
+                existing.getDocumentName() != null
+                        ? existing.getDocumentName()
+                        : "Document uploaded"
+        );
+
+    } else {
+
+        status.setText("Not Uploaded");
+
+        fileName.setText(
+                "No document uploaded"
+        );
+    }
+
+
+    styleDocumentStatus(
+            status
+    );
+
+
+    fileName.setWrapText(true);
+
+    fileName.setStyle(
+            "-fx-text-fill: #8E8A9F;" +
+            "-fx-font-size: 10px;"
+    );
+
+
+    Button uploadButton =
+            new Button(
+                    existing == null
+                            ? "Upload"
+                            : "Replace"
+            );
+
+    uploadButton.setPrefHeight(32);
+
+    uploadButton.setPrefWidth(90);
+
+    uploadButton.setStyle(
+            "-fx-background-color: #26133E;" +
+            "-fx-text-fill: #D8B4FE;" +
+            "-fx-border-color: #581C87;" +
+            "-fx-border-radius: 7;" +
+            "-fx-background-radius: 7;" +
+            "-fx-font-size: 10px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-cursor: hand;"
+    );
+
+
+    uploadButton.setOnMouseEntered(
+            e -> uploadButton.setStyle(
+                    "-fx-background-color: #3A1A58;" +
+                    "-fx-text-fill: #FFFFFF;" +
+                    "-fx-border-color: #A855F7;" +
+                    "-fx-border-radius: 7;" +
+                    "-fx-background-radius: 7;" +
+                    "-fx-font-size: 10px;" +
+                    "-fx-font-weight: bold;" +
+                    "-fx-cursor: hand;"
+            )
+    );
+
+
+    uploadButton.setOnMouseExited(
+            e -> uploadButton.setStyle(
+                    "-fx-background-color: #26133E;" +
+                    "-fx-text-fill: #D8B4FE;" +
+                    "-fx-border-color: #581C87;" +
+                    "-fx-border-radius: 7;" +
+                    "-fx-background-radius: 7;" +
+                    "-fx-font-size: 10px;" +
+                    "-fx-font-weight: bold;" +
+                    "-fx-cursor: hand;"
+            )
+    );
+
+
+    uploadButton.setOnAction(
+            e -> uploadDealerDocument(
+                    documentType,
+                    documentKey,
+                    uploadButton,
+                    status,
+                    fileName
+            )
+    );
+
+
+    Region spacer =
+            new Region();
+
+    HBox.setHgrow(
+            spacer,
+            Priority.ALWAYS
+    );
+
+
+    HBox bottom =
+            new HBox(8);
+
+    bottom.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+
+    VBox fileInfo =
+            new VBox(3);
+
+    fileInfo.getChildren().addAll(
+            status,
+            fileName
+    );
+
+
+    bottom.getChildren().addAll(
+            fileInfo,
+            spacer,
+            uploadButton
+    );
+
+
+    card.getChildren().addAll(
+            top,
+            bottom
+    );
+
+
+    return card;
+}
+
+private void uploadDealerDocument(
+        String documentType,
+        String documentKey,
+        Button uploadButton,
+        Label statusLabel,
+        Label fileNameLabel) {
+
+    FileChooser fileChooser =
+            new FileChooser();
+
+    fileChooser.setTitle(
+            "Select " + documentType
+    );
+
+
+    fileChooser.getExtensionFilters()
+            .add(
+                    new FileChooser.ExtensionFilter(
+                            "Verification Documents",
+                            "*.pdf",
+                            "*.png",
+                            "*.jpg",
+                            "*.jpeg",
+                            "*.webp"
+                    )
+            );
+
+
+    Window ownerWindow =
+            content.getScene()
+                    .getWindow();
+
+
+    File file =
+            fileChooser.showOpenDialog(
+                    ownerWindow
+            );
+
+
+    if (file == null) {
+        return;
+    }
+
+
+    String fileName =
+            file.getName().toLowerCase();
+
+
+    boolean valid =
+            fileName.endsWith(".pdf") ||
+            fileName.endsWith(".png") ||
+            fileName.endsWith(".jpg") ||
+            fileName.endsWith(".jpeg") ||
+            fileName.endsWith(".webp");
+
+
+    if (!valid) {
+
+        showError(
+                "Please select a PDF, PNG, JPG, JPEG or WEBP file."
+        );
+
+        return;
+    }
+
+
+    uploadButton.setDisable(true);
+
+    uploadButton.setText(
+            "Uploading..."
+    );
+
+
+   DealerDocument uploadedDocument =
+        documentController.uploadDocument(
+                dealerId,
+                documentKey,
+                file
+        );
+
+
+    if (uploadedDocument == null)  {
+
+        uploadButton.setDisable(false);
+
+        uploadButton.setText("Upload");
+
+        showError(
+                "Unable to upload document to Cloudinary."
+        );
+
+        return;
+    }
+
+
+    uploadButton.setDisable(false);
+
+    uploadButton.setText("Replace");
+
+
+    statusLabel.setText(
+            "Pending"
+    );
+
+    styleDocumentStatus(
+            statusLabel
+    );
+
+
+    fileNameLabel.setText(
+            file.getName()
+    );
+
+
+    showInfo(
+            documentType +
+            " uploaded successfully."
+    );
+}
+
+private void styleDocumentStatus(
+        Label status) {
+
+    String value =
+            status.getText();
+
+
+    if ("Approved".equalsIgnoreCase(value) ||
+            "Verified".equalsIgnoreCase(value)) {
+
+        status.setStyle(
+                "-fx-background-color: #164A32;" +
+                "-fx-text-fill: #66D596;" +
+                "-fx-background-radius: 6;" +
+                "-fx-padding: 4 9 4 9;" +
+                "-fx-font-size: 9px;" +
+                "-fx-font-weight: bold;"
+        );
+
+    } else if ("Rejected".equalsIgnoreCase(value)) {
+
+        status.setStyle(
+                "-fx-background-color: #5A1C28;" +
+                "-fx-text-fill: #FF7380;" +
+                "-fx-background-radius: 6;" +
+                "-fx-padding: 4 9 4 9;" +
+                "-fx-font-size: 9px;" +
+                "-fx-font-weight: bold;"
+        );
+
+    } else if ("Pending".equalsIgnoreCase(value)) {
+
+        status.setStyle(
+                "-fx-background-color: #352A18;" +
+                "-fx-text-fill: #F1B43B;" +
+                "-fx-background-radius: 6;" +
+                "-fx-padding: 4 9 4 9;" +
+                "-fx-font-size: 9px;" +
+                "-fx-font-weight: bold;"
+        );
+
+    } else {
+
+        status.setStyle(
+                "-fx-background-color: #302040;" +
+                "-fx-text-fill: #B47CFF;" +
+                "-fx-background-radius: 6;" +
+                "-fx-padding: 4 9 4 9;" +
+                "-fx-font-size: 9px;" +
+                "-fx-font-weight: bold;"
+        );
+    }
+}
    
     private VBox createInputBox(
             String labelText,

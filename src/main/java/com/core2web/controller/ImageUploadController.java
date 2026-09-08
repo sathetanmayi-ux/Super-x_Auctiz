@@ -21,5 +21,37 @@ public class ImageUploadController {
         
         return null;
     }
-    
+     public String documentUpload(File file) {
+
+        if (file == null || !file.exists()) {
+            return null;
+        }
+
+        Cloudinary cloudinary =
+                CloudinaryConfig.getCloudinary();
+
+        try {
+
+            Map<String, Object> result =
+                    cloudinary.uploader().upload(
+                            file,
+                            ObjectUtils.asMap(
+                                    "resource_type", "auto",
+                                    "folder", "auctiz/dealer-documents"
+                            )
+                    );
+
+            return String.valueOf(
+                    result.get("secure_url")
+            );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return null;
+    }
 }
+    
+

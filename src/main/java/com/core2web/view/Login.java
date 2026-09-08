@@ -230,13 +230,11 @@ passwordToggle.setOnMouseClicked(e -> {
                                if (email.equals("sathetanmayi@gmail.com")
         && password.equals("Tanmayi@123")) {
 
-    showInfo("Logged in Successfully!");
+   
 
-    PauseTransition pause = new PauseTransition(Duration.seconds(1));
+    goToAdminPage();
 
-    pause.setOnFinished(event -> goToAdminPage());
-
-    pause.play();
+  
 
 } else {
     userModel = loginController.signIn(email, password);
@@ -245,25 +243,19 @@ passwordToggle.setOnMouseClicked(e -> {
 
         if (userModel.getRole().equals("Buyer")) {
 
-            showInfo("Logged in Successfully!");
+           
 
-            PauseTransition pause =
-                    new PauseTransition(Duration.seconds(1));
+          goToBuyerPage();
 
-            pause.setOnFinished(event -> goToBuyerPage());
-
-            pause.play();
+           
 
         } else if (userModel.getRole().equals("Dealer")) {
 
-            showInfo("Logged in Successfully!");
+           
 
-            PauseTransition pause =
-                    new PauseTransition(Duration.seconds(1));
+           goToDealerPage();
 
-            pause.setOnFinished(event -> goToDealerPage());
-
-            pause.play();
+            
         }
     }
 }
@@ -325,18 +317,38 @@ passwordToggle.setOnMouseClicked(e -> {
         }
 
         private void goToAdminPage() {
+                 showInfo("Logged in Successfully!");
+                  PauseTransition pause = new PauseTransition(Duration.seconds(1));
+                  pause.setOnFinished(e->{
+                        SplashScreen.splashStage.setScene(adminHomePage.getadminScene());
 
-                SplashScreen.splashStage.setScene(adminHomePage.getadminScene());
+                  });
+                  pause.play();
+                
         }
 
         private void goToDealerPage() {
+                
                 DealerHomePage dealer = new DealerHomePage(userModel);
-                SplashScreen.splashStage.setScene(dealer.getDealerScene());
+                 showInfo("Logged in Successfully!");
+                 PauseTransition pause = new PauseTransition(Duration.seconds(1));
+                 pause.setOnFinished(e->{
+                         SplashScreen.splashStage.setScene(dealer.getDealerScene());
+
+                 });
+                 pause.play();
+               
         }
 
         private void goToBuyerPage() {
+                
                 BuyerHomePage buyerHomePage = new BuyerHomePage(userModel);
-                SplashScreen.splashStage.setScene(buyerHomePage.getScene());
+                 showInfo("Logged in Successfully!");
+                PauseTransition pause = new PauseTransition(Duration.seconds(1));
+                pause.setOnFinished(e->{
+                        SplashScreen.splashStage.setScene(buyerHomePage.getScene());
+                });
+                pause.play();
         }
 
         private void showInfo(String message) {

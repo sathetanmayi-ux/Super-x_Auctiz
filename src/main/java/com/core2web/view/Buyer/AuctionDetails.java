@@ -866,17 +866,116 @@ public class AuctionDetails {
                 e -> handleMainAction()
         );
 
-        box.getChildren().addAll(
-                topStatus,
-                grid,
-                priceCard,
-                bidActionButton
-        );
+        Button storefrontButton =
+        new Button("🏪  View Storefront");
+
+storefrontButton.setMaxWidth(
+        Double.MAX_VALUE
+);
+
+storefrontButton.setPrefHeight(44);
+
+storefrontButton.setStyle(
+        "-fx-background-color:" + CARD_INNER + ";" +
+        "-fx-border-color:" + ACCENT_PURPLE + ";" +
+        "-fx-border-radius:8;" +
+        "-fx-background-radius:8;" +
+        "-fx-text-fill:" + ACCENT_LIGHT + ";" +
+        "-fx-font-size:13px;" +
+        "-fx-font-weight:bold;" +
+        "-fx-cursor:hand;"
+);
+
+storefrontButton.setOnMouseEntered(
+        e -> storefrontButton.setStyle(
+                "-fx-background-color:#302040;" +
+                "-fx-border-color:" + ACCENT_LIGHT + ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:13px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-cursor:hand;"
+        )
+);
+
+storefrontButton.setOnMouseExited(
+        e -> storefrontButton.setStyle(
+                "-fx-background-color:" + CARD_INNER + ";" +
+                "-fx-border-color:" + ACCENT_PURPLE + ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-text-fill:" + ACCENT_LIGHT + ";" +
+                "-fx-font-size:13px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-cursor:hand;"
+        )
+);
+
+storefrontButton.setOnAction(
+        e -> openDealerStorefront()
+);
+
+       box.getChildren().addAll(
+        topStatus,
+        grid,
+        priceCard,
+        bidActionButton,
+        storefrontButton
+);
 
         updateBidButtonState();
 
         return box;
     }
+
+    private void openDealerStorefront() {
+
+    String dealerId =
+            auction.getDealerId();
+
+    if (dealerId == null ||
+            dealerId.isBlank()) {
+
+        showError(
+                "Dealer information is unavailable."
+        );
+
+        return;
+    }
+
+    try {
+
+        DealerStorefront storefront =
+                new DealerStorefront(
+                        dealerId,
+                        buyerId,
+                        user
+                );
+
+        Scene scene =
+                storefront.getScene();
+
+        if (scene != null) {
+
+            if (countdownTimeline != null) {
+                countdownTimeline.stop();
+            }
+
+            SplashScreen
+                    .splashStage
+                    .setScene(scene);
+        }
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        showError(
+                "Unable to open dealer storefront."
+        );
+    }
+}
 
   
     private void handleMainAction() {
