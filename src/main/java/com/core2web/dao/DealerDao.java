@@ -234,6 +234,54 @@ public class DealerDao {
         return false;
     }
 
+    public boolean updateRatingAndReviewCount(
+        String dealerId,
+        double rating,
+        int totalReviews) {
+
+    if (dealerId == null ||
+            dealerId.isBlank()) {
+
+        return false;
+    }
+
+    try {
+
+        Map<String, Object> updates =
+                new HashMap<>();
+
+        updates.put(
+                "rating",
+                rating
+        );
+
+        updates.put(
+                "totalReviews",
+                totalReviews
+        );
+
+        updates.put(
+                "updatedAt",
+                String.valueOf(
+                        System.currentTimeMillis()
+                )
+        );
+
+        db.collection("Dealers")
+                .document(dealerId)
+                .update(updates)
+                .get();
+
+        return true;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+    }
+
+    return false;
+}
+
     public boolean updateVerificationStatus(
             String dealerId,
             String status) {

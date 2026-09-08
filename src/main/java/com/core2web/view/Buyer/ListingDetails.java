@@ -1,13 +1,13 @@
 package com.core2web.view.buyer;
 
 import java.io.InputStream;
-import java.util.Map;
+
 
 import com.core2web.controller.ListingsController;
 import com.core2web.controller.PaymentController;
 import com.core2web.controller.WalletController;
 import com.core2web.model.ListingModel;
-import com.core2web.model.PaymentModel;
+
 import com.core2web.model.UserModel;
 import com.core2web.view.SplashScreen;
 
@@ -27,7 +27,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
+
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -41,17 +41,20 @@ public class ListingDetails {
     private static final String DARK = "#0A0D18";
     private static final String CARD = "#111524";
     private static final String BORDER = "#292338";
-
+        
     private static final String PURPLE = "#7020D5";
     private static final String PURPLE_LIGHT = "#C084FC";
 
     private static final String WHITE = "#FFFFFF";
     private static final String MUTED = "#AAA6B8";
     private static final String GREEN = "#5EE08C";
+    private static final double BOOKING_PERCENTAGE = 0.05;
+    private Button buyActionButton;
 
     private final String listingId;
     private final String buyerId;
     private final UserModel user;
+    
 
     private final ListingsController listingsController =
             new ListingsController();
@@ -555,42 +558,93 @@ public class ListingDetails {
                 "-fx-font-weight:bold;"
         );
 
-        Button buy =
-                new Button(
-                        "Buy Now"
-                );
-
-        buy.setMaxWidth(
-                Double.MAX_VALUE
+       buyActionButton =
+        new Button(
+                "Buy Now"
         );
 
-        buy.setPrefHeight(46);
+       buyActionButton.setMaxWidth(
+        Double.MAX_VALUE
+);
 
-        buy.setStyle(
-                "-fx-background-color:" +
-                PURPLE +
-                ";" +
+buyActionButton.setPrefHeight(46);
+
+buyActionButton.setStyle(
+        "-fx-background-color:" +
+        PURPLE +
+        ";" +
+        "-fx-text-fill:white;" +
+        "-fx-font-size:13px;" +
+        "-fx-font-weight:bold;" +
+        "-fx-background-radius:8;" +
+        "-fx-cursor:hand;"
+);
+
+      buyActionButton.setOnAction(
+        e -> handleMainAction()
+);
+        Button storefrontButton =
+        new Button("🏪  View Storefront");
+
+storefrontButton.setMaxWidth(
+        Double.MAX_VALUE
+);
+
+storefrontButton.setPrefHeight(44);
+
+storefrontButton.setStyle(
+        "-fx-background-color:#21172C;" +
+        "-fx-border-color:" + PURPLE + ";" +
+        "-fx-border-radius:8;" +
+        "-fx-background-radius:8;" +
+        "-fx-text-fill:" + PURPLE_LIGHT + ";" +
+        "-fx-font-size:13px;" +
+        "-fx-font-weight:bold;" +
+        "-fx-cursor:hand;"
+);
+
+storefrontButton.setOnMouseEntered(
+        e -> storefrontButton.setStyle(
+                "-fx-background-color:#302040;" +
+                "-fx-border-color:" + PURPLE_LIGHT + ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
                 "-fx-text-fill:white;" +
                 "-fx-font-size:13px;" +
                 "-fx-font-weight:bold;" +
-                "-fx-background-radius:8;" +
                 "-fx-cursor:hand;"
-        );
+        )
+);
 
-        buy.setOnAction(
-                e -> handleBuy()
-        );
+storefrontButton.setOnMouseExited(
+        e -> storefrontButton.setStyle(
+                "-fx-background-color:#21172C;" +
+                "-fx-border-color:" + PURPLE + ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-text-fill:" + PURPLE_LIGHT + ";" +
+                "-fx-font-size:13px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-cursor:hand;"
+        )
+);
 
-        box.getChildren().addAll(
-                status,
-                category,
-                dealer,
-                location,
-                type,
-                priceTitle,
-                price,
-                buy
-        );
+storefrontButton.setOnAction(
+        e -> openDealerStorefront()
+);
+
+       box.getChildren().addAll(
+        status,
+        category,
+        dealer,
+        location,
+        type,
+        priceTitle,
+        price,
+        buyActionButton,
+        storefrontButton
+);
+updateMainActionButton();
 
         return box;
     }
@@ -640,8 +694,220 @@ public class ListingDetails {
 
         return status;
     }
+private void handleMainAction() {
 
-   
+    if (isBookingPaid()) {
+
+        showContactDealer();
+
+    } else {
+
+        handleBuy();
+    }
+}
+private boolean isBookingPaid() {
+
+    if (buyerId == null ||
+            buyerId.isBlank()) {
+
+        return false;
+    }
+
+    return paymentController.isListingBookingPaid(
+            buyerId,
+            listingId
+    );
+}
+private void updateMainActionButton() {
+
+    if (buyActionButton == null) {
+        return;
+    }
+
+    if (isBookingPaid()) {
+
+        buyActionButton.setText(
+                "Contact Dealer"
+        );
+
+        buyActionButton.setStyle(
+                "-fx-background-color:" +
+                GREEN +
+                ";" +
+                "-fx-text-fill:#0A0D18;" +
+                "-fx-font-size:13px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-background-radius:8;" +
+                "-fx-cursor:hand;"
+        );
+
+    } else {
+
+        buyActionButton.setText(
+                "Buy Now"
+        );
+
+        buyActionButton.setStyle(
+                "-fx-background-color:" +
+                PURPLE +
+                ";" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:13px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-background-radius:8;" +
+                "-fx-cursor:hand;"
+        );
+    }
+}
+
+private void showContactDealer() {
+
+    String dealerId =
+            listing.getDealerId();
+
+    if (dealerId == null ||
+            dealerId.isBlank()) {
+
+        showError(
+                "Dealer information is unavailable."
+        );
+
+        return;
+    }
+
+    Dialog<ButtonType> dialog =
+            new Dialog<>();
+
+    dialog.setTitle(
+            "Contact Dealer"
+    );
+
+    DialogPane pane =
+            dialog.getDialogPane();
+
+    pane.setStyle(
+            "-fx-background-color:" +
+            CARD +
+            ";" +
+            "-fx-border-color:" +
+            BORDER +
+            ";" +
+            "-fx-border-radius:14;" +
+            "-fx-background-radius:14;"
+    );
+
+    VBox content =
+            new VBox(14);
+
+    content.setPrefWidth(420);
+
+    content.setPadding(
+            new Insets(24)
+    );
+
+    content.setStyle(
+            "-fx-background-color:" +
+            CARD +
+            ";"
+    );
+
+    Label title =
+            new Label(
+                    "Contact Dealer"
+            );
+
+    title.setStyle(
+            "-fx-text-fill:" +
+            WHITE +
+            ";" +
+            "-fx-font-size:20px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    Label message =
+            new Label(
+                    "Your booking for this listing is confirmed."
+            );
+
+    message.setWrapText(true);
+
+    message.setStyle(
+            "-fx-text-fill:" +
+            MUTED +
+            ";" +
+            "-fx-font-size:13px;"
+    );
+
+    Label dealerLabel =
+            new Label(
+                    "Dealer ID: " + dealerId
+            );
+
+    dealerLabel.setStyle(
+            "-fx-text-fill:" +
+            WHITE +
+            ";" +
+            "-fx-font-size:14px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    Label note =
+            new Label(
+                    "You can now contact the dealer to discuss " +
+                    "the remaining payment and complete the transaction."
+            );
+
+    note.setWrapText(true);
+
+    note.setStyle(
+            "-fx-text-fill:" +
+            MUTED +
+            ";" +
+            "-fx-font-size:12px;"
+    );
+
+    content.getChildren().addAll(
+            title,
+            message,
+            dealerLabel,
+            note
+    );
+
+    pane.setContent(
+            content
+    );
+
+    ButtonType closeType =
+            new ButtonType(
+                    "Close",
+                    ButtonBar.ButtonData.CANCEL_CLOSE
+            );
+
+    pane.getButtonTypes().add(
+            closeType
+    );
+
+    Button closeButton =
+            (Button) pane.lookupButton(
+                    closeType
+            );
+
+    closeButton.setStyle(
+            "-fx-background-color:" +
+            PURPLE +
+            ";" +
+            "-fx-text-fill:" +
+            WHITE +
+            ";" +
+            "-fx-font-size:13px;" +
+            "-fx-font-weight:bold;" +
+            "-fx-padding:10 24;" +
+            "-fx-background-radius:8;" +
+            "-fx-cursor:hand;"
+    );
+
+    dialog.showAndWait();
+}
     private void setBackButtonNormalStyle(
             Button button) {
 
@@ -736,7 +1002,35 @@ public class ListingDetails {
 
         return box;
     }
+    private double getListingPrice() {
 
+    try {
+
+        return Double.parseDouble(
+                listing.getStartingPrice()
+                        .replace(",", "")
+                        .trim()
+        );
+
+    } catch (Exception e) {
+
+        return 0.0;
+    }
+}
+
+
+private double getBookingAmount() {
+
+    double price = getListingPrice();
+
+    if (price <= 0) {
+        return 0.0;
+    }
+
+    return Math.round(
+            price * BOOKING_PERCENTAGE * 100.0
+    ) / 100.0;
+}
  
     private void handleBuy() {
 
@@ -793,280 +1087,334 @@ public class ListingDetails {
    
     private void showPaymentOptions() {
 
-        double price;
+    double price = getListingPrice();
 
-        try {
+    if (price <= 0) {
 
-          price =
-        Double.parseDouble(
-                listing.getStartingPrice()
-                        .replace(",", "")
-                        .trim()
+        showError(
+                "Invalid listing price."
         );
 
-        } catch (Exception e) {
-
-            showError(
-                    "Invalid listing price."
-            );
-
-            return;
-        }
-
-        if (price <= 0) {
-
-            showError(
-                    "Invalid listing price."
-            );
-
-            return;
-        }
-
-        double balance =
-                walletController.getBalance(
-                        buyerId
-                );
-
-        Dialog<ButtonType> dialog =
-                new Dialog<>();
-
-        dialog.setTitle(
-                "Payment Options"
-        );
-
-        DialogPane pane =
-                dialog.getDialogPane();
-
-        pane.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:14;" +
-                "-fx-background-radius:14;"
-        );
-
-        VBox content =
-                new VBox(16);
-
-        content.setPrefWidth(440);
-
-        content.setPadding(
-                new Insets(24)
-        );
-
-        content.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";"
-        );
-
-        Label title =
-                new Label(
-                        "Choose Payment Method"
-                );
-
-        title.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:20px;" +
-                "-fx-font-weight:800;"
-        );
-
-        VBox summary =
-                new VBox(5);
-
-        summary.setPadding(
-                new Insets(14)
-        );
-
-        summary.setStyle(
-                "-fx-background-color:#191D2B;" +
-                "-fx-background-radius:10;" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:10;"
-        );
-
-        Label asset =
-                new Label(
-                        safe(
-                                listing.getAssetName(),
-                                "Listing"
-                        )
-                );
-
-        asset.setWrapText(true);
-
-        asset.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:14px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        Label amount =
-                new Label(
-                        "₹ " +
-                        formatAmount(price)
-                );
-
-        amount.setStyle(
-                "-fx-text-fill:" +
-                PURPLE_LIGHT +
-                ";" +
-                "-fx-font-size:20px;" +
-                "-fx-font-weight:900;"
-        );
-
-        Label wallet =
-                new Label(
-                        "Wallet Balance: ₹ " +
-                        formatAmount(balance)
-                );
-
-        wallet.setStyle(
-                "-fx-text-fill:" +
-                GREEN +
-                ";" +
-                "-fx-font-size:12px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        summary.getChildren().addAll(
-                asset,
-                amount,
-                wallet
-        );
-
-        ToggleGroup paymentGroup =
-                new ToggleGroup();
-
-      
-        RadioButton walletRadio =
-                new RadioButton(
-                        "Wallet"
-                );
-
-        walletRadio.setToggleGroup(
-                paymentGroup
-        );
-
-        walletRadio.setSelected(true);
-
-        walletRadio.setStyle(
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:14px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        HBox walletRow =
-                createPaymentRow(
-                        "₹",
-                        "Wallet",
-                        "Pay using your wallet balance",
-                        walletRadio
-                );
-
-        content.getChildren().addAll(
-                title,
-                summary,
-                walletRow
-        );
-
-        pane.setContent(content);
-
-        ButtonType continueType =
-                new ButtonType(
-                        "Continue",
-                        ButtonBar.ButtonData.OK_DONE
-                );
-
-        ButtonType cancelType =
-                new ButtonType(
-                        "Cancel",
-                        ButtonBar.ButtonData.CANCEL_CLOSE
-                );
-
-        pane.getButtonTypes().addAll(
-                continueType,
-                cancelType
-        );
-
-        Button continueButton =
-                (Button) pane.lookupButton(
-                        continueType
-                );
-
-        continueButton.setStyle(
-                "-fx-background-color:" +
-                PURPLE +
-                ";" +
-                "-fx-text-fill:" +
-                WHITE +
-                ";" +
-                "-fx-font-size:13px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-padding:10 24;" +
-                "-fx-background-radius:8;" +
-                "-fx-cursor:hand;"
-        );
-
-        Button cancelButton =
-                (Button) pane.lookupButton(
-                        cancelType
-                );
-
-        cancelButton.setStyle(
-                "-fx-background-color:#191D2B;" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:13px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-padding:10 20;" +
-                "-fx-background-radius:8;" +
-                "-fx-border-radius:8;" +
-                "-fx-cursor:hand;"
-        );
-
-        dialog.showAndWait().ifPresent(
-                result -> {
-
-                    if (result == continueType) {
-
-                        RadioButton selected =
-                                (RadioButton)
-                                paymentGroup
-                                .getSelectedToggle();
-
-                        if (selected == null) {
-
-                            showError(
-                                    "Please select a payment method."
-                            );
-
-                            return;
-                        }
-
-                        showPaymentConfirmation(
-                                selected.getText()
-                        );
-                    }
-                }
-        );
+        return;
     }
 
+    double bookingAmount =
+            getBookingAmount();
+
+    if (bookingAmount <= 0) {
+
+        showError(
+                "Unable to calculate booking amount."
+        );
+
+        return;
+    }
+
+    double balance =
+            walletController.getBalance(
+                    buyerId
+            );
+
+    Dialog<ButtonType> dialog =
+            new Dialog<>();
+
+    dialog.setTitle(
+            "Listing Booking"
+    );
+
+    DialogPane pane =
+            dialog.getDialogPane();
+
+    pane.setStyle(
+            "-fx-background-color:" +
+            CARD +
+            ";" +
+            "-fx-border-color:" +
+            BORDER +
+            ";" +
+            "-fx-border-radius:14;" +
+            "-fx-background-radius:14;"
+    );
+
+    VBox content =
+            new VBox(16);
+
+    content.setPrefWidth(440);
+
+    content.setPadding(
+            new Insets(24)
+    );
+
+    content.setStyle(
+            "-fx-background-color:" +
+            CARD +
+            ";"
+    );
+
+    Label title =
+            new Label(
+                    "Book This Listing"
+            );
+
+    title.setStyle(
+            "-fx-text-fill:" +
+            WHITE +
+            ";" +
+            "-fx-font-size:20px;" +
+            "-fx-font-weight:800;"
+    );
+
+    VBox summary =
+            new VBox(8);
+
+    summary.setPadding(
+            new Insets(16)
+    );
+
+    summary.setStyle(
+            "-fx-background-color:#191D2B;" +
+            "-fx-background-radius:10;" +
+            "-fx-border-color:" +
+            BORDER +
+            ";" +
+            "-fx-border-radius:10;"
+    );
+
+    Label asset =
+            new Label(
+                    safe(
+                            listing.getAssetName(),
+                            "Listing"
+                    )
+            );
+
+    asset.setWrapText(true);
+
+    asset.setStyle(
+            "-fx-text-fill:" +
+            WHITE +
+            ";" +
+            "-fx-font-size:14px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    Label listingPrice =
+            new Label(
+                    "Listing Price: ₹" +
+                    formatAmount(price)
+            );
+
+    listingPrice.setStyle(
+            "-fx-text-fill:" +
+            MUTED +
+            ";" +
+            "-fx-font-size:13px;"
+    );
+
+    Label bookingRate =
+            new Label(
+                    "Booking Amount: 5%"
+            );
+
+    bookingRate.setStyle(
+            "-fx-text-fill:" +
+            MUTED +
+            ";" +
+            "-fx-font-size:13px;"
+    );
+
+    Label bookingAmountLabel =
+            new Label(
+                    "₹ " +
+                    formatAmount(
+                            bookingAmount
+                    )
+            );
+
+    bookingAmountLabel.setStyle(
+            "-fx-text-fill:" +
+            PURPLE_LIGHT +
+            ";" +
+            "-fx-font-size:24px;" +
+            "-fx-font-weight:900;"
+    );
+
+    Label bookingText =
+            new Label(
+                    "Amount payable now"
+            );
+
+    bookingText.setStyle(
+            "-fx-text-fill:" +
+            GREEN +
+            ";" +
+            "-fx-font-size:12px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    Label wallet =
+            new Label(
+                    "Wallet Balance: ₹ " +
+                    formatAmount(balance)
+            );
+
+    wallet.setStyle(
+            "-fx-text-fill:" +
+            GREEN +
+            ";" +
+            "-fx-font-size:12px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    summary.getChildren().addAll(
+            asset,
+            listingPrice,
+            bookingRate,
+            bookingAmountLabel,
+            bookingText,
+            wallet
+    );
+
+    Label note =
+            new Label(
+                    "Only 5% of the listing value is required " +
+                    "as a booking amount. The remaining amount " +
+                    "will be paid to the dealer later."
+            );
+
+    note.setWrapText(true);
+
+    note.setStyle(
+            "-fx-text-fill:" +
+            MUTED +
+            ";" +
+            "-fx-font-size:12px;"
+    );
+
+    ToggleGroup paymentGroup =
+            new ToggleGroup();
+
+    RadioButton walletRadio =
+            new RadioButton(
+                    "Wallet"
+            );
+
+    walletRadio.setToggleGroup(
+            paymentGroup
+    );
+
+    walletRadio.setSelected(true);
+
+    walletRadio.setStyle(
+            "-fx-text-fill:" +
+            WHITE +
+            ";" +
+            "-fx-font-size:14px;" +
+            "-fx-font-weight:bold;"
+    );
+
+    HBox walletRow =
+            createPaymentRow(
+                    "₹",
+                    "Wallet",
+                    "Pay the 5% booking amount",
+                    walletRadio
+            );
+
+    content.getChildren().addAll(
+            title,
+            summary,
+            note,
+            walletRow
+    );
+
+    pane.setContent(
+            content
+    );
+
+    ButtonType continueType =
+            new ButtonType(
+                    "Continue",
+                    ButtonBar.ButtonData.OK_DONE
+            );
+
+    ButtonType cancelType =
+            new ButtonType(
+                    "Cancel",
+                    ButtonBar.ButtonData.CANCEL_CLOSE
+            );
+
+    pane.getButtonTypes().addAll(
+            continueType,
+            cancelType
+    );
+
+    Button continueButton =
+            (Button) pane.lookupButton(
+                    continueType
+            );
+
+    continueButton.setStyle(
+            "-fx-background-color:" +
+            PURPLE +
+            ";" +
+            "-fx-text-fill:" +
+            WHITE +
+            ";" +
+            "-fx-font-size:13px;" +
+            "-fx-font-weight:bold;" +
+            "-fx-padding:10 24;" +
+            "-fx-background-radius:8;" +
+            "-fx-cursor:hand;"
+    );
+
+    Button cancelButton =
+            (Button) pane.lookupButton(
+                    cancelType
+            );
+
+    cancelButton.setStyle(
+            "-fx-background-color:#191D2B;" +
+            "-fx-border-color:" +
+            BORDER +
+            ";" +
+            "-fx-text-fill:" +
+            MUTED +
+            ";" +
+            "-fx-font-size:13px;" +
+            "-fx-font-weight:bold;" +
+            "-fx-padding:10 20;" +
+            "-fx-background-radius:8;" +
+            "-fx-border-radius:8;" +
+            "-fx-cursor:hand;"
+    );
+
+    dialog.showAndWait().ifPresent(
+            result -> {
+
+                if (result == continueType) {
+
+                    RadioButton selected =
+                            (RadioButton)
+                            paymentGroup
+                            .getSelectedToggle();
+
+                    if (selected == null) {
+
+                        showError(
+                                "Please select a payment method."
+                        );
+
+                        return;
+                    }
+
+                    showPaymentConfirmation(
+                            selected.getText()
+                    );
+                }
+            }
+    );
+}
    
     private HBox createPaymentRow(
             String icon,
@@ -1163,229 +1511,262 @@ public class ListingDetails {
     }
 
     
-    private void showPaymentConfirmation(
-            String paymentMethod) {
+   private void showPaymentConfirmation(
+        String paymentMethod) {
 
-        double amount;
+    double listingPrice =
+            getListingPrice();
 
-        try {
+    double bookingAmount =
+            getBookingAmount();
 
-             amount =
-        Double.parseDouble(
-                listing.getStartingPrice()
-                        .replace(",", "")
-                        .trim()
+    if (listingPrice <= 0 ||
+            bookingAmount <= 0) {
+
+        showError(
+                "Invalid booking amount."
         );
 
-        } catch (Exception e) {
+        return;
+    }
 
-            showError(
-                    "Invalid listing price."
+    double balance =
+            walletController.getBalance(
+                    buyerId
             );
 
-            return;
-        }
+    if (balance < bookingAmount) {
 
-        double balance =
-                walletController.getBalance(
-                        buyerId
-                );
+        showInsufficientBalance(
+                bookingAmount,
+                balance
+        );
 
-        if (balance < amount) {
+        return;
+    }
 
-            showInsufficientBalance(
-                    amount,
+    Alert confirmation =
+            new Alert(
+                    Alert.AlertType.CONFIRMATION
+            );
+
+    confirmation.setTitle(
+            "Confirm Booking"
+    );
+
+    confirmation.setHeaderText(
+            "Confirm Listing Booking"
+    );
+
+    confirmation.setContentText(
+            "Listing: " +
+            safe(
+                    listing.getAssetName(),
+                    "Listing"
+            ) +
+            "\n\n" +
+            "Listing Price: ₹" +
+            formatAmount(
+                    listingPrice
+            ) +
+            "\n" +
+            "Booking Amount: 5%\n" +
+            "Amount to Pay Now: ₹" +
+            formatAmount(
+                    bookingAmount
+            ) +
+            "\n" +
+            "Wallet Balance: ₹" +
+            formatAmount(
                     balance
-            );
+            ) +
+            "\n" +
+            "Balance After Booking: ₹" +
+            formatAmount(
+                    balance - bookingAmount
+            ) +
+            "\n\n" +
+            "Payment Method: " +
+            paymentMethod +
+            "\n\n" +
+            "The remaining amount will be paid to the dealer later."
+    );
 
-            return;
-        }
+    stylePopupAlert(
+            confirmation,
+            GREEN
+    );
 
-        Alert confirmation =
-                new Alert(
-                        Alert.AlertType.CONFIRMATION
-                );
+    confirmation.showAndWait().ifPresent(
+            result -> {
 
-        confirmation.setTitle(
-                "Confirm Purchase"
-        );
+                if (result ==
+                        ButtonType.OK) {
 
-        confirmation.setHeaderText(
-                "Confirm Listing Purchase"
-        );
-
-        confirmation.setContentText(
-                "Listing: " +
-                safe(
-                        listing.getAssetName(),
-                        "Listing"
-                ) +
-                "\n\n" +
-                "Amount: ₹" +
-                formatAmount(amount) +
-                "\n" +
-                "Wallet Balance: ₹" +
-                formatAmount(balance) +
-                "\n" +
-                "Balance After Purchase: ₹" +
-                formatAmount(
-                        balance - amount
-                ) +
-                "\n\n" +
-                "Payment Method: " +
-                paymentMethod
-        );
-
-        stylePopupAlert(
-                confirmation,
-                GREEN
-        );
-
-        confirmation.showAndWait().ifPresent(
-                result -> {
-
-                    if (result ==
-                            ButtonType.OK) {
-
-                        processListingPurchase(
-                                amount
-                        );
-                    }
+                    processListingBooking(
+                            bookingAmount
+                    );
                 }
+            }
+    );
+}
+
+private void processListingBooking(
+        double bookingAmount) {
+
+    ListingModel latest =
+            listingsController.getByListingId(
+                    listingId
+            );
+
+    if (latest == null) {
+
+        showError(
+                "Listing is no longer available."
         );
+
+        return;
     }
 
+    listing = latest;
+
+    if (!"Approved".equalsIgnoreCase(
+            listing.getVerificationStatus())) {
+
+        showError(
+                "This listing is no longer approved."
+        );
+
+        return;
+    }
+
+    if (!"Active".equalsIgnoreCase(
+            listing.getStatus())) {
+
+        showError(
+                "This listing is no longer active."
+        );
+
+        return;
+    }
+
+    double actualBookingAmount =
+            getBookingAmount();
+
+    if (actualBookingAmount <= 0) {
+
+        showError(
+                "Unable to calculate booking amount."
+        );
+
+        return;
+    }
+
+    /*
+     * Recalculate the booking amount from
+     * the latest listing price.
+     */
+    if (Math.abs(
+            actualBookingAmount - bookingAmount
+    ) > 0.001) {
+
+        showError(
+                "The listing price has changed. " +
+                "Please try again."
+        );
+
+        return;
+    }
+
+    double balance =
+            walletController.getBalance(
+                    buyerId
+            );
+
+    if (balance < actualBookingAmount) {
+
+        showInsufficientBalance(
+                actualBookingAmount,
+                balance
+        );
+
+        return;
+    }
+
+    boolean paid =
+            paymentController.payForListingBooking(
+                    buyerId,
+                    listingId,
+                    actualBookingAmount
+            );
+
+    if (!paid) {
+
+        showError(
+                "Booking payment could not be completed.\n\n" +
+                "Your wallet has not been charged."
+        );
+
+        return;
+    }
+
+    double remainingBalance =
+            walletController.getBalance(
+                    buyerId
+            );
+
+    showBookingSuccess(
+            actualBookingAmount,
+            remainingBalance
+    );
+    updateMainActionButton();
+}
+
+private void showBookingSuccess(
+        double amount,
+        double remainingBalance) {
+
+    Alert alert =
+            new Alert(
+                    Alert.AlertType.INFORMATION
+            );
+
+    alert.setTitle(
+            "Booking Successful"
+    );
+
+    alert.setHeaderText(
+            "Listing Booked Successfully"
+    );
+
+    alert.setContentText(
+            safe(
+                    listing.getAssetName(),
+                    "Listing"
+            ) +
+            " has been booked successfully.\n\n" +
+            "Booking Amount Paid: ₹" +
+            formatAmount(amount) +
+            "\n" +
+            "Payment Method: Wallet\n" +
+            "Remaining Wallet Balance: ₹" +
+            formatAmount(
+                    remainingBalance
+            ) +
+            "\n\n" +
+            "Only the booking amount has been paid. " +
+            "The remaining amount will be paid to the dealer later."
+    );
+
+    stylePopupAlert(
+            alert,
+            GREEN
+    );
+
+    alert.showAndWait();
+}
    
-    private void processListingPurchase(
-            double amount) {
-
-       
-        ListingModel latest =
-                listingsController.getByListingId(
-                        listingId
-                );
-
-        if (latest == null) {
-
-            showError(
-                    "Listing is no longer available."
-            );
-
-            return;
-        }
-
-        listing = latest;
-
-        if (!"Approved".equalsIgnoreCase(
-                listing.getVerificationStatus())) {
-
-            showError(
-                    "This listing is no longer approved."
-            );
-
-            return;
-        }
-
-        if (!"Active".equalsIgnoreCase(
-                listing.getStatus())) {
-
-            showError(
-                    "This listing has already been sold or is no longer active."
-            );
-
-            return;
-        }
-
-       
-
-        double actualAmount;
-
-        try {
-
-         actualAmount =
-        Double.parseDouble(
-                listing.getStartingPrice()
-                        .replace(",", "")
-                        .trim()
-        );
-
-        } catch (Exception e) {
-
-            showError(
-                    "Invalid listing price."
-            );
-
-            return;
-        }
-
-        if (actualAmount <= 0) {
-
-            showError(
-                    "Invalid listing price."
-            );
-
-            return;
-        }
-
-      
-
-        if (Math.abs(
-                actualAmount - amount
-        ) > 0.001) {
-
-            showError(
-                    "The listing price has changed. Please try again."
-            );
-
-            return;
-        }
-
-      
-
-        double balance =
-                walletController.getBalance(
-                        buyerId
-                );
-
-        if (balance < actualAmount) {
-
-            showInsufficientBalance(
-                    actualAmount,
-                    balance
-            );
-
-            return;
-        }
-
-      
-
-        boolean paid =
-                paymentController.payForListing(
-                        buyerId,
-                        listingId
-                );
-
-        if (!paid) {
-
-            showError(
-                    "Purchase could not be completed.\n\n" +
-                    "Your wallet has not been charged."
-            );
-
-            return;
-        }
-
-        double remainingBalance =
-                walletController.getBalance(
-                        buyerId
-                );
-
-        showPurchaseSuccess(
-                actualAmount,
-                remainingBalance
-        );
-    }
-
+   
    
   private void showInsufficientBalance(
         double amount,
@@ -1624,49 +2005,50 @@ private HBox createBalanceRow(
     return row;
 }
     
-    private void showPurchaseSuccess(
-            double amount,
-            double remainingBalance) {
+   
+private void openDealerStorefront() {
 
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.INFORMATION
-                );
+    String dealerId =
+            listing.getDealerId();
 
-        alert.setTitle(
-                "Purchase Successful"
+    if (dealerId == null ||
+            dealerId.isBlank()) {
+
+        showError(
+                "Dealer information is unavailable."
         );
 
-        alert.setHeaderText(
-                "Purchase Successful"
-        );
-
-        alert.setContentText(
-                safe(
-                        listing.getAssetName(),
-                        "Listing"
-                ) +
-                " has been purchased successfully.\n\n" +
-                "Amount Paid: ₹" +
-                formatAmount(amount) +
-                "\n" +
-                "Payment Method: Wallet\n" +
-                "Remaining Balance: ₹" +
-                formatAmount(
-                        remainingBalance
-                ) +
-                "\n\n" +
-                "The purchase has been recorded against your buyer account."
-        );
-
-        stylePopupAlert(
-                alert,
-                GREEN
-        );
-
-        alert.showAndWait();
+        return;
     }
 
+    try {
+
+        DealerStorefront storefront =
+                new DealerStorefront(
+                        dealerId,
+                        buyerId,
+                        user
+                );
+
+        Scene scene =
+                storefront.getScene();
+
+        if (scene != null) {
+
+            SplashScreen
+                    .splashStage
+                    .setScene(scene);
+        }
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        showError(
+                "Unable to open dealer storefront."
+        );
+    }
+}
    
     private void goBack() {
 

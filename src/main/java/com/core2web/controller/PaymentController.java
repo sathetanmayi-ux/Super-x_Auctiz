@@ -1086,4 +1086,238 @@ public boolean payForListing(
         return false;
     }
 }
+
+public boolean payForListingBooking(
+        String buyerId,
+        String listingId,
+        double bookingAmount) {
+
+    if (buyerId == null ||
+            buyerId.isBlank() ||
+            listingId == null ||
+            listingId.isBlank() ||
+            Double.isNaN(bookingAmount) ||
+            Double.isInfinite(bookingAmount) ||
+            bookingAmount <= 0) {
+
+        return false;
+    }
+
+    try {
+
+        ListingDao listingDao = new ListingDao();
+
+      
+        ListingModel listing =
+                listingDao.getByListingId(listingId);
+
+        if (listing == null) {
+            return false;
+        }
+
+       
+        if (!"Approved".equalsIgnoreCase(
+                listing.getVerificationStatus())) {
+
+            return false;
+        }
+
+      
+        if (!"Active".equalsIgnoreCase(
+                listing.getStatus())) {
+
+            return false;
+        }
+
+       
+        List<PaymentModel> buyerPayments =
+                paymentDao.getByBuyerId(buyerId);
+
+        for (PaymentModel payment : buyerPayments) {
+
+            if (payment == null) {
+                continue;
+            }
+
+            if (!"LISTING_BOOKING".equalsIgnoreCase(
+                    payment.getPaymentType())) {
+
+                continue;
+            }
+
+           
+            if (listingId.equals(
+                    payment.getAuctionId())) {
+
+                if ("SUCCESS".equalsIgnoreCase(
+                        payment.getStatus())) {
+
+                  
+                    return false;
+                }
+            }
+        }
+
+      
+        double listingPrice;
+
+        try {
+
+            listingPrice =
+                    Double.parseDouble(
+                            listing.getStartingPrice()
+                                    .replace(",", "")
+                                    .trim());
+
+        } catch (Exception e) {
+
+            return false;
+        }
+
+        if (listingPrice <= 0) {
+            return false;
+        }
+
+       
+        double expectedBookingAmount =
+                Math.round(
+                        listingPrice * 0.10 * 100.0
+                ) / 100.0;
+
+       
+        if (Math.abs(
+                bookingAmount - expectedBookingAmount
+        ) > 0.01) {
+
+            return false;
+        }
+
+      
+        double balance =
+                walletController.getBalance(buyerId);
+
+        if (balance < expectedBookingAmount) {
+            return false;
+        }
+
+       
+        boolean deducted =
+                walletController.deductBalance(
+                        buyerId,
+                        expectedBookingAmount);
+
+        if (!deducted) {
+            return false;
+        }
+
+        String paymentId =
+                "PAY-" +
+                UUID.randomUUID()
+                        .toString()
+                        .substring(0, 8)
+                        .toUpperCase();
+
+        String now =
+                LocalDateTime.now().toString();
+
+        PaymentModel payment =
+                new PaymentModel(
+                        paymentId,
+                        buyerId,
+                        listingId,
+                        expectedBookingAmount,
+                        "LISTING_BOOKING",
+                        "WALLET",
+                        "",
+                        "",
+                        "",
+                        "SUCCESS",
+                        now,
+                        now
+                );
+
+      
+        boolean paymentSaved =
+                paymentDao.addPayment(payment);
+
+        if (!paymentSaved) {
+
+          
+            walletController.addBalance(
+                    buyerId,
+                    expectedBookingAmount);
+
+            return false;
+        }
+
+
+        return true;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        return false;
+    }
+}
+
+public boolean isListingBookingPaid(
+        String buyerId,
+        String listingId) {
+
+    if (buyerId == null ||
+            buyerId.isBlank() ||
+            listingId == null ||
+            listingId.isBlank()) {
+
+        return false;
+    }
+
+    try {
+
+        List<PaymentModel> payments =
+                paymentDao.getByBuyerId(buyerId);
+
+        if (payments == null) {
+            return false;
+        }
+
+        for (PaymentModel payment : payments) {
+
+            if (payment == null) {
+                continue;
+            }
+
+           
+            if (!"LISTING_BOOKING".equalsIgnoreCase(
+                    payment.getPaymentType())) {
+
+                continue;
+            }
+
+           if (!listingId.equals(
+                    payment.getAuctionId())) {
+
+                continue;
+            }
+
+          
+            if ("SUCCESS".equalsIgnoreCase(
+                    payment.getStatus())) {
+
+                return true;
+            }
+        }
+
+    } catch (Exception e) {
+
+        System.out.println(
+                "ERROR: Unable to check listing booking payment."
+        );
+
+        e.printStackTrace();
+    }
+
+    return false;
+}
 }
