@@ -354,10 +354,9 @@ public class Listings {
                 );
 
         categoryFilter.getItems().addAll(
-                "Housing",
+               
                 "Electronics",
-                "Vehicle",
-                "Land"
+                "Vehicle"
         );
 
         searchField.textProperty()
@@ -1154,12 +1153,7 @@ public class Listings {
         }
 
 
-        if ("Housing".equalsIgnoreCase(
-                category
-        )) {
-
-            return "#38BDF8";
-        }
+        
 
 
         if ("Electronics".equalsIgnoreCase(
@@ -1177,13 +1171,6 @@ public class Listings {
             return "#F59E0B";
         }
 
-
-        if ("Land".equalsIgnoreCase(
-                category
-        )) {
-
-            return "#22C55E";
-        }
 
 
         return "#38BDF8";

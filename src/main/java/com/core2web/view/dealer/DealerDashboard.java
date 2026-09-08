@@ -199,7 +199,7 @@ public class DealerDashboard {
     }
 
     Label subtitle = new Label(
-        "Manage your inventory, auctions and sales from one place"
+        "Manage your listings, auctions and sales from one place"
     );
     subtitle.setStyle(
         "-fx-text-fill: #AFA5B9;" +
@@ -246,7 +246,7 @@ private VBox createDealerHero() {
         "-fx-font-size: 13px;"
     );
 
-    Label badge1 = new Label("✓  Inventory");
+    Label badge1 = new Label("✓  Listings");
     Label badge2 = new Label("⚒  Auctions");
     Label badge3 = new Label("★  Performance");
 
@@ -567,7 +567,7 @@ private VBox createDealerHero() {
 
         statistics.add(
                 createStatCard(
-                        "Total Inventory",
+                        "Total Listings",
                         String.valueOf(
                                 totalListings
                         ),
@@ -847,10 +847,7 @@ private VBox createDealerHero() {
         }
 
 
-        // =================================================
-        // INVENTORY
-        // =================================================
-
+        
         if (totalListings > 0 &&
                 activityList
                         .getChildren()
@@ -860,18 +857,14 @@ private VBox createDealerHero() {
                     createActivityRow(
                             "▣",
                             "#A86BE8",
-                            "Inventory activity",
+                            "Listing activity",
                             totalListings +
-                            " listing(s) in inventory",
-                            "Inventory"
+                            " listing(s) in your inventory",
+                            "Listings"
                     )
             );
         }
 
-
-        // =================================================
-        // EMPTY STATE
-        // =================================================
 
         if (activityList
                 .getChildren()
@@ -1187,10 +1180,10 @@ private VBox createDealerHero() {
                     createActivityRow(
                             "▣",
                             "#A86BE8",
-                            "Inventory",
+                            "Listings",
                             totalListings +
                             " listing(s) currently available",
-                            "Inventory"
+                            "Listings"
                     )
             );
         }

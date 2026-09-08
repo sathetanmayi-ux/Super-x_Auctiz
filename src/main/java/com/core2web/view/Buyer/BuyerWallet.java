@@ -1,6 +1,8 @@
 package com.core2web.view.buyer;
 
 import java.awt.Desktop;
+import java.io.File;
+import java.io.FileWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,6 +17,7 @@ import com.core2web.controller.WalletController;
 import com.core2web.model.BuyerModel;
 import com.core2web.model.PaymentModel;
 import com.core2web.model.WalletModel;
+import com.core2web.payment.RazorpayCallbackServer;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -73,6 +76,7 @@ public class BuyerWallet {
             new VBox(8);
 
     private BuyerModel buyerModel;
+    private String buyerName;
 
     public BuyerWallet(String buyerId) {
 
@@ -81,6 +85,7 @@ public class BuyerWallet {
         buyerModel =
                 buyerController.getBuyerById(
                         buyerId);
+        buyerName = buyerModel.getFullName();
     }
 
     public VBox getContent() {
@@ -431,35 +436,45 @@ public class BuyerWallet {
                         return;
                     }
 
-                    String orderId =
-                            paymentController
-                                    .createRazorpayOrder(
-                                            buyerId,
-                                            amount);
+                   String orderId =
+        paymentController.createRazorpayOrder(
+                buyerId,
+                amount
+        );
 
-                    if (orderId == null ||
-                            orderId.isBlank()) {
+if (orderId == null || orderId.isEmpty()) {
 
-                        showError(
-                                "Unable to create Razorpay order.");
+    showError("Unable to create Razorpay order.");
+    return;
+}
 
-                        return;
-                    }
+RazorpayCallbackServer.register(
+        orderId,
+        verified -> {
 
-                    boolean browserOpened =
-                            openRazorpayCheckout(
-                                    amount,
-                                    orderId);
+            if (verified) {
 
-                    if (!browserOpened) {
-                        return;
-                    }
+                restoreWalletView();
 
-                   
-                    showPaymentVerificationContent(
-                            dialog,
-                            box,
-                            orderId);
+                showSuccess(
+                        "Payment successful!\n\n" +
+                        "Your wallet has been updated."
+                );
+
+            } else {
+
+                showError(
+                        "Payment was completed, " +
+                        "but verification failed."
+                );
+            }
+        }
+);
+
+openRazorpayCheckout(
+        amount,
+        orderId
+);
 
                 } catch (
                         NumberFormatException ex) {
@@ -498,451 +513,202 @@ public class BuyerWallet {
             .getButtonTypes()
             .add(
                     ButtonType.CLOSE);
-
-    dialog.showAndWait();
+                 Window window =
+                        dialog.getDialogPane()
+                                .getScene()
+                                .getWindow();
+                if(window != null) {
+                    window.hide();
+                }
+   
 }
    
 
-    private boolean openRazorpayCheckout(
-            double amount,
-            String orderId) {
-
-        try {
-
-            String keyId =
-                    RazorpayConfig.getKeyId();
-
-            if (keyId == null ||
-                    keyId.isBlank()) {
-
-                showError(
-                        "Razorpay Key ID is not configured.");
-
-                return false;
-            }
-
-            String buyerName =
-                    buyerModel == null
-                            ? ""
-                            : buyerModel.getFullName();
-
-            long amountInPaise =
-                    Math.round(
-                            amount * 100);
-
-            String html =
-                    createBrowserCheckoutHtml(
-                            keyId,
-                            orderId,
-                            amountInPaise,
-                            buyerName);
-
-            Path htmlFile =
-                    Files.createTempFile(
-                            "auctiz_razorpay_",
-                            ".html");
-
-            Files.writeString(
-                    htmlFile,
-                    html,
-                    StandardCharsets.UTF_8);
-
-            if (!Desktop.isDesktopSupported()) {
-
-                showError(
-                        "Unable to open your default browser.");
-
-                return false;
-            }
-
-            System.out.println();
-            System.out.println(
-                    "==========================================");
-
-            System.out.println(
-                    "OPENING RAZORPAY IN BROWSER");
-
-            System.out.println(
-                    "Order ID : " + orderId);
-
-            System.out.println(
-                    "Amount   : ₹" + amount);
-
-            System.out.println(
-                    "==========================================");
-
-            Desktop.getDesktop()
-                    .browse(
-                            htmlFile.toUri());
-
-            return true;
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
-
-            showError(
-                    "Unable to open Razorpay Checkout.\n\n"
-                            + e.getMessage());
-
-            return false;
-        }
-    }
-
-   
-
-    private String createBrowserCheckoutHtml(
-            String keyId,
-            String orderId,
-            long amount,
-            String buyerName) {
-
-        return """
-                <!DOCTYPE html>
-
-                <html>
-
-                <head>
-
-                    <meta charset="UTF-8">
-
-                    <meta name="viewport"
-                          content="width=device-width,
-                                   initial-scale=1.0">
-
-                    <title>Auctiz Payment</title>
-
-                    <script
-                        src="https://checkout.razorpay.com/v1/checkout.js">
-                    </script>
-
-                </head>
-
-                <body>
-
-                    <script>
-
-                        var options = {
-
-                            key: '%s',
-
-                            amount: %d,
-
-                            currency: 'INR',
-
-                            name: 'Auctiz',
-
-                            description:
-                                'Wallet Recharge',
-
-                            order_id: '%s',
-
-                            prefill: {
-
-                                name: '%s'
-
-                            },
-
-                            theme: {
-
-                                color: '#7020D5'
-
-                            }
-
-                        };
-
-
-                        var razorpay =
-                                new Razorpay(options);
-
-
-                        razorpay.on(
-                            'payment.failed',
-                            function(response) {
-
-                                console.log(
-                                    'Razorpay payment failed');
-
-                                console.log(
-                                    response);
-
-                            }
-                        );
-
-
-                        razorpay.open();
-
-                    </script>
-
-                </body>
-
-                </html>
-                """.formatted(
-                        escapeJavascript(keyId),
-                        amount,
-                        escapeJavascript(orderId),
-                        escapeJavascript(buyerName));
-    }
-
-   
-
-    private String escapeJavascript(
-            String value) {
-
-        if (value == null) {
-
-            return "";
+   private void openRazorpayCheckout(
+        double amount,
+        String orderId) {
+
+    try {
+
+        String keyId =
+                RazorpayConfig.getKeyId();
+
+        long amountInPaise =
+                Math.round(amount * 100);
+
+        String html =
+                createBrowserCheckoutHtml(
+                        keyId,
+                        orderId,
+                        amountInPaise,
+                        buyerName,
+                        buyerId
+                );
+
+        File htmlFile =
+                File.createTempFile(
+                        "auctiz_razorpay_",
+                        ".html"
+                );
+
+        try (FileWriter writer =
+                     new FileWriter(htmlFile)) {
+
+            writer.write(html);
         }
 
-        return value
-                .replace(
-                        "\\",
-                        "\\\\")
-                .replace(
-                        "'",
-                        "\\'")
-                .replace(
-                        "\r",
-                        "")
-                .replace(
-                        "\n",
-                        "");
+        Desktop.getDesktop()
+                .browse(htmlFile.toURI());
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        showError(
+                "Unable to open Razorpay.\n\n"
+                + e.getMessage()
+        );
     }
+}
 
    
 
-    private void showPaymentVerificationContent(
-            Dialog<ButtonType> dialog,
-            VBox box,
-            String orderId) {
+   private String createBrowserCheckoutHtml(
+        String keyId,
+        String orderId,
+        long amountInPaise,
+        String buyerName,
+        String buyerId) {
 
-        box.getChildren()
-                .clear();
+    return """
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>AUCTIZ Payment</title>
 
-    
+                <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
-        Label title =
-                new Label(
-                        "Payment Verification");
-
-        title.setStyle(
-                "-fx-font-size:17px;" +
-                        "-fx-font-weight:bold;"+
-                "-fx-text-fill:" + WHITE + ";");
-
-      
-        Label instruction =
-                new Label(
-                        "Complete the payment in your browser.\n\n"
-                        + "After successful payment, Razorpay "
-                        + "generates a Payment ID.\n"
-                        + "Copy that Payment ID and paste it below.");
-
-        instruction.setWrapText(true);
-
-        instruction.setStyle(
-                "-fx-text-fill:#555555;" +
-                        "-fx-font-size:12px;"+ "-fx-text-fill:" + WHITE + ";");
-
-     
-        Label orderLabel =
-                new Label(
-                        "Order ID: " + orderId);
-
-        orderLabel.setWrapText(true);
-
-        orderLabel.setStyle(
-                "-fx-text-fill:#777777;" +
-                        "-fx-font-size:11px;"+ "-fx-text-fill:" + WHITE + ";");
-
-       
-        Label paymentLabel =
-                new Label(
-                        "Razorpay Payment ID");
-
-        paymentLabel.setStyle(
-                "-fx-font-size:12px;" +
-                        "-fx-font-weight:bold;"+ "-fx-text-fill:" + WHITE + ";");
-
-        TextField paymentIdField =
-                new TextField();
-
-        paymentIdField.setPromptText(
-                "pay_xxxxxxxxxxxxxxxxx");
-
-        paymentIdField.setPrefHeight(38);
-
-      
-        Button verify =
-                new Button(
-                        "Verify Payment");
-
-        verify.setPrefWidth(150);
-
-        verify.setPrefHeight(38);
-
-        verify.setStyle(
-                "-fx-background-color:" +
-                        PURPLE + ";" +
-                        "-fx-text-fill:white;" +
-                        "-fx-font-size:12px;" +
-                        "-fx-font-weight:bold;" +
-                        "-fx-background-radius:8;"+"-fx-cursor:hand;");
-
-       
-        Button cancel =
-                new Button(
-                        "Cancel");
-
-        cancel.setPrefWidth(90);
-
-        cancel.setPrefHeight(38);
-
-       cancel.setStyle( "-fx-background-color:" +
-                        PURPLE + ";" +
-                        "-fx-text-fill:white;" +
-                        "-fx-font-size:12px;" +
-                        "-fx-font-weight:bold;" +
-                        "-fx-background-radius:8;"+"-fx-cursor:hand;");
-        HBox buttons =
-                new HBox(10);
-
-        buttons.setAlignment(
-                Pos.CENTER_RIGHT);
-
-        buttons.getChildren().addAll(
-                cancel,
-                verify);
-
-       
-        verify.setOnAction(
-                e -> {
-
-                    String paymentId =
-                            paymentIdField
-                                    .getText()
-                                    .trim();
-
-                    if (paymentId.isBlank()) {
-
-                        showError(
-                                "Please enter the Razorpay Payment ID.");
-
-                        return;
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        text-align: center;
+                        padding-top: 100px;
                     }
 
-                    if (!paymentId.startsWith(
-                            "pay_")) {
-
-                        showError(
-                                "Invalid Razorpay Payment ID.\n\n"
-                                + "The Payment ID should start with pay_");
-
-                        return;
+                    h2 {
+                        margin-bottom: 20px;
                     }
+                </style>
+            </head>
 
-                    System.out.println();
-                    System.out.println(
-                            "==========================================");
+            <body>
 
-                    System.out.println(
-                            "VERIFYING RAZORPAY PAYMENT");
+                <h2>AUCTIZ Payment</h2>
 
-                    System.out.println(
-                            "Buyer ID   : " + buyerId);
+                <p id="message">
+                    Opening Razorpay...
+                </p>
 
-                    System.out.println(
-                            "Order ID   : " + orderId);
+                <script>
 
-                    System.out.println(
-                            "Payment ID : " + paymentId);
+                    var options = {
 
-                    System.out.println(
-                            "==========================================");
+                        key: '%s',
 
-                    boolean verified =
-                            paymentController
-                                    .verifyRazorpayPaymentByPaymentId(
-                                            buyerId,
-                                            orderId,
-                                            paymentId);
+                        amount: %d,
 
-                    if (verified) {
+                        currency: 'INR',
 
-                        System.out.println(
-                                "PAYMENT VERIFIED SUCCESSFULLY");
+                        name: 'AUCTIZ',
 
-                        Window window = dialog.getDialogPane()
-                                .getScene()
-                                .getWindow();
-                            if(window != null) {        
-                                window.hide();
+                        description: 'Wallet Recharge',
+
+                        order_id: '%s',
+
+                        prefill: {
+                            name: '%s'
+                        },
+
+                        theme: {
+                            color: '#7020D5'
+                        },
+
+                        handler: function(response) {
+
+                            var paymentId =
+                                response.razorpay_payment_id;
+
+                            var returnedOrderId =
+                                response.razorpay_order_id;
+
+                            var signature =
+                                response.razorpay_signature;
+
+                            document.getElementById("message")
+                                .innerText =
+                                "Payment successful. Returning to AUCTIZ...";
+
+                            var callbackUrl =
+                                "http://127.0.0.1:8765/razorpay-success"
+                                + "?buyerId="
+                                + encodeURIComponent('%s')
+                                + "&razorpay_payment_id="
+                                + encodeURIComponent(paymentId)
+                                + "&razorpay_order_id="
+                                + encodeURIComponent(returnedOrderId)
+                                + "&razorpay_signature="
+                                + encodeURIComponent(signature);
+
+                            window.location.href = callbackUrl;
+                        },
+
+                        modal: {
+
+                            ondismiss: function() {
+
+                                document.getElementById("message")
+                                    .innerText =
+                                    "Payment cancelled. You can close this window.";
                             }
+                        }
+                    };
 
-                        restoreWalletView();
+                    var razorpay =
+                        new Razorpay(options);
 
-                        showSuccess(
-                                "Payment successful!\n\n"
-                                + "Payment ID:\n"
-                                + paymentId
-                                + "\n\n"
-                                + "Your wallet has been updated.");
+                    razorpay.open();
 
-                    } else {
+                </script>
 
-                        System.out.println(
-                                "PAYMENT VERIFICATION FAILED");
+            </body>
+            </html>
+            """
+            .formatted(
+                    escapeHtml(keyId),
+                    amountInPaise,
+                    escapeHtml(orderId),
+                    escapeHtml(buyerName),
+                    escapeHtml(buyerId)
+            );
+}
 
-                        showError(
-                                "Payment could not be verified.\n\n"
-                                + "Please make sure:\n"
-                                + "• Payment was completed.\n"
-                                + "• Payment ID is correct.\n"
-                                + "• Payment ID belongs to this order.\n"
-                                + "• Payment has been captured.");
+   
 
-                    }
-                });
+   private String escapeHtml(String value) {
 
-      
-        cancel.setOnAction(
-                e -> {
-
-                  Window window = dialog.getDialogPane()
-                                .getScene()
-                                .getWindow();
-                            if(window != null) {        
-                                window.hide();
-                            }
-
-                    showError(
-                            "Payment remains pending.\n\n"
-                            + "Order ID: "
-                            + orderId);
-                });
-
-      
-        paymentIdField.setOnAction(
-                e -> verify.fire());
-
-       
-        box.getChildren().addAll(
-                title,
-                instruction,
-                orderLabel,
-                paymentLabel,
-                paymentIdField,
-                buttons);
-
-        box.requestLayout();
-
-        dialog.getDialogPane()
-                .requestLayout();
-
-        dialog.getDialogPane()
-                .setPrefWidth(500);
+    if (value == null) {
+        return "";
     }
 
+    return value
+            .replace("\\", "\\\\")
+            .replace("'", "\\'");
+}
+
+   
+
+   
   
    
 

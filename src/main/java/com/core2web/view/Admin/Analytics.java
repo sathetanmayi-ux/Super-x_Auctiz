@@ -20,7 +20,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.LineChart;
+
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
@@ -30,7 +30,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
+
 import javafx.scene.layout.VBox;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.paint.Color;
@@ -139,8 +139,7 @@ public class Analytics {
                 createHeader(),
                 refreshBox,
                 createStatistics(),
-                createChartsRow(),
-                createDistributionRow());
+                createChartsRow());
     }
 
     private HBox createHeader() {
@@ -218,35 +217,14 @@ public class Analytics {
     }
 
     private HBox createChartsRow() {
-        VBox revenue = chartCard("Revenue - Last 7 Days", revenueChart());
+      
         VBox auctionsChart = chartCard("Auctions - Last 7 Days", auctionsChart());
-        VBox success = chartCard("Auction Success Rate", successChart());
+       
 
-        return new HBox(12, revenue, auctionsChart, success);
+        return new HBox(12,  auctionsChart,createDistributionRow());
     }
 
-    private LineChart<String, Number> revenueChart() {
-        CategoryAxis x = new CategoryAxis();
-        NumberAxis y = new NumberAxis();
-
-        LineChart<String, Number> chart = new LineChart<>(x, y);
-        chart.setLegendVisible(false);
-        chart.setAnimated(false);
-        chart.setPrefHeight(250);
-
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
-
-        for (int i = 6; i >= 0; i--) {
-            LocalDate date = LocalDate.now().minusDays(i);
-            series.getData().add(
-                    new XYChart.Data<>(
-                            date.getDayOfMonth() + "/" + date.getMonthValue(),
-                            revenueForDate(date)));
-        }
-
-        chart.getData().add(series);
-        return chart;
-    }
+   
 
     private BarChart<String, Number> auctionsChart() {
         CategoryAxis x = new CategoryAxis();
@@ -273,33 +251,7 @@ public class Analytics {
         return chart;
     }
 
-    private LineChart<String, Number> successChart() {
-        CategoryAxis x = new CategoryAxis();
-        NumberAxis y = new NumberAxis(0, 100, 20);
-
-        LineChart<String, Number> chart = new LineChart<>(x, y);
-        chart.setLegendVisible(false);
-        chart.setAnimated(false);
-        chart.setPrefHeight(250);
-
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
-
-        for (int i = 6; i >= 0; i--) {
-            LocalDate date = LocalDate.now().minusDays(i);
-            series.getData().add(
-                    new XYChart.Data<>(
-                            date.getDayOfMonth() + "/" + date.getMonthValue(),
-                            successRateForDate(date)));
-        }
-
-        chart.getData().add(series);
-        return chart;
-    }
-
-    /*
-     * Make all JavaFX chart text readable on the dark AUCTIZ theme.
-     * UI styling only - no data/backend logic is changed.
-     */
+   
     private void makeChartTextVisible(javafx.scene.Node chart) {
 
         chart.applyCss();
@@ -389,21 +341,21 @@ public class Analytics {
 
         VBox listingCard = listingDistribution();
         VBox auctionCard = auctionDistribution();
-        VBox dealerCard = dealerPerformance();
+      
 
         listingCard.setPrefWidth(0);
         auctionCard.setPrefWidth(0);
-        dealerCard.setPrefWidth(250);
+       
 
         HBox.setHgrow(listingCard, Priority.ALWAYS);
         HBox.setHgrow(auctionCard, Priority.ALWAYS);
-        HBox.setHgrow(dealerCard, Priority.NEVER);
+       
 
         return new HBox(
                 12,
                 listingCard,
-                auctionCard,
-                dealerCard);
+                auctionCard
+               );
     }
 
     private VBox auctionDistribution() {
@@ -468,54 +420,7 @@ public class Analytics {
         return distributionCard("Listings by Category", chart, "#A855F7");
     }
 
-    private VBox dealerPerformance() {
-        VBox rows = new VBox(8);
-
-        Map<String, Double> revenue = new HashMap<>();
-
-        for (AuctionModel auction : auctions) {
-            if (!"Completed".equalsIgnoreCase(safe(auction.getStatus())))
-                continue;
-
-            String dealer = safe(auction.getDealerId());
-
-            revenue.put(
-                    dealer,
-                    revenue.getOrDefault(dealer, 0.0)
-                            + amount(auction.getWinningAmount()));
-        }
-
-        List<Map.Entry<String, Double>> sorted = new ArrayList<>(revenue.entrySet());
-
-        sorted.sort(
-                (a, b) -> Double.compare(b.getValue(), a.getValue()));
-
-        int limit = Math.min(5, sorted.size());
-
-        for (int i = 0; i < limit; i++) {
-            Map.Entry<String, Double> entry = sorted.get(i);
-
-            Label label = new Label(
-                    (i + 1) + ". " + entry.getKey()
-                            + "  ₹" + formatNumber(entry.getValue()));
-
-            label.setStyle("-fx-text-fill:white;-fx-font-size:11px;-fx-font-weight:bold;");
-            label.setMaxWidth(Double.MAX_VALUE);
-            rows.getChildren().add(label);
-        }
-
-        if (limit == 0) {
-            Label empty = new Label("No completed auction data.");
-            empty.setStyle("-fx-text-fill:white;-fx-font-size:11px;");
-            rows.getChildren().add(empty);
-        }
-
-        rows.setFillWidth(true);
-        return distributionCard(
-                "Top Dealers",
-                rows,
-                "#EC4899");
-    }
+   
 
     private VBox distributionCard(
             String title,
@@ -745,35 +650,9 @@ public class Analytics {
         return count;
     }
 
-    private double revenueForDate(LocalDate date) {
-        double total = 0;
+   
 
-        for (AuctionModel a : auctions) {
-            if ("Completed".equalsIgnoreCase(safe(a.getStatus())) &&
-                    date.equals(parseDate(a.getUpdatedAt()))) {
-                total += amount(a.getWinningAmount());
-            }
-        }
-
-        return total;
-    }
-
-    private double successRateForDate(LocalDate date) {
-        int total = 0;
-        int completed = 0;
-
-        for (AuctionModel a : auctions) {
-            if (!date.equals(parseDate(a.getCreatedAt())))
-                continue;
-
-            total++;
-
-            if ("Completed".equalsIgnoreCase(safe(a.getStatus())))
-                completed++;
-        }
-
-        return total == 0 ? 0 : completed * 100.0 / total;
-    }
+   
 
     private LocalDate parseDate(String value) {
         if (value == null || value.isBlank())

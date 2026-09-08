@@ -95,6 +95,8 @@ public class AdminHomePage {
                 "Logout"
         );
 
+        HBox aboutUs = createNavItem("/assets/icons/AboutUs.png","About Us");
+
 
         HBox navigation = new HBox(
                 5,
@@ -105,6 +107,7 @@ public class AdminHomePage {
                 hb7,
                 hb4,
                 hb5,
+                aboutUs,
                 logout
         );
 
@@ -251,6 +254,16 @@ public class AdminHomePage {
 
                 contentArea.getChildren().setAll(
                         auctions.getAuctionScene()
+                );
+            }else if (selected == aboutUs) {
+
+                setActiveNavItem(aboutUs);
+
+               KeyFeatures keyFeatures =
+                        new KeyFeatures();
+
+                contentArea.getChildren().setAll(
+                        keyFeatures.createPage()
                 );
             }
         });

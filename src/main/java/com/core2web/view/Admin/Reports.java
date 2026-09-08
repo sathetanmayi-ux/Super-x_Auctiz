@@ -15,6 +15,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ScrollPane;
@@ -29,6 +31,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Window;
 
 public class Reports {
 
@@ -130,7 +133,7 @@ public class Reports {
 
         Label subtitle =
                 new Label(
-                        "Review reports submitted by buyers"
+                        "Review reports submitted on the platform"
                 );
 
         subtitle.setStyle(
@@ -759,7 +762,7 @@ private void rejectSelectedReport() {
 
         reportTable.setPlaceholder(
                 new Label(
-                        "No buyer reports found"
+                        "No reports found"
                 )
         );
 
@@ -825,7 +828,7 @@ private void rejectSelectedReport() {
                 )
         );
 
-        // Keep table header text clearly visible.
+   
         column.setStyle(
                 "-fx-background-color:#000000;" +
                 "-fx-text-fill:white;" +
@@ -833,7 +836,7 @@ private void rejectSelectedReport() {
                 "-fx-alignment:CENTER;"
         );
 
-        // Keep table row text clearly visible.
+      
         column.setCellFactory(col ->
                 new TableCell<ReportRow, String>() {
                     @Override
@@ -1145,97 +1148,277 @@ private void rejectSelectedReport() {
 
    private void showSelectedReport() {
 
-    if (selectedReport == null) {
+        if (selectedReport == null) {
 
-        show(
-                Alert.AlertType.WARNING,
-                "Select Report",
-                "Select a report first."
+            show(
+                    Alert.AlertType.WARNING,
+                    "Select Report",
+                    "Select a report first."
+            );
+
+            return;
+        }
+
+        ReportRow row = selectedReport;
+
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Report Details");
+
+        DialogPane pane = dialog.getDialogPane();
+
+        pane.setStyle(
+                "-fx-background-color:" + CARD + ";" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:12;" +
+                "-fx-background-radius:12;" +
+                "-fx-padding:0;"
         );
 
-        return;
+        VBox content = new VBox(14);
+        content.setPadding(new Insets(22));
+        content.setPrefWidth(560);
+        content.setStyle(
+                "-fx-background-color:" + CARD + ";"
+        );
+
+        // Header
+        Label title = new Label("Report Details");
+        title.setStyle(
+                "-fx-text-fill:white;" +
+                "-fx-font-size:20px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        Label subtitle = new Label(
+                "Review the reported issue and its current status."
+        );
+        subtitle.setStyle(
+                "-fx-text-fill:" + GREY + ";" +
+                "-fx-font-size:11px;"
+        );
+
+        VBox header = new VBox(3, title, subtitle);
+
+        // Summary card
+        VBox summary = new VBox(9);
+        summary.setPadding(new Insets(16));
+        summary.setStyle(
+                "-fx-background-color:" + FIELD + ";" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:9;" +
+                "-fx-background-radius:9;"
+        );
+
+        Label id = detailDialogLabel(
+                "Report ID: " + row.getReportId()
+        );
+        Label type = detailDialogLabel(
+                "Target Type: " + row.getTargetType()
+        );
+        Label target = detailDialogLabel(
+                "Target ID: " + row.getTargetId()
+        );
+        Label buyer = detailDialogLabel(
+                "Reported By / Buyer ID: " + row.getBuyerId()
+        );
+        Label reason = detailDialogLabel(
+                "Reason: " + row.getReason()
+        );
+
+        Label status = new Label(
+                "Status: " + row.getStatus()
+        );
+        status.setPadding(new Insets(6, 10, 6, 10));
+        status.setStyle(dialogStatusStyle(row.getStatus()));
+
+        summary.getChildren().addAll(
+                id,
+                type,
+                target,
+                buyer,
+                reason,
+                status
+        );
+
+        // Description
+        Label descriptionTitle =
+                new Label("Description");
+        descriptionTitle.setStyle(
+                "-fx-text-fill:white;" +
+                "-fx-font-size:13px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        TextArea details =
+                new TextArea(row.getDescription());
+
+        details.setEditable(false);
+        details.setWrapText(true);
+        details.setPrefRowCount(7);
+        details.setMaxWidth(Double.MAX_VALUE);
+        details.setStyle(
+                "-fx-background-color:" + FIELD + ";" +
+                "-fx-control-inner-background:" + FIELD + ";" +
+                "-fx-text-fill:white;" +
+                "-fx-highlight-fill:" + PURPLE + ";" +
+                "-fx-highlight-text-fill:white;" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-font-size:12px;"
+        );
+
+        VBox descriptionBox =
+                new VBox(7, descriptionTitle, details);
+
+        // Complete report information
+        Label submitted = detailDialogLabel(
+                "Created At: " + row.getCreatedAt()
+        );
+        Label updated = detailDialogLabel(
+                "Updated At: " + row.getUpdatedAt()
+        );
+
+        VBox timestamps = new VBox(4, submitted, updated);
+
+        // Footer
+        Button close = new Button("Close");
+        close.setPrefWidth(95);
+        close.setPrefHeight(36);
+        close.setStyle(
+                "-fx-background-color:" + PURPLE + ";" +
+                "-fx-text-fill:white;" +
+                "-fx-font-size:12px;" +
+                "-fx-font-weight:bold;" +
+                "-fx-background-radius:8;" +
+                "-fx-cursor:hand;"
+        );
+
+        close.setOnMouseEntered(e ->
+                close.setStyle(
+                        "-fx-background-color:#8B4DE8;" +
+                        "-fx-text-fill:white;" +
+                        "-fx-font-size:12px;" +
+                        "-fx-font-weight:bold;" +
+                        "-fx-background-radius:8;" +
+                        "-fx-cursor:hand;"
+                )
+        );
+
+        close.setOnMouseExited(e ->
+                close.setStyle(
+                        "-fx-background-color:" + PURPLE + ";" +
+                        "-fx-text-fill:white;" +
+                        "-fx-font-size:12px;" +
+                        "-fx-font-weight:bold;" +
+                        "-fx-background-radius:8;" +
+                        "-fx-cursor:hand;"
+                )
+        );
+
+        close.setOnAction(e -> {
+            Window window = close.getScene().getWindow();
+            if (window != null) {
+                window.hide();
+            }
+        });
+
+        HBox footer = new HBox(close);
+        footer.setAlignment(Pos.CENTER_RIGHT);
+
+        content.getChildren().addAll(
+                header,
+                summary,
+                descriptionBox,
+                timestamps,
+                footer
+        );
+
+        pane.setHeader(null);
+        pane.setContent(content);
+        pane.getButtonTypes().clear();
+
+        // Make internal DialogPane regions dark as well.
+        pane.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene != null) {
+                newScene.setFill(javafx.scene.paint.Color.web(DARK));
+
+                javafx.application.Platform.runLater(() -> {
+                    javafx.scene.Node dialogContent =
+                            pane.lookup(".content");
+                    if (dialogContent != null) {
+                        dialogContent.setStyle(
+                                "-fx-background-color:" + CARD + ";"
+                        );
+                    }
+
+                    javafx.scene.Node buttonBar =
+                            pane.lookup(".button-bar");
+                    if (buttonBar != null) {
+                        buttonBar.setStyle(
+                                "-fx-background-color:" + CARD + ";"
+                        );
+                    }
+                });
+            }
+        });
+
+        dialog.showAndWait();
     }
 
-    ReportRow row =
-            selectedReport;
+    private Label detailDialogLabel(String text) {
 
-    TextArea details =
-            new TextArea();
+        Label label = new Label(text);
+        label.setWrapText(true);
+        label.setStyle(
+                "-fx-text-fill:white;" +
+                "-fx-font-size:12px;"
+        );
 
-    details.setEditable(
-            false
-    );
+        return label;
+    }
 
-    details.setWrapText(
-            true
-    );
+    private String dialogStatusStyle(String status) {
 
-    details.setPrefRowCount(
-            10
-    );
+        if ("Resolved".equalsIgnoreCase(status)) {
+            return
+                    "-fx-background-color:#163B29;" +
+                    "-fx-text-fill:#5EE08C;" +
+                    "-fx-font-weight:bold;" +
+                    "-fx-background-radius:7;";
+        }
 
-    details.setStyle(
+        if ("Pending".equalsIgnoreCase(status)) {
+            return
+                    "-fx-background-color:#3B2D12;" +
+                    "-fx-text-fill:#F2B51D;" +
+                    "-fx-font-weight:bold;" +
+                    "-fx-background-radius:7;";
+        }
 
-            "-fx-background:" +
-                    FIELD + ";" +
-            "-fx-text-fill:white;" +
-            "-fx-border-color:" +
-                    BORDER + ";"
-    );
+        if ("Under Review".equalsIgnoreCase(status)) {
+            return
+                    "-fx-background-color:#202044;" +
+                    "-fx-text-fill:#8DDFFF;" +
+                    "-fx-font-weight:bold;" +
+                    "-fx-background-radius:7;";
+        }
 
-    details.setText(
-            "Report ID: " +
-                    row.getReportId() +
+        if ("Rejected".equalsIgnoreCase(status)) {
+            return
+                    "-fx-background-color:#421B29;" +
+                    "-fx-text-fill:#FF7185;" +
+                    "-fx-font-weight:bold;" +
+                    "-fx-background-radius:7;";
+        }
 
-            "\n\nBuyer ID: " +
-                    row.getBuyerId() +
-
-            "\n\nTarget Type: " +
-                    row.getTargetType() +
-
-            "\n\nTarget ID: " +
-                    row.getTargetId() +
-
-            "\n\nReason: " +
-                    row.getReason() +
-
-            "\n\nDescription: " +
-                    row.getDescription() +
-
-            "\n\nStatus: " +
-                    row.getStatus() +
-
-            "\n\nCreated At: " +
-                    row.getCreatedAt() +
-
-            "\n\nUpdated At: " +
-                    row.getUpdatedAt()
-    );
-
-    Alert alert =
-            new Alert(
-                    Alert.AlertType.INFORMATION
-            );
-
-    alert.setTitle(
-            "Report Details"
-    );
-
-    alert.setHeaderText(
-            "Buyer Report"
-    );
-    alert.getDialogPane().setStyle( "-fx-background:" +
-                    FIELD + ";" +
-            "-fx-text-fill:white;" +
-            "-fx-border-color:" +
-                    BORDER + ";");
-    alert.getDialogPane()
-            .setContent(
-                    details
-            );
-
-    alert.showAndWait();
-}
+        return
+                "-fx-background-color:#2B1A38;" +
+                "-fx-text-fill:#C48BFF;" +
+                "-fx-font-weight:bold;" +
+                "-fx-background-radius:7;";
+    }
 
    private void updateSelectedStatus(
         String newStatus) {
